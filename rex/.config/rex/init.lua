@@ -42,7 +42,7 @@ local full_path = table.concat(path_dirs, ":") .. ":/usr/bin:/bin:/usr/sbin:/sbi
 package.path = home .. "/.local/share/mu-crew-dotfiles/rex/?.lua;" .. package.path
 local ok, crew = pcall(require, "mu-crew")
 if ok then
-	crew.setup({ key = "cmd+j", path = path_dirs })
+	crew.setup({ key = false, path = path_dirs })
 end
 
 -- Leader + P (`cmd+b` then `P`): pi-restore fzf picker in an 80% floating
