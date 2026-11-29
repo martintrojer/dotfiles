@@ -21,7 +21,7 @@ from _dotfiles_sync import integration_checks
 
 CONF = """\
 set -g @plugin 'tmux-plugins/tpm'
-set -g @plugin "mu-crew/tmux-session-picker"
+set -g @plugin "christoomey/vim-tmux-navigator"
   set-option -g @plugin 'sainnhe/tmux-fzf'
 # set -g @plugin 'commented/out'
 set -g @fingers-key Tab
@@ -59,11 +59,11 @@ class TpmPluginsCheckTest(unittest.TestCase):
     def test_parses_plugin_lines_only(self) -> None:
         self.assertEqual(
             integration_checks.tpm_plugins(self.conf),
-            ["tmux-plugins/tpm", "mu-crew/tmux-session-picker", "sainnhe/tmux-fzf"],
+            ["tmux-plugins/tpm", "christoomey/vim-tmux-navigator", "sainnhe/tmux-fzf"],
         )
 
     def test_all_installed_is_clean(self) -> None:
-        self.install("tpm", "tmux-session-picker", "tmux-fzf")
+        self.install("tpm", "vim-tmux-navigator", "tmux-fzf")
         self.assertEqual(self.run_check(), (False, []))
 
     def test_missing_plugin_is_reported(self) -> None:
@@ -71,10 +71,10 @@ class TpmPluginsCheckTest(unittest.TestCase):
         found, warnings = self.run_check()
         self.assertTrue(found)
         self.assertEqual(len(warnings), 1)
-        self.assertIn("MISSING: mu-crew/tmux-session-picker", warnings[0])
+        self.assertIn("MISSING: christoomey/vim-tmux-navigator", warnings[0])
 
     def test_stale_plugin_dir_is_reported(self) -> None:
-        self.install("tpm", "tmux-session-picker", "tmux-fzf", "tmux-cpu")
+        self.install("tpm", "vim-tmux-navigator", "tmux-fzf", "tmux-cpu")
         found, warnings = self.run_check()
         self.assertTrue(found)
         self.assertEqual(len(warnings), 1)
@@ -83,7 +83,7 @@ class TpmPluginsCheckTest(unittest.TestCase):
 
     def test_ignore_silences_both_kinds(self) -> None:
         self.install("tpm", "tmux-fzf", "tmux-cpu")
-        ignore = {"tmux-plugin:tmux-session-picker", "tmux-plugin:tmux-cpu"}
+        ignore = {"tmux-plugin:vim-tmux-navigator", "tmux-plugin:tmux-cpu"}
         self.assertEqual(self.run_check(ignore), (False, []))
 
     def test_no_plugins_dir_reports_every_plugin_missing(self) -> None:

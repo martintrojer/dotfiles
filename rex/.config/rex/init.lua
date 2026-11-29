@@ -30,7 +30,6 @@ local home = os.getenv("HOME")
 local path_dirs = {
 	home .. "/.local/bin",
 	home .. "/.local/share/mise/shims",
-	home .. "/.tmux/plugins/tmux-session-picker/bin",
 	"/opt/homebrew/bin",
 	"/usr/local/bin",
 }

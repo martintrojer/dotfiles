@@ -27,9 +27,9 @@ Two pieces live in their own repos so they can move forward with the tools they 
 | Repo | What it gives this config | How it arrives |
 | --- | --- | --- |
 | [mu-crew/dotfiles](https://github.com/mu-crew/dotfiles) | murmur focus hooks; `prefix` + `C-m` / `G` / `u`; pane-border format; agent window, pane and pill formats | cloned by `dotfiles-sync --apply` to `~/.local/share/mu-crew-dotfiles` at the ref in [`_dotfiles_sync/pins.py`](../_dotfiles_sync/pins.py); `.tmux.conf` sources `tmux/mu-crew.conf` from it |
-| [mu-crew/tmux-session-picker](https://github.com/mu-crew/tmux-session-picker) | `tsesh`: `prefix` + `s` / `a` / `g` / `T` | TPM `@plugin`; config in the [`tsesh/`](../tsesh) package |
+| [@mu-crew/muster](https://github.com/mu-crew/muster) | `muster`: `prefix` + `s` / `a` / `g` / `T` | `npm install -g @mu-crew/muster`; `mu-crew.conf` runs `muster bind`; config in the [`muster/`](../muster) package |
 
-To move forward: bump `MU_CREW_DOTFILES` in `pins.py` and run `./dotfiles-sync --apply tmux`; update tsesh with `prefix` + `U`. `.tmux.conf` overrides mu-crew's colours and glyphs after sourcing it, from `docs/palette.toml` and `docs/glyphs.toml` (region `tmux-mu-crew-glyphs`).
+To move forward: bump `MU_CREW_DOTFILES` in `pins.py` and run `./dotfiles-sync --apply tmux`; update muster with `npm update -g @mu-crew/muster`. `.tmux.conf` overrides mu-crew's colours and glyphs after sourcing it, from `docs/palette.toml` and `docs/glyphs.toml` (region `tmux-mu-crew-glyphs`).
 
 ## Interactive guide
 
@@ -45,7 +45,6 @@ status-line plugins.
 - `tmux-plugins/tpm`: tmux plugin manager. It installs, updates, and loads the rest of the plugins from `.tmux.conf`.
 - `tmux-plugins/tmux-yank`: copies from tmux into the system clipboard. Most useful in copy mode and for pushing text out of tmux into the desktop clipboard.
 - `martintrojer/tmux-fingers-rs`: hint-based picking inside visible pane content, similar to Vimium-style jump labels for paths, URLs, SHAs, numbers, and other matches. This is a Rust port of `Morantron/tmux-fingers`; configuration is the same (`@fingers-*` options), the binary is `tmux-fingers-rs`.
-- `mu-crew/tmux-session-picker`: `tsesh`, the session picker and agents view behind `prefix` + `s` / `a` / `g` / `T`. See its README for keys and config.
 - `sainnhe/tmux-fzf`: fzf-powered tmux management for sessions, windows, panes, bindings, clipboard history, and process actions.
 - `christoomey/vim-tmux-navigator`: moves between Neovim splits and tmux panes with the same control-key motions, no prefix. `@vim_navigator_pattern` also forwards the keys to debrief and ramble, which move between their own panes and hand off to tmux at their edge.
 
@@ -76,9 +75,9 @@ Native tmux pickers and overlays use the same palette as the status bar instead 
 
 Repo-defined bindings in the current `tmux/.tmux.conf`:
 
-- `prefix` + `s`: `tsesh` session picker popup
+- `prefix` + `s`: `muster` session picker popup
 - `prefix` + `S`: tmux `choose-tree` session picker, sorted by name
-- `prefix` + `g`: switch to last session via `tsesh`
+- `prefix` + `g`: switch to last session via `muster`
 - `prefix` + `T`: create or switch to a session rooted at the current pane path
 - `prefix` + `u`: toggle between a workspace session and its `mu-*` workstream sessions. From a workspace it lists `mu-*` sessions; from a `mu-*` session it lists workspaces. The likely counterpart (`hacking/foo` ↔ `mu-foo`, matched on the session basename) comes first, the rest by recent activity
 - `prefix` + `R`: reload `~/.tmux.conf` (mirrors sway `mod+Shift+r`)
@@ -88,7 +87,7 @@ Repo-defined bindings in the current `tmux/.tmux.conf`:
 - `prefix` + `!`: break the current pane out into a new window
 - `prefix` + `M`: move the current pane into the selected window or pane as a split
 - `prefix` + `w`: built-in tmux session-window tree picker; window rows show the status-bar label (`@win_label`, so a named pi session reads its name), as does `prefix` + `S`
-- `prefix` + `a`: `tsesh` agents view, across every machine murmur peers with;
+- `prefix` + `a`: `muster` agents view, across every machine murmur peers with;
   enter jumps local or remote. For a live fleet view run `murmur dash` in a pane (see [AI Agent Attention](#ai-agent-attention))
 - `prefix` + `P`: `pi-restore` popup, relaunch a lost or starred pi session (see [pi/README.md](../pi/README.md#restore--bring-back-lost-pi-sessions))
 - `prefix` + `Ctrl-g`: cheatsheet popup
@@ -105,15 +104,15 @@ Mental model for pane moving:
 
 This config does not save or restore tmux state across reboots. The workflow is intentionally on-the-fly:
 
-- `tsesh` recreates any project session in two keystrokes (`prefix` + `s`), with pinned sessions and optional startup commands from `~/.config/tsesh/config.toml` (the [`tsesh/`](../tsesh) package).
+- `muster` recreates any project session in two keystrokes (`prefix` + `s`), with pinned sessions and optional startup commands from `~/.config/muster/config.toml` (the [`muster/`](../muster) package).
 - `detach-on-destroy off` keeps sessions sticky within a running tmux server, so accidental window closes don't kick you out.
 - Neovim's `shada` restores oldfiles, registers, global marks, and command/search history across restarts. Buffer lists and window layouts are **not** persisted — use `<leader>fo` (recent files) to re-enter.
 - Shell history is global via zsh.
 - Agent CLIs (`pi`, `agent`) keep their conversation state in their own session stores, not in tmux pane state.
 
-### `tsesh` config
+### `muster` config
 
-Pinned sessions and scan filters live in [`tsesh/.config/tsesh/config.toml`](../tsesh/.config/tsesh/config.toml). Every key is documented in the [tmux-session-picker README](https://github.com/mu-crew/tmux-session-picker) and its `examples/config.toml`.
+Pinned sessions and scan filters live in [`muster/.config/muster/config.toml`](../muster/.config/muster/config.toml). Every key is documented in the [muster README](https://github.com/mu-crew/muster) and its `examples/config.toml`.
 
 ## Using tmux-fingers-rs
 
@@ -158,8 +157,8 @@ Default flow:
 
 Notes:
 
-- `prefix` + `s` opens the `tsesh` picker popup.
-- `tsesh` merges pinned sessions, live tmux sessions, and `zoxide` directories, with a fallback `find` scan on `Ctrl-f`.
+- `prefix` + `s` opens the `muster` picker popup.
+- `muster` merges pinned sessions, live tmux sessions, and `zoxide` directories, with a fallback `find` scan on `Ctrl-f`.
 - `prefix` + `g` keeps last-session switching on an easy key without colliding with your existing tmux binds.
 - `prefix` + `w` remains tmux's standard session-window tree picker.
 - `prefix` + `Ctrl-g` moves the cheatsheet off a prime lowercase key.
@@ -177,7 +176,7 @@ The tmux side of it is [mu-crew/dotfiles](https://github.com/mu-crew/dotfiles): 
 
 What murmur owns is multi-machine behaviour: reading local vtmux/Rex 7501+7577 panes, peer collect over ssh, crash detection, `status` / `dash` / `sidepanel` / `jump`. The boundary is *tools own behaviour; mu-crew/dotfiles owns the shared tmux wiring; this repo owns placement and theme*. Why vtmux + OSC 7501/7577 + murmur + mu + mule (and not herdr or workmux) is in [`docs/DECISIONS.md`](../docs/DECISIONS.md) § Agent state awareness.
 
-Window, pane, and session glyphs come directly from vtmux's `#{window_program_state}`, `#{pane_program_state}`, and `#{session_program_state}` (used by `tsesh`); murmur 3.0 publishes only the global `@murmur_count_<state>` options for the fleet pill.
+Window, pane, and session glyphs come directly from vtmux's `#{window_program_state}`, `#{pane_program_state}`, and `#{session_program_state}` (used by `muster`); murmur 3.0 publishes only the global `@murmur_count_<state>` options for the fleet pill.
 
 Because murmur aggregates across machines, the status bar paints the whole
 fleet. A blocked agent on another host shows up here.

@@ -53,7 +53,7 @@ The OSC 7577 extension (`pi/osc7577.ts`) and its test live in
 `vtmux-program-resume on`), it signs and writes `argv=["pi","--session",<file>]`
 plus the session cwd to `/dev/tty` on `session_start` and `clear=1` on
 `session_shutdown`, so `#{pane_resume_command}` keeps the idle glyph and
-murmur/tsesh visibility after vtmux clears `done`/`error` on focus. Remove it
+murmur/muster visibility after vtmux clears `done`/`error` on focus. Remove it
 once pi ships native OSC 7577.
 
 ### `/loop` — recurring prompt scheduler

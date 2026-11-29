@@ -169,7 +169,7 @@ Recurring temptation: mirror sway's `$mod+g` (`workspace back_and_forth`) and di
 
 ### Vendoring tmux plugins instead of using TPM (rejected, ongoing)
 
-Third-party tmux plugins via TPM, each audited individually. Today: `tmux-yank`, `tmux-fingers-rs`, `tmux-fzf`, `vim-tmux-navigator`, plus my own `tmux-session-picker` (tsesh). Audit notes:
+Third-party tmux plugins via TPM, each audited individually. Today: `tmux-yank`, `tmux-fingers-rs`, `tmux-fzf`, `vim-tmux-navigator`. My own picker (muster, formerly tsesh) left TPM on 2026-11-29: it is an npm package and `mu-crew.conf` binds its keys with `muster bind`. Audit notes:
 
 - `vim-tmux-navigator`: ~30 lines but handles fzf/ssh edge cases I'd rediscover the hard way.
 - `tmux-fingers`: too large to rewrite. *(Now `tmux-fingers-rs`, see below.)*

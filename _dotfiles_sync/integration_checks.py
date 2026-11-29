@@ -362,12 +362,12 @@ def check_brew_python(
 ) -> bool:
     """On macOS, `python3` must be Homebrew's, not Apple's 3.9.
 
-    The linked scripts (dotfiles-sync, tsesh, museum-search) run through
+    The linked scripts (dotfiles-sync, muster, museum-search) run through
     `#!/usr/bin/env python3` and need 3.11+ for tomllib. Homebrew drops the
     unversioned `python3` link when its `python@3` alias moves to a new minor
     and the old keg stays installed, so a routine `brew upgrade` quietly hands
     the name back to /usr/bin/python3. Checked on the tmux server's PATH too,
-    because tsesh runs from tmux bindings.
+    because muster runs from tmux bindings.
     """
     issue_id = "brew-python"
     if issue_id in ignore or (os_name or platform.system()) != "Darwin":

@@ -45,27 +45,27 @@ why = "Both `base-index` and `pane-base-index` are set to 1."
 
 These bindings open and switch sessions:
 
-- `prefix`+`s` — `tsesh` picker popup (pinned + live + zoxide + scan)
+- `prefix`+`s` — `muster` picker popup (pinned + live + zoxide + scan)
 - `prefix`+`S` — tmux's built-in session tree, sorted by name
-- `prefix`+`g` — jump to the last session via `tsesh`
+- `prefix`+`g` — jump to the last session via `muster`
 - `prefix`+`T` — create or switch to a session rooted at the current pane path
 - `prefix`+`u` — toggle between a workspace and its `mu-*` workstream sessions (likely counterpart first, then recent activity)
 - `prefix`+`R` — reload `~/.tmux.conf`
 - `prefix`+`w` — tmux's built-in session-window tree picker
 - click the left status session block to open the session picker
 
-`tsesh` ([tmux-session-picker](https://github.com/mu-crew/tmux-session-picker), a TPM plugin) is the opinionated picker; `choose-tree` is tmux's native
+`muster` ([muster](https://github.com/mu-crew/muster), an npm package whose keys `mu-crew.conf` binds) is the opinionated picker; `choose-tree` is tmux's native
 universal picker. Both earn their place.
 
 ```quiz
 [[questions]]
-q = "Which binding opens the `tsesh` picker popup?"
+q = "Which binding opens the `muster` picker popup?"
 options = ["`prefix`+`s`", "`prefix`+`S`", "`prefix`+`F`"]
 answer = 0
-why = "Lowercase `s` is the `tsesh` picker popup."
+why = "Lowercase `s` is the `muster` picker popup."
 
 [[questions]]
-q = "Which binding switches to the last session via `tsesh`?"
+q = "Which binding switches to the last session via `muster`?"
 options = ["`prefix`+`g`", "`prefix`+`G`", "`prefix`+`w`"]
 answer = 0
 why = "The easy last-session key is `prefix`+`g`."
@@ -254,23 +254,23 @@ answer = 1
 why = "murmur owns behaviour and aggregates across machines; mu-crew/dotfiles holds the tmux wiring."
 ```
 
-## Persistence, tsesh config, and TPM
+## Persistence, muster config, and TPM
 
 The repo avoids full session restore. Instead, it optimizes recreation:
-pinned sessions in tsesh's config, quick attach/create flows, and TPM for plugin
+pinned sessions in muster's config, quick attach/create flows, and TPM for plugin
 lifecycle.
 
 - No save/restore plugin for tmux layout state
-- `tsesh` recreates sessions quickly; Neovim shada, zsh history, and agent-native
+- `muster` recreates sessions quickly; Neovim shada, zsh history, and agent-native
   session stores cover the state that actually matters
-- pinned sessions live in `~/.config/tsesh/config.toml` (the `tsesh` package)
-- inside the `tsesh` picker: `Ctrl`+`c` filters to configured sessions only;
+- pinned sessions live in `~/.config/muster/config.toml` (the `muster` package)
+- inside the `muster` picker: `Ctrl`+`c` filters to configured sessions only;
   `Ctrl`+`t` shows live tmux sessions; `Ctrl`+`x` shows zoxide entries;
   `Ctrl`+`f` runs the fallback `fd` scan
 - fzf defaults to `--exact` (literal substring match); prefix a query
   token with `'` to opt back into fuzzy matching for that token. Set
-  `fzf_exact = false` in the tsesh config to turn the toggle off globally.
-- `live_session_threshold = N` in the tsesh config opens the picker on the live
+  `fzf_exact = false` in the muster config to turn the toggle off globally.
+- `live_session_threshold = N` in the muster config opens the picker on the live
   view instead of the merged view when there are >= N live tmux sessions;
   default `0` keeps the previous always-merged behavior
 - `./dotfiles-sync --apply` clones TPM and mu-crew/dotfiles at pinned refs
@@ -280,14 +280,14 @@ lifecycle.
 
 ```quiz
 [[questions]]
-q = "Where do pinned `tsesh` sessions live?"
+q = "Where do pinned `muster` sessions live?"
 options = [
-  "`~/.tmux/tsesh.conf`",
-  "`~/.config/tsesh/config.toml`",
+  "`~/.tmux/muster.conf`",
+  "`~/.config/muster/config.toml`",
   "`~/.config/tmux/tms.toml`",
 ]
 answer = 1
-why = "tsesh reads `~/.config/tsesh/config.toml`, linked from the `tsesh` package."
+why = "muster reads `~/.config/muster/config.toml`, linked from the `muster` package."
 
 [[questions]]
 q = "Which key installs all TPM plugin entries after a fresh setup?"

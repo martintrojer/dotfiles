@@ -26,8 +26,8 @@ rmhist() {
 }
 
 # tm: session picker (pinned sessions + live sessions + zoxide + finder).
-# tsesh comes from the mu-crew/tmux-session-picker TPM plugin.
+# muster comes from npm: npm install -g @mu-crew/muster.
 tm() {
-  "$HOME/.tmux/plugins/tmux-session-picker/bin/tsesh" pick-and-connect ${1:+--query} ${1:+"$1"}
+  muster pick-and-connect ${1:+--query} ${1:+"$1"}
 }
 
