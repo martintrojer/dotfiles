@@ -24,7 +24,11 @@ if [ -d "/opt/homebrew/bin" ]; then
   esac
 fi
 
-if [ -d "$HOME/.local/share/mise/shims" ]; then
+# On a NixOS host, nixpkgs/flakes own host CLI tools (mise is only used inside
+# containers if present). Skip mise shims on NixOS hosts so glibc binaries
+# never shadow /run/current-system/sw/bin.
+if { [ ! -e /etc/NIXOS ] || [ -n "${CONTAINER_ID:-}" ]; } \
+  && [ -d "$HOME/.local/share/mise/shims" ]; then
   case ":$PATH:" in
     *":$HOME/.local/share/mise/shims:"*) ;;
     *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;

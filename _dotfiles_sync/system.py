@@ -27,6 +27,7 @@ def detect_system() -> SystemInfo:
     return SystemInfo(
         os_name=os_name,
         is_fedora=distro_id.lower() == "fedora",
+        is_nixos=distro_id.lower() == "nixos",
     )
 
 
@@ -35,9 +36,9 @@ def active_scopes(
 ) -> set[PackageScope]:
     """Canonical scope selection — all activation rules live here.
 
-    The gaming scope is active by default on Fedora (the main rig runs it) and
-    suppressed with `--skip-gaming` for work/laptop hosts that want a pure Sway
-    baseline.
+    The gaming scope is active by default on desktop Linux (Fedora/NixOS, where
+    the main rig runs it) and suppressed with `--skip-gaming` for work/laptop
+    hosts that want a pure Sway baseline.
     """
     scopes: set[PackageScope] = {"common"}
     if system.os_name == "Darwin":
@@ -45,6 +46,10 @@ def active_scopes(
     elif system.is_fedora:
         scopes.add("linux")
         scopes.add("fedora")
+        if not skip_gaming:
+            scopes.add("gaming")
+    elif system.is_nixos:
+        scopes.add("linux")
         if not skip_gaming:
             scopes.add("gaming")
     return scopes

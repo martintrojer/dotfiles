@@ -149,6 +149,7 @@ def run_check_tasks(
     full_run: bool,
     verbose: bool,
     ignore: set[str],
+    is_nixos: bool = False,
 ) -> bool:
     def _check_repo_backlinks() -> bool:
         LOGGER.info("\n[repo-backlinks]")
@@ -219,10 +220,15 @@ def run_check_tasks(
             lambda: check_brew_python(verbose=verbose, ignore=ignore),
         ),
         # vtmux is listed in the shared mise manifest; the drop-in `tmux`
-        # name is a home link, not a package file.
+        # name is a home link, not a package file. On NixOS, vtmux/tmux comes
+        # from the NixOS flake package instead of mise.
         (
             TaskPolicy(packages=frozenset({"mise"})),
-            lambda: check_vtmux_tmux_link(target, verbose=verbose, ignore=ignore),
+            lambda: (
+                False
+                if is_nixos
+                else check_vtmux_tmux_link(target, verbose=verbose, ignore=ignore)
+            ),
         ),
         (
             TaskPolicy(packages=frozenset({"systemd"})),
@@ -255,6 +261,7 @@ def run_apply_tasks(
     *,
     full_run: bool,
     verbose: bool,
+    is_nixos: bool = False,
 ) -> None:
     # Pairs, not a name join. A KeyError here would land mid---apply, after
     # earlier tasks had already cloned repos and written symlinks.
@@ -281,7 +288,9 @@ def run_apply_tasks(
         ),
         (
             TaskPolicy(packages=frozenset({"mise"})),
-            lambda: apply_vtmux_tmux_link(target, verbose=verbose),
+            lambda: (
+                None if is_nixos else apply_vtmux_tmux_link(target, verbose=verbose)
+            ),
         ),
         (
             TaskPolicy(packages=frozenset({"zsh"})),
@@ -366,6 +375,7 @@ def main() -> int:
             active_names,
             full_run=full_run,
             verbose=args.verbose,
+            is_nixos=system.is_nixos,
         )
         # Apply output goes to stdout, the report below to stderr (logging);
         # flush so a pipe or file keeps the problems last, where they are seen.
@@ -394,6 +404,7 @@ def main() -> int:
         full_run=full_run,
         verbose=args.verbose,
         ignore=args.ignore,
+        is_nixos=system.is_nixos,
     )
 
     if args.action == "check":

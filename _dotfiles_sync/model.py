@@ -60,6 +60,7 @@ class Overwrite:
 class SystemInfo:
     os_name: str
     is_fedora: bool
+    is_nixos: bool = False
 
 
 @dataclass(frozen=True)

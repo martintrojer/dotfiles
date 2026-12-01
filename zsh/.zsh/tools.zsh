@@ -1,8 +1,10 @@
 # Initialize mise (version manager)
-if command -v mise >/dev/null; then
-  eval "$(mise activate zsh)"
-elif test -e "${HOME}/.local/bin/mise"; then
-  eval "$(~/.local/bin/mise activate zsh)"
+if [[ ! -e /etc/NIXOS || -n "${CONTAINER_ID:-}" ]]; then
+  if command -v mise >/dev/null; then
+    eval "$(mise activate zsh)"
+  elif test -e "${HOME}/.local/bin/mise"; then
+    eval "$(~/.local/bin/mise activate zsh)"
+  fi
 fi
 
 autoload -Uz colors && colors
