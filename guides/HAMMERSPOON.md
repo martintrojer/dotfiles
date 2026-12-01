@@ -128,20 +128,20 @@ Pressing the same app key again while the app is already frontmost cycles
 between its windows on the current Space.
 
 - `B` — Browser
-- `I` — IDE
-- `T` — Terminal: Ghostty
+- `T` — Rex (T-Rex / Terminal)
+- `G` — Ghostty
 - `Y` — Finder / files
 - `M` — Music
 
-`B`/`T`/`I`/`Y`/`M` mirror the sway browser/terminal/IDE/files/music layer
-directly.
+`B`/`T`/`Y`/`M` mirror the sway browser/terminal/files/music layer directly;
+`G` focuses Ghostty.
 
 ```quiz
 [[questions]]
-q = "Which app key is mapped to the terminal?"
+q = "Which app key is mapped to Rex?"
 options = ["`G`", "`T`", "`PadEnter`"]
 answer = 1
-why = "`T` reads naturally as Terminal. macOS uses Ghostty (the only macOS terminal in this repo)."
+why = "`T` is T-Rex (and matches sway's Terminal key); `G` is Ghostty."
 
 [[questions]]
 q = "What usually happens if you press an app key again while that app is already frontmost on the current Space?"
@@ -166,9 +166,10 @@ A handful of bindings exist outside the launcher layer for the cases where
 plain "focus the app" isn't enough.
 
 - `Hyper`+`B` — open the Browser, matching the sway launcher layer
+- `Hyper`+`T` — focus or launch Rex (T-Rex)
 - `Hyper`+`Y` — focus Finder; if Finder is already frontmost, create a new
   Finder window on the current Space instead
-- `Hyper`+`T` — focus (or cycle) a Ghostty window on the current Space.
+- `Hyper`+`G` — focus (or cycle) a Ghostty window on the current Space.
   No-op if Ghostty isn't running or has no window on this Space; it will
   not launch Ghostty and will not swoosh to another Space. Use
   `Hyper`+`Return` to spawn a window.

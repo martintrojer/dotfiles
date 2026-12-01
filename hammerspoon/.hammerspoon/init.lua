@@ -3,7 +3,6 @@ hs.window.animationDuration = 0
 local GAP = 4 -- pixels: gap between adjacent windows (no gap against screen edges)
 local HYPER = { "shift", "cmd", "alt", "ctrl" }
 local BROWSER = { "Safari" } -- or { "Google Chrome", "Chrome" }
-local IDE = { "Visual Studio Code" }
 
 -- Layout units
 local UNITS = {
@@ -68,9 +67,6 @@ local SKIP_FULL_ENUM = {
 	["WhatsApp"] = true,
 	["Ghostty"] = true,
 }
-for _, name in ipairs(IDE) do
-	SKIP_FULL_ENUM[name] = true
-end
 
 -- Set of window IDs on the currently-focused Space, or nil if hs.spaces
 -- query fails. Both window-enumeration helpers below need this prelude;
@@ -430,11 +426,11 @@ local function newGhosttyWindowHere()
 	hs.alert.show("Ghostty: New Window menu item not found")
 end
 
--- Hyper+T: focus (or cycle) a Ghostty window on the current Space.
+-- Hyper+G: focus (or cycle) a Ghostty window on the current Space.
 -- No-op if Ghostty isn't running or has no window on the current Space --
 -- we never launch Ghostty or jump Spaces from here. Use Hyper+Return to
 -- spawn a new window.
-local function focusTerminalOnCurrentSpace()
+local function focusGhosttyOnCurrentSpace()
 	local app = hs.application.get("Ghostty")
 	if not app then
 		return
@@ -479,10 +475,10 @@ bindCycle("X", "Bottom cycle (1/3, 1/2, 2/3)")
 
 -- App bindings (HYPER + mnemonic letter, aligned with sway where it makes sense)
 bindApp("B", BROWSER, "Browser") -- B = Browser
-bindApp("I", IDE, "IDE") -- I = IDE
 bindApp("M", { "Music" }, "Music") -- M = Music
 bindCustom("Apps", "Y", openOrNewFinderWindow, "Files/Finder (new window if frontmost)")
-bindCustom("Apps", "T", focusTerminalOnCurrentSpace, "Focus Ghostty on current Space (no-op if none)")
+bindApp("T", { "Rex" }, "Rex") -- T = T-Rex / Terminal
+bindCustom("Apps", "G", focusGhosttyOnCurrentSpace, "Focus Ghostty on current Space (no-op if none)")
 bindCustom("Apps", "return", newGhosttyWindowHere, "New Ghostty window on current Space")
 hs.hotkey.bind(HYPER, "padenter", newGhosttyWindowHere) -- duplicate of return on numpad
 
