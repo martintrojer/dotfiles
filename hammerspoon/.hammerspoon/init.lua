@@ -401,23 +401,26 @@ local function sendCmdN(app)
 	end)
 end
 
--- Hyper+Return / Hyper+PadEnter: open a new Ghostty window using the
--- EXISTING Ghostty process (single Dock icon). We drive `File > New Window`
--- via AX without activating Ghostty, which avoids the Space swoosh that
--- `app:activate()` would cause when Ghostty's last window is elsewhere, and
--- avoids the per-Space proliferation of `open -na` (which spawns a fresh
--- Ghostty.app instance every time and lands a new Dock icon).
-local function newGhosttyWindowHere()
+-- Hyper+Return / Hyper+PadEnter: raise (or cycle) Ghostty on the current
+-- Space, or open a new Ghostty window here if none exists on this Space.
+-- Uses `File > New Window` via AX without activating Ghostty so we never
+-- swoosh Spaces or spawn a second Ghostty.app Dock icon (`open -na`).
+local function raiseOrNewGhosttyHere()
 	local app = hs.application.get("Ghostty")
 	if not app then
 		hs.application.launchOrFocus("Ghostty")
 		return
 	end
-	if app:isFrontmost() then
-		sendCmdN(app)
+	local wins = getWindowsOnCurrentSpace({ "Ghostty" })
+	if #wins > 0 then
+		if app:isFrontmost() then
+			cycleWindows(wins)
+		else
+			wins[1]:focus()
+		end
 		return
 	end
-	-- Try the common menu paths Ghostty exposes for new windows.
+	-- No Ghostty window on current Space: open one here via menu item.
 	for _, path in ipairs({ { "File", "New Window" }, { "Ghostty", "New Window" } }) do
 		if app:selectMenuItem(path) then
 			return
@@ -426,24 +429,22 @@ local function newGhosttyWindowHere()
 	hs.alert.show("Ghostty: New Window menu item not found")
 end
 
--- Hyper+G: focus (or cycle) a Ghostty window on the current Space.
--- No-op if Ghostty isn't running or has no window on the current Space --
--- we never launch Ghostty or jump Spaces from here. Use Hyper+Return to
--- spawn a new window.
-local function focusGhosttyOnCurrentSpace()
-	local app = hs.application.get("Ghostty")
-	if not app then
+-- Hyper+G: toggle back-and-forth with the previous window on the current
+-- Space (mirrors sway's mod+g / mod+Shift+g and tmux's prefix+g).
+local function windowBackAndForthOnCurrentSpace()
+	local onSpace = currentSpaceWindowIds()
+	if not onSpace then
 		return
 	end
-	local wins = getWindowsOnCurrentSpace({ "Ghostty" })
-	if #wins == 0 then
-		return
+	local focused = hs.window.focusedWindow()
+	local focusedId = focused and focused:id()
+	for _, win in ipairs(hs.window.orderedWindows()) do
+		local wid = win:id()
+		if wid and wid ~= focusedId and onSpace[wid] then
+			win:focus()
+			return
+		end
 	end
-	if app:isFrontmost() then
-		cycleWindows(wins)
-		return
-	end
-	wins[1]:focus()
 end
 
 local function openOrNewFinderWindow()
@@ -478,9 +479,8 @@ bindApp("B", BROWSER, "Browser") -- B = Browser
 bindApp("M", { "Music" }, "Music") -- M = Music
 bindCustom("Apps", "Y", openOrNewFinderWindow, "Files/Finder (new window if frontmost)")
 bindApp("T", { "Rex" }, "Rex") -- T = T-Rex / Terminal
-bindCustom("Apps", "G", focusGhosttyOnCurrentSpace, "Focus Ghostty on current Space (no-op if none)")
-bindCustom("Apps", "return", newGhosttyWindowHere, "New Ghostty window on current Space")
-hs.hotkey.bind(HYPER, "padenter", newGhosttyWindowHere) -- duplicate of return on numpad
+bindCustom("Apps", "return", raiseOrNewGhosttyHere, "Raise/cycle Ghostty on current Space (new if none)")
+hs.hotkey.bind(HYPER, "padenter", raiseOrNewGhosttyHere) -- duplicate of return on numpad
 
 -- Focus window by direction (matches sway/yazi hjkl)
 local function focusDir(method)
@@ -490,6 +490,8 @@ local function focusDir(method)
 		end)
 	end
 end
+
+bindCustom("Window", "G", windowBackAndForthOnCurrentSpace, "Back-and-forth window on current Space")
 
 bindCustom("Window", "H", focusDir("focusWindowWest"), "Focus left")
 bindCustom("Window", "J", focusDir("focusWindowSouth"), "Focus down")

@@ -129,19 +129,19 @@ between its windows on the current Space.
 
 - `B` — Browser
 - `T` — Rex (T-Rex / Terminal)
-- `G` — Ghostty
 - `Y` — Finder / files
 - `M` — Music
 
-`B`/`T`/`Y`/`M` mirror the sway browser/terminal/files/music layer directly;
-`G` focuses Ghostty.
+`B`/`T`/`Y`/`M` mirror the sway browser/terminal/files/music layer directly.
+`G` toggles back-and-forth to the previous window on the current Space (matching
+sway's `mod+g` and tmux's `prefix+g`).
 
 ```quiz
 [[questions]]
 q = "Which app key is mapped to Rex?"
 options = ["`G`", "`T`", "`PadEnter`"]
 answer = 1
-why = "`T` is T-Rex (and matches sway's Terminal key); `G` is Ghostty."
+why = "`T` is T-Rex (and matches sway's Terminal key); `G` is window back-and-forth."
 
 [[questions]]
 q = "What usually happens if you press an app key again while that app is already frontmost on the current Space?"
@@ -169,15 +169,11 @@ plain "focus the app" isn't enough.
 - `Hyper`+`T` — focus or launch Rex (T-Rex)
 - `Hyper`+`Y` — focus Finder; if Finder is already frontmost, create a new
   Finder window on the current Space instead
-- `Hyper`+`G` — focus (or cycle) a Ghostty window on the current Space.
-  No-op if Ghostty isn't running or has no window on this Space; it will
-  not launch Ghostty and will not swoosh to another Space. Use
-  `Hyper`+`Return` to spawn a window.
-- `Hyper`+`Return` (and `Hyper`+`PadEnter`) — open a new Ghostty window on
-  the current Space using `open -na "Ghostty"`, which creates a fresh window
-  without activating an existing Ghostty window on another Space (which
-  would swoosh macOS away). App-local new-window behavior, not generic
-  Space-jumping focus tricks. Launches Ghostty if it isn't running.
+- `Hyper`+`G` — toggle back-and-forth with the previous window on the current
+  Space (matching sway `mod+g` / `mod+Shift+g` and tmux `prefix+g`).
+- `Hyper`+`Return` (and `Hyper`+`PadEnter`) — raise (or cycle) Ghostty on the
+  current Space, or open a new Ghostty window here via `File > New Window` if
+  none is open on this Space (launches Ghostty if it isn't running).
 
 ```quiz
 [[questions]]
@@ -199,12 +195,12 @@ why = "`Y` is the Finder/files special case."
 [[questions]]
 q = "What does `Hyper`+`Return` (or `PadEnter`) do?"
 options = [
-  "Open a new terminal window on the current Space",
+  "Raise/cycle Ghostty on the current Space (or open a new one if none)",
   "Resize the current window",
   "Accept the help overlay",
 ]
 answer = 0
-why = "`Return`/`PadEnter` is reserved for creating a fresh Ghostty window on the current Space."
+why = "`Return`/`PadEnter` raises or cycles Ghostty on the current Space, opening a fresh window here if none exists."
 ```
 
 ## Implementation details that matter
