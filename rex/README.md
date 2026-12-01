@@ -1,6 +1,6 @@
 # Rex
 
-Rex (`/Applications/Rex Beta.app`) settings, mirrored from `ghostty/`. Only `.config/rex/init.lua` is linked.
+Rex (`/Applications/Rex.app`) settings, mirrored from `ghostty/`. Only `.config/rex/init.lua` is linked. macOS splits terminal/muxer work between Ghostty + vtmux (`Hyper+Return`) and Rex (`Hyper+T`).
 
 Rex keeps its settings in macOS user defaults (`com.superlogical.rex`), next to window frames, session state and update timestamps, so a tracked plist would churn. `_dotfiles_sync/rex_settings.py` owns a few keys. `--check` reports drift and `--apply` writes those keys. Everything else is left alone.
 
@@ -28,12 +28,20 @@ Known issue: pi's coloured sections (tool blocks) can bleed into the blank rows 
 
 Ghostty's opacity and blur have no Rex key. The fade modes seen in the app are `off`, `surface`, `content` (stored as `text` in defaults) and `both`.
 
-`.config/rex/init.lua` is linked to `~/.config/rex/init.lua` and holds key bindings only. Keep it small and lean on Rex's own defaults. Rex doesn't watch the file, so run `rex config reload` after a change and `rex keymap` to see what loaded.
+`.config/rex/init.lua` is linked to `~/.config/rex/init.lua` and holds key bindings only. Keep it small and lean on Rex's own defaults. Rex acts as a multiplexer alongside vtmux, using `cmd+b` as its one-shot leader (`mu_crew_leader`) to mirror tmux's `ctrl+b` (`prefix`) while leaving `ctrl+b` free for nested tmux panes. Run `cmd+b R` (or `rex config reload`) after a change and `rex keymap` to see what loaded.
 
-| Key | Does |
-|---|---|
-| `ctrl+h/j/k/l` | Focus the pane left/down/up/right. If the pane runs nvim, vim or tmux, the key goes to that program instead. nvim moves between its own splits and at its edge runs `rex focus DIR` (`nvim/.config/nvim/lua/keymaps/core.lua`), the same handoff vim-tmux-navigator does for tmux |
-| `cmd+j` | Jump to any live agent murmur sees (`mu-crew` action `agent_jump`) |
-| `cmd+b` `P` | Open `pi-restore` fzf picker in an 80% floating layer (`mu_crew_leader/shift+p` → `pi_restore`, parity with vtmux `prefix` + `P`) |
+| Key | Does | Tmux equivalent |
+| --- | --- | --- |
+| `ctrl+h/j/k/l` | Focus the pane left/down/up/right. If the pane runs nvim, vim or tmux, the key goes to that program instead. nvim moves between its own splits and at its edge runs `rex focus DIR` (`nvim/.config/nvim/lua/keymaps/core.lua`), the same handoff vim-tmux-navigator does for tmux | `C-h/j/k/l` |
+| `cmd+b` `s` | Open `muster` session picker (`mu-crew`) | `prefix` + `s` |
+| `cmd+b` `a` | Open `muster` agent picker (`mu-crew`) | `prefix` + `a` |
+| `cmd+b` `g` | Previous session back-and-forth (`focus_history.reverse`) | `prefix` + `g` |
+| `cmd+b` `l` | Previous window in same session (`focus_history.reverse`) | `prefix` + `l` |
+| `cmd+b` `G` | Open `murmur` dash (`mu-crew`) | `prefix` + `G` |
+| `cmd+b` `T` | Rename session from focused pane's cwd (`mu-crew`) | `prefix` + `T` |
+| `cmd+b` `P` | Open `pi-restore` fzf picker in an 80% floating layer | `prefix` + `P` |
+| `cmd+b` `r` | Cycle horizontal split width `1/3 → 1/2 → 2/3` | `prefix` + `r` |
+| `cmd+b` `R` | Reload `~/.config/rex/init.lua` (`server.config_reload`) | `prefix` + `R` |
+| `cmd+b` `z` | Toggle zoom on focused pane (`session.zoom_block`) | `prefix` + `z` |
 
 The check reads the pane's foreground process, so debrief and ramble lose their internal pane movement here: their edge handoff calls `tmux select-pane`.

@@ -24,21 +24,23 @@ hammerspoon's `Hyper+F1` so help is the same key on both OSes.
 
 ## Mental map
 
-The keybindings align across Sway, `tmux/.tmux.conf`, and `hammerspoon/` so the
-same verb does the same thing across layers and OSes.
+The keybindings align across Sway, `tmux/.tmux.conf`, `rex/`, and `hammerspoon/`
+so the same verb does the same thing across layers and OSes. Rex uses `cmd+b`
+as its leader (mirroring tmux's `ctrl+b` while leaving `ctrl+b` free for nested
+tmux).
 
-| Verb | Sway (`mod`) | Tmux (`prefix`) | Hammerspoon (`Hyper`) |
-| --- | --- | --- | --- |
-| Cycle preset sizes | `mod+r` | `prefix+r` | `Hyper+R` |
-| Reload config | `mod+Shift+r` | `prefix+R` | *(menu)* |
-| Clipboard history picker | `mod+v` | `prefix+v` | — |
-| Fullscreen / zoom | `mod+f` | `prefix+z` | `Hyper+R` (first stop) |
-| Last session / workspace | `mod+g` | `prefix+g` | — |
-| Last window (same space) | `mod+Shift+g` | `prefix+l` | `Hyper+G` |
-| Focus left/down/up/right | `mod+h/j/k/l` | `C-h/j/k/l` | `Hyper+H/J/K/L` |
-| Move element left/down/up/right | `mod+Shift+h/j/k/l` | `prefix+Shift+arrows` | — |
-| Terminal (Ghostty) | `mod+Return` | `prefix+c` | `Hyper+Return` |
-| Help / hotkeys | `mod+F1` | `prefix+C-g` | `Hyper+F1` |
+| Verb | Sway (`mod`) | Tmux (`prefix`) | Rex (`cmd+b`) | Hammerspoon (`Hyper`) |
+| --- | --- | --- | --- | --- |
+| Cycle preset sizes | `mod+r` | `prefix+r` | `cmd+b r` | `Hyper+R` |
+| Reload config | `mod+Shift+r` | `prefix+R` | `cmd+b R` | *(menu)* |
+| Clipboard history picker | `mod+v` | `prefix+v` | — | — |
+| Fullscreen / zoom | `mod+f` | `prefix+z` | `cmd+b z` | `Hyper+R` (first stop) |
+| Last session / workspace | `mod+g` | `prefix+g` | `cmd+b g` | — |
+| Last window (same space) | `mod+Shift+g` | `prefix+l` | `cmd+b l` | `Hyper+G` |
+| Focus left/down/up/right | `mod+h/j/k/l` | `C-h/j/k/l` | `ctrl+h/j/k/l` | `Hyper+H/J/K/L` |
+| Move element left/down/up/right | `mod+Shift+h/j/k/l` | `prefix+Shift+arrows` | — | — |
+| Terminal (Ghostty) | `mod+Return` | `prefix+c` | — | `Hyper+Return` |
+| Help / hotkeys | `mod+F1` | `prefix+C-g` | — | `Hyper+F1` |
 
 Modifier conventions inside sway:
 
