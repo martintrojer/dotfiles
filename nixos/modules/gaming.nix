@@ -1,0 +1,43 @@
+{ pkgs, ... }:
+
+{
+  # AMD 64-bit + 32-bit Mesa & VAAPI (H264/HEVC/AV1) out of the box.
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
+
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true;
+    gamescopeSession.enable = true;
+  };
+
+  programs.gamescope = {
+    enable = true;
+    capSysNice = true;
+  };
+
+  # Native GameMode (no tuned daemon; AMD amd_pstate is balanced when idle).
+  programs.gamemode = {
+    enable = true;
+    settings = {
+      general = {
+        renice = 10;
+        ioprio = 0;
+        desiredgov = "performance";
+        inhibit_screensaver = 1;
+        disable_splitlock = 1;
+      };
+      custom = {
+        start = "${pkgs.libnotify}/bin/notify-send -a GameMode 'GameMode started'";
+        end = "${pkgs.libnotify}/bin/notify-send -a GameMode 'GameMode ended'";
+      };
+    };
+  };
+
+  environment.systemPackages = with pkgs; [
+    mangohud
+    p7zip # Provides `7z` for optiscaler-sync
+  ];
+}
