@@ -24,19 +24,21 @@ hammerspoon's `Hyper+F1` so help is the same key on both OSes.
 
 ## Mental map
 
-The keybindings align with `tmux/.tmux.conf` so the same
-verb does the same thing whether you're inside tmux or on the bare desktop.
+The keybindings align across Sway, `tmux/.tmux.conf`, and `hammerspoon/` so the
+same verb does the same thing across layers and OSes.
 
-| Verb                          | Sway              | Tmux            |
-| ----------------------------- | ----------------- | --------------- |
-| Cycle preset sizes              | `mod+r`           | `prefix+r`      |
-| Reload config                 | `mod+Shift+r`     | `prefix+R`      |
-| Clipboard history picker      | `mod+v`           | `prefix+v`      |
-| Fullscreen / zoom             | `mod+f`           | `prefix+z`      |
-| Last session/workspace        | `mod+g`           | `prefix+g`      |
-| Last window (same workspace)  | `mod+Shift+g`     | `prefix+l`      |
-| Focus left/down/up/right      | `mod+h/j/k/l`     | `C-h/j/k/l`     |
-| Move element left/down/up/right | `mod+Shift+h/j/k/l` | (n/a, panes don't move that way) |
+| Verb | Sway (`mod`) | Tmux (`prefix`) | Hammerspoon (`Hyper`) |
+| --- | --- | --- | --- |
+| Cycle preset sizes | `mod+r` | `prefix+r` | `Hyper+R` |
+| Reload config | `mod+Shift+r` | `prefix+R` | *(menu)* |
+| Clipboard history picker | `mod+v` | `prefix+v` | — |
+| Fullscreen / zoom | `mod+f` | `prefix+z` | `Hyper+R` (first stop) |
+| Last session / workspace | `mod+g` | `prefix+g` | — |
+| Last window (same space) | `mod+Shift+g` | `prefix+l` | `Hyper+G` |
+| Focus left/down/up/right | `mod+h/j/k/l` | `C-h/j/k/l` | `Hyper+H/J/K/L` |
+| Move element left/down/up/right | `mod+Shift+h/j/k/l` | `prefix+Shift+arrows` | — |
+| Terminal (Ghostty) | `mod+Return` | `prefix+c` | `Hyper+Return` |
+| Help / hotkeys | `mod+F1` | `prefix+C-g` | `Hyper+F1` |
 
 Modifier conventions inside sway:
 

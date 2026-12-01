@@ -242,7 +242,7 @@ rm -rf ~/.config/niri
 
 macOS machines should run items 1 through 9 above as relevant. Only the wallpaper/niri items are Linux-only no-ops on macOS.
 
-Terminal policy is **Ghostty only** on both OSes, no fallback. `dotfiles-sync --apply` links the shared `ghostty` config plus `ghostty-macos` on Darwin. Hammerspoon's terminal binds (`Hyper+T`, `Hyper+Return`, `Hyper+PadEnter`) all use `open -na "Ghostty"` for current-Space window creation. See [`DECISIONS.md`](./DECISIONS.md#ghostty-on-linux-too-plain-launches-no-foot-accepted-2026-10-28).
+Terminal policy is **Ghostty only** on both OSes, no fallback. `dotfiles-sync --apply` links the shared `ghostty` config plus `ghostty-macos` on Darwin. Hammerspoon's `Hyper+Return` / `Hyper+PadEnter` raises/cycles Ghostty on the current Space (opening a new window via `File > New Window` if none exists here, keeping a single Dock icon and no Space swoosh), while `Hyper+T` focuses/launches Rex. See [`DECISIONS.md`](./DECISIONS.md#ghostty-on-linux-too-plain-launches-no-foot-accepted-2026-10-28).
 
 Verify terminal state:
 

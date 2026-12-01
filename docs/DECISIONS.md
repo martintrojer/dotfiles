@@ -165,6 +165,8 @@ Recurring temptation: mirror sway's `$mod+g` (`workspace back_and_forth`) and di
 
 **Reconsider only if:** Hammerspoon gains a reliable native wrapper around previous-desktop behavior that feels native rather than like a Mission Control hack.
 
+*(Follow-up: `Hyper+G` now toggles **window** back-and-forth on the current Space via `hs.window.orderedWindows()` filtered by `currentSpaceWindowIds()` — no synthetic keys, no Space switching, keeping `G` as back-and-forth across macOS, Sway, and tmux.)*
+
 ---
 
 ### Vendoring tmux plugins instead of using TPM (rejected, ongoing)
