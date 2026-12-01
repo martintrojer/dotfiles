@@ -102,12 +102,12 @@ for_window [app_id="^ghostty\.bluetui-float$"] floating enable, resize set 50 pp
 for_window [app_id="^ghostty\.nmtui-float$"] floating enable, resize set 50 ppt 60 ppt, move position center
 for_window [app_id="^ghostty\.yazi-float$"] floating enable, resize set 50 ppt 60 ppt, move position center
 for_window [app_id="^ghostty\.btop-float$"] floating enable, resize set 50 ppt 60 ppt, move position center
-# Cider (Apple Music client) auto-stashes into the scratchpad on launch.
+# Cider (Apple Music client) launches visibly and lives in the scratchpad.
 # Summon/toggle with $mod+m (open-cider raises it, spawning if needed);
 # $mod+n cycles the scratchpad generally. Never wastes a workspace slot.
 # The app_id is lowercase `cider` and sway matches it case-sensitively, so
 # `^Cider$` here silently matched nothing and the window landed on a workspace.
-for_window [app_id="^cider$"] border pixel 2, move scratchpad
+for_window [app_id="^cider$"] border pixel 2, move scratchpad, scratchpad show
 exec_always ~/.config/sway/scripts/session-start
 
 # mod+F1 mirrors hammerspoon's Hyper+F1 help overlay on macOS.
@@ -131,8 +131,6 @@ bindsym $mod+Shift+w exec ghostty --class=ghostty.nmtui-float -e nmtui
 # non-destructive.
 bindsym $mod+Shift+p exec ~/.config/fuzzel/scripts/powermenu
 bindsym $mod+Shift+BackSpace exec $lock
-bindsym $mod+t exec ~/.config/fuzzel/scripts/toolboxes
-bindsym $mod+s exec ~/.config/fuzzel/scripts/ssh
 # mod+v: clipboard picker (mirrors tmux prefix+v).
 bindsym $mod+v exec ~/.config/fuzzel/scripts/clipboard
 bindsym $mod+e exec ~/.config/fuzzel/scripts/emoji

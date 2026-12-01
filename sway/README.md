@@ -42,9 +42,8 @@ Modifier conventions inside sway:
 
 - `mod+<letter>` — launch an app (`b` browser, `y` yazi (TUI files), `m` cider,
   `e` emoji). Terminal is `mod+Return` (mirrors `Hyper+Return` in
-  `hammerspoon/` so the verb is identical on Linux and macOS). GUI file
-  managers (thunar etc.) deliberately don't get a bind — reach via
-  `mod+space` fuzzel on the rare occasion.
+  `hammerspoon/` so the verb is identical on Linux and macOS). `mod+Shift+y`
+  launches Thunar for the occasional GUI file manager.
 
   Singleton vs spawn behavior differs per app; second press of the
   same bind does different things depending on which mechanism is in
@@ -62,24 +61,24 @@ Modifier conventions inside sway:
   | `mod+Shift+w` | Network TUI    | `nmtui` in a centered floating terminal         | new NetworkManager TUI   |
   | `mod+e`       | bemoji         | none (single-shot picker)                       | n/a                      |
 
-  `raise-window` is fire-and-forget on cold spawn — the very first
-  press launches and returns immediately; second press focuses once
-  the window has appeared. See TODO #14 for the deferred fix.
+  Cider's `for_window` rule runs `move scratchpad, scratchpad show`, so a cold
+  launch appears immediately while still living in the scratchpad (`mod+n`
+  stashes/shows it; `mod+m` raises or launches it).
 - `mod+Shift+<letter>` — destructive / friction-needed actions (`Shift+q`
-  kill, `Shift+p` powermenu, `Shift+r` reload-config, `Shift+n`
-  send-to-scratchpad, `Shift+space` floating-toggle). `Shift+a` summons the
-  audio mixer, `Shift+b` summons the Bluetooth TUI, `Shift+w` summons the
-  NetworkManager TUI, and `Shift+m` opens Cider controls; these stay on Shift
-  because their base keys are app launchers. Non-destructive pickers (toolboxes,
-  ssh, hotkeys) sit on base `mod+<letter>` slots; only `Shift+p` (powermenu)
-  is here because lock/suspend/shutdown earn the friction. Lock is reached via `mod+Shift+p` powermenu — no dedicated
-  key.
+  kill, `Shift+p` powermenu, `Shift+BackSpace` lock, `Shift+r` reload-config,
+  `Shift+n` send-to-scratchpad, `Shift+space` floating-toggle). `Shift+a`
+  summons the audio mixer, `Shift+b` summons the Bluetooth TUI, `Shift+w`
+  summons the NetworkManager TUI, and `Shift+m` opens Cider controls; these
+  stay on Shift because their base keys are app launchers. Non-destructive
+  pickers (clipboard, emoji, calc, hotkeys) sit on base `mod+<key>` slots;
+  only `Shift+p` (powermenu) is on Shift because lock/suspend/shutdown earn
+  the friction.
 - `mod+Shift+<motion>` — move container (`Shift+h/j/k/l`, `Shift+arrows`).
 - `mod+Ctrl+<motion>` — workspace-level move (`Ctrl+PgUp/Dn` move container +
   follow). Move-workspace-to-other-output is `mod+Shift+u` (left) / `mod+Shift+i`
   (right) — letter-based only.
-- `mod+1..6` — workspaces (`workspace_auto_back_and_forth` makes the same key
-  toggle back to the previous workspace, complementing `mod+g`).
+- `mod+1..6` — workspaces (`workspace_auto_back_and_forth no` keeps pressing
+  the current workspace idempotent; use `mod+g` to toggle back).
 - `mod+g` / `mod+Shift+g` — back to the last workspace / the last window on
   this workspace. Same verb at two scopes: `g` is "back where I was", Shift
   narrows it. `mod+g` crosses workspaces, `mod+Shift+g` never leaves one. See
@@ -129,8 +128,6 @@ Pickers (all under `fuzzel/.config/fuzzel/scripts/`):
 - `mod+v` — `clipboard`, clipman history.
 - `mod+e` — `emoji`, bemoji-backed.
 - `mod+\` — `calc`, qalc/bc-backed.
-- `mod+s` — `ssh`, ssh-config host picker.
-- `mod+t` — `toolboxes`, toolbox/distrobox container picker.
 - `mod+Shift+a` — `wiremix`, centered floating PipeWire mixer for changing
   volume, per-app levels, and input/output devices.
 - `mod+Shift+b` — `bluetui`, centered floating Bluetooth TUI.
@@ -195,7 +192,7 @@ The suspend step — and only that step — is skipped while the caffeinate flag
 exists. Dim, lock, and display-off still fire on schedule, so caffeinate keeps
 a long job alive without leaving the screen unlocked.
 
-Toggle it from the fuzzel powermenu (`mod+Shift+e` → `Caffeinate`), which also
+Toggle it from the fuzzel powermenu (`mod+Shift+p` → `Caffeinate`), which also
 reports the current state in its label, or by clicking the waybar glyph. Both
 call `~/.config/waybar/scripts/caffeinate toggle`. While
 active, waybar shows the `caffeinate` glyph in the centre; see

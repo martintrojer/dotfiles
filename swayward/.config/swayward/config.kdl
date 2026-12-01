@@ -481,12 +481,12 @@ window-rule {
     sway-border-width 2
 }
 
-// Cider starts hidden in the scratchpad; Super+m shows it.
+// Cider launches visibly and lives in the scratchpad; Super+m shows it.
 window-rule {
     match app-id="^cider$"
     sway-border "pixel"
     sway-border-width 2
-    sway-for-window-command "move scratchpad"
+    sway-for-window-command "move scratchpad, scratchpad show"
 }
 
 
@@ -514,8 +514,6 @@ binds {
 
     // -- fuzzel pickers ----------------------------------------------------
 
-    Super+t { command "exec ~/.config/fuzzel/scripts/toolboxes"; }
-    Super+s { command "exec ~/.config/fuzzel/scripts/ssh"; }
     Super+v { command "exec ~/.config/fuzzel/scripts/clipboard"; }
     Super+e { command "exec ~/.config/fuzzel/scripts/emoji"; }
     Super+backslash { command "exec ~/.config/fuzzel/scripts/calc"; }
