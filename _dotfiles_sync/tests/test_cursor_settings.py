@@ -12,15 +12,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from _dotfiles_sync import cursor_settings
-from _dotfiles_sync.json_keys import LOGGER
+from _dotfiles_sync.json_keys import CURSOR_SETTINGS, LOGGER
 
 
 class CursorSettingsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.target = Path(self.tmp.name)
-        self.path = self.target / cursor_settings.SETTINGS_PATH
+        self.path = self.target / CURSOR_SETTINGS.path
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -38,32 +37,24 @@ class CursorSettingsTest(unittest.TestCase):
         )
         with self.assertLogs(LOGGER):
             self.assertTrue(
-                cursor_settings.check_cursor_settings(
-                    self.target, verbose=False, ignore=set()
-                )
+                CURSOR_SETTINGS.check(self.target, verbose=False, ignore=set())
             )
         with self.assertLogs(LOGGER):
-            cursor_settings.apply_cursor_settings(self.target, verbose=False)
+            CURSOR_SETTINGS.apply(self.target, verbose=False)
         data = json.loads(self.path.read_text())
         self.assertEqual(data["authInfo"], {"email": "kept@example.com"})
         self.assertEqual(data["permissions"], {"allow": ["Shell(ls)"], "deny": []})
-        self.assertEqual(
-            data["approvalMode"], cursor_settings.CURSOR_SETTINGS["approvalMode"]
-        )
-        self.assertEqual(
-            data["attribution"], cursor_settings.CURSOR_SETTINGS["attribution"]
-        )
+        self.assertEqual(data["approvalMode"], CURSOR_SETTINGS.owned["approvalMode"])
+        self.assertEqual(data["attribution"], CURSOR_SETTINGS.owned["attribution"])
         self.assertFalse(
-            cursor_settings.check_cursor_settings(
-                self.target, verbose=False, ignore=set()
-            )
+            CURSOR_SETTINGS.check(self.target, verbose=False, ignore=set())
         )
 
     def test_apply_leaves_unparseable_file_alone(self) -> None:
         self.path.parent.mkdir(parents=True)
         self.path.write_text("{not json")
         with self.assertLogs(LOGGER):
-            cursor_settings.apply_cursor_settings(self.target, verbose=False)
+            CURSOR_SETTINGS.apply(self.target, verbose=False)
         self.assertEqual(self.path.read_text(), "{not json")
 
 

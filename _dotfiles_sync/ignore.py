@@ -36,6 +36,9 @@ NAME_PATTERNS: Final[tuple[str, ...]] = (
     # those scripts rely on sys.path[0] colocation. They are repo
     # infrastructure, not dotfiles: never link them into $HOME.
     r"tests",
+    # Package-local data assets (e.g. gaming/data/optiscaler-overrides.json)
+    # read directly from the repo, never linked into $HOME.
+    r"data",
     # skills/ maintenance script run from the repo, not a dotfile.
     r"usage-audit\.py",
     # mise/ bootstrap script run from the repo, not a dotfile.

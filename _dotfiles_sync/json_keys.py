@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Final
 
 from .config import lazy_header
+from .pins import MU_CREW_DOTFILES_DEST
 
 LOGGER: Final[logging.Logger] = logging.getLogger("dotfiles-sync")
 
@@ -100,3 +101,31 @@ class JsonKeys:
             text += "\n"
         path.write_text(text)
         LOGGER.info(f"Updated {path}: {', '.join(drift)}")
+
+
+# Owned keys in ~/.pi/agent/settings.json (pi rewrites the file on /model,
+# /settings, and version bumps, so it is merged rather than symlinked).
+PI_SETTINGS: Final[JsonKeys] = JsonKeys(
+    issue_id="pi-settings",
+    path=Path(".pi") / "agent" / "settings.json",
+    owned={
+        "defaultTools": ["+codemode"],
+        "extensions": [f"~/{MU_CREW_DOTFILES_DEST}/pi/osc7577.ts"],
+        "tuiMode": "fullscreen",
+        "terminal": {"showTerminalProgress": False, "images": "kitty"},
+    },
+)
+
+# Owned keys in ~/.cursor/cli-config.json (the CLI keeps auth/model/caches).
+CURSOR_SETTINGS: Final[JsonKeys] = JsonKeys(
+    issue_id="cursor-settings",
+    path=Path(".cursor") / "cli-config.json",
+    owned={
+        "approvalMode": "unrestricted",
+        "attribution": {
+            "attributeCommitsToAgent": False,
+            "attributePRsToAgent": False,
+        },
+    },
+    trailing_newline=True,
+)

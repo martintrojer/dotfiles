@@ -19,7 +19,7 @@ from types import TracebackType
 from typing import Any
 from unittest import mock
 
-SCRIPT = Path(__file__).parents[1] / "home/.local/bin/optiscaler-sync"
+SCRIPT = Path(__file__).parents[1] / ".local/bin/optiscaler-sync"
 
 
 def load_sync() -> Any:

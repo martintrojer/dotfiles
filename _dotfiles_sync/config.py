@@ -40,7 +40,7 @@ REPO_WALK_SKIP_DIRS: Final[frozenset[str]] = frozenset(
 # nothing checked, so a rename raised KeyError partway through --apply,
 # after earlier tasks had already mutated the target tree. Moving the
 # callables here instead would make config.py import external/
-# fedora_systemd/integration_checks, inverting the dependency direction.
+# integration_checks, inverting the dependency direction.
 
 
 def lazy_header(name: str) -> Callable[[], None]:

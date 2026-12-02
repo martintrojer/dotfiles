@@ -9,11 +9,10 @@ from .model import PackageScope, PackageSpec
 
 LOGGER: Final[logging.Logger] = logging.getLogger("dotfiles-sync")
 
-# (scope, parent_dir, package_names)
-PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, Path, tuple[str, ...]], ...]] = (
+# (scope, package_names) — every stow package lives flat at REPO_ROOT / name.
+PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, tuple[str, ...]], ...]] = (
     (
         "common",
-        REPO_ROOT,
         (
             "bat",
             "btop",
@@ -42,7 +41,6 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, Path, tuple[str, ...]], ...]] = 
     ),
     (
         "darwin",
-        REPO_ROOT,
         (
             "ghostty-macos",
             "hammerspoon",
@@ -53,13 +51,11 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, Path, tuple[str, ...]], ...]] = 
     ),
     (
         "linux",
-        REPO_ROOT,
         (
             "cliphist",
             "fuzzel",
             "ghostty-linux",
             "kanshi",
-            "mise-linux",
             "mako",
             "sway",
             "swayward",
@@ -72,13 +68,10 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, Path, tuple[str, ...]], ...]] = 
     ),
     # Gaming layer: opt-out module for the main Linux gaming rig. Active by
     # default on Linux, suppressed with `--skip-gaming` on hosts that want a
-    # pure Sway baseline. The single "home" stow package holds gaming helpers
-    # (`optirun`, `optiscaler-sync`); `gaming/data/` and `gaming/tests/` sit
-    # alongside it.
+    # pure Sway baseline.
     (
         "gaming",
-        REPO_ROOT / "gaming",
-        ("home",),
+        ("gaming",),
     ),
 )
 
@@ -89,7 +82,6 @@ IGNORED_TOPLEVEL_DIRS: Final[set[str]] = {
     "__pycache__",
     "_dotfiles_sync",
     "docs",  # cross-cutting documentation hosted at repo root
-    "gaming",  # contains its own `home` stow package, data, and tests
     "guides",  # interactive learning guides, rendered by guides/build.py
     "nixos",  # NixOS flake + modules (OS layer, not stowed into $HOME)
     "node_modules",  # local npm scratch; never a stow package
@@ -109,11 +101,11 @@ def build_specs() -> dict[str, PackageSpec]:
     return {
         name: PackageSpec(
             name=name,
-            parent_dir=parent_dir,
+            parent_dir=REPO_ROOT,
             scope=scope,
             bundle_dirs=BUNDLE_DIRS.get(name, ()),
         )
-        for scope, parent_dir, names in PACKAGE_GROUPS
+        for scope, names in PACKAGE_GROUPS
         for name in names
     }
 

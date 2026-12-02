@@ -10,7 +10,6 @@ from pathlib import Path
 from time import monotonic
 
 from .config import BACKUP_DIR_NAME, task_enabled
-from .cursor_settings import apply_cursor_settings, check_cursor_settings
 from .external import (
     apply_mu_crew_dotfiles,
     apply_tmux_tpm,
@@ -27,6 +26,7 @@ from .integration_checks import (
     check_zsh_plugins,
 )
 from .inventory import build_specs, group_active_packages, resolve_requested_packages
+from .json_keys import CURSOR_SETTINGS, PI_SETTINGS
 from .managed_links import (
     check_repo_backlinks,
     prune_managed_ignored_artifact_links,
@@ -35,12 +35,8 @@ from .managed_links import (
 from .model import Args, Overwrite, PackageSpec, TaskPolicy
 from .npm_globals import apply_npm_globals, check_npm_globals
 from .osc7501_hooks import apply_osc7501_hooks, check_osc7501_hooks
-from .pi_settings import apply_pi_settings, check_pi_settings
 from .private_env import check_private_env_mistakes
-from .repo_checks import (
-    check_package_coverage,
-    check_systemd_unit_targets,
-)
+from .repo_checks import check_package_coverage
 from .rex_settings import apply_rex_settings, check_rex_settings
 from .sync import run_apply_group, run_check_group
 from .system import active_scopes, detect_system
@@ -141,6 +137,126 @@ def configure_logging(args: Args) -> None:
     )
 
 
+type TaskEntry = tuple[
+    TaskPolicy,
+    Callable[[], bool] | None,
+    Callable[[], None] | None,
+]
+
+
+def _build_tasks(
+    target: Path,
+    specs: dict[str, PackageSpec],
+    active_names: set[str],
+    *,
+    verbose: bool,
+    ignore: set[str],
+    is_nixos: bool,
+) -> tuple[TaskEntry, ...]:
+    """Single source of truth for check + apply task policies."""
+
+    def _check_repo_backlinks() -> bool:
+        LOGGER.info("\n[repo-backlinks]")
+        LOGGER.info("Scanning for stale or invalid repo backlinks...")
+        backlink_scan_started = monotonic()
+        has_issues = check_repo_backlinks(target, specs, active_names, ignore=ignore)
+        backlink_scan_elapsed = monotonic() - backlink_scan_started
+        LOGGER.info(f"Backlink scan finished in {backlink_scan_elapsed:.1f}s.")
+        return has_issues
+
+    return (
+        (
+            TaskPolicy(),
+            None,
+            lambda: prune_managed_ignored_artifact_links(
+                target, specs, active_names, verbose=verbose
+            ),
+        ),
+        (
+            TaskPolicy(full_run_only=True),
+            lambda: check_package_coverage(specs, ignore=ignore),
+            lambda: prune_stale_managed_links(target, specs, active_names),
+        ),
+        (
+            TaskPolicy(),
+            lambda: check_private_env_mistakes(ignore=ignore),
+            None,
+        ),
+        (
+            TaskPolicy(packages=frozenset({"zsh"})),
+            lambda: check_zsh_plugins(target, verbose=verbose, ignore=ignore),
+            lambda: apply_zsh_plugins(target, verbose=verbose),
+        ),
+        (
+            TaskPolicy(packages=frozenset({"tmux"})),
+            lambda: check_tmux_tpm(target, verbose=verbose, ignore=ignore),
+            lambda: apply_tmux_tpm(target, verbose=verbose),
+        ),
+        (
+            TaskPolicy(packages=frozenset({"tmux"})),
+            lambda: check_tpm_plugins(target, verbose=verbose, ignore=ignore),
+            None,
+        ),
+        (
+            TaskPolicy(packages=frozenset({"tmux"})),
+            lambda: check_mu_crew_dotfiles(target, verbose=verbose, ignore=ignore),
+            lambda: apply_mu_crew_dotfiles(target, verbose=verbose),
+        ),
+        (
+            TaskPolicy(packages=frozenset({"tmux"})),
+            lambda: check_murmur(target, verbose=verbose, ignore=ignore),
+            None,
+        ),
+        (
+            TaskPolicy(packages=frozenset({"pi"})),
+            lambda: PI_SETTINGS.check(target, verbose=verbose, ignore=ignore),
+            lambda: PI_SETTINGS.apply(target, verbose=verbose),
+        ),
+        (
+            TaskPolicy(packages=frozenset({"cursor"})),
+            lambda: CURSOR_SETTINGS.check(target, verbose=verbose, ignore=ignore),
+            lambda: CURSOR_SETTINGS.apply(target, verbose=verbose),
+        ),
+        (
+            TaskPolicy(packages=frozenset({"cursor"})),
+            lambda: check_osc7501_hooks(target, verbose=verbose, ignore=ignore),
+            lambda: apply_osc7501_hooks(target, verbose=verbose),
+        ),
+        (
+            TaskPolicy(packages=frozenset({"rex"})),
+            lambda: check_rex_settings(verbose=verbose, ignore=ignore),
+            lambda: apply_rex_settings(verbose=verbose),
+        ),
+        (
+            TaskPolicy(),
+            lambda: check_brew_python(verbose=verbose, ignore=ignore),
+            None,
+        ),
+        # On NixOS, vtmux/tmux comes from the NixOS flake instead of mise.
+        (
+            TaskPolicy(packages=frozenset({"mise"})),
+            None
+            if is_nixos
+            else (
+                lambda: check_vtmux_tmux_link(target, verbose=verbose, ignore=ignore)
+            ),
+            None
+            if is_nixos
+            else (lambda: apply_vtmux_tmux_link(target, verbose=verbose)),
+        ),
+        (
+            TaskPolicy(full_run_only=True),
+            lambda: check_npm_globals(target, verbose=verbose, ignore=ignore),
+            lambda: apply_npm_globals(target, verbose=verbose),
+        ),
+        (
+            TaskPolicy(full_run_only=True),
+            _check_repo_backlinks,
+            None,
+        ),
+    )
+
+
 def run_check_tasks(
     target: Path,
     specs: dict[str, PackageSpec],
@@ -151,106 +267,20 @@ def run_check_tasks(
     ignore: set[str],
     is_nixos: bool = False,
 ) -> bool:
-    def _check_repo_backlinks() -> bool:
-        LOGGER.info("\n[repo-backlinks]")
-        LOGGER.info("Scanning for stale or invalid repo backlinks...")
-        backlink_scan_started = monotonic()
-        has_issues = check_repo_backlinks(target, specs, active_names, ignore=ignore)
-        backlink_scan_elapsed = monotonic() - backlink_scan_started
-        LOGGER.info(f"Backlink scan finished in {backlink_scan_elapsed:.1f}s.")
-        return has_issues
-
-    # (policy, handler) pairs, not a name-keyed dict beside a separate name
-    # list: the two cannot drift apart, so there is no lookup to fail.
-    tasks: tuple[tuple[TaskPolicy, Callable[[], bool]], ...] = (
-        (
-            TaskPolicy(full_run_only=True),
-            lambda: check_package_coverage(specs, ignore=ignore),
-        ),
-        (
-            TaskPolicy(),
-            lambda: check_private_env_mistakes(ignore=ignore),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"zsh"})),
-            lambda: check_zsh_plugins(target, verbose=verbose, ignore=ignore),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"tmux"})),
-            lambda: check_tmux_tpm(target, verbose=verbose, ignore=ignore),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"tmux"})),
-            lambda: check_tpm_plugins(target, verbose=verbose, ignore=ignore),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"tmux"})),
-            lambda: check_mu_crew_dotfiles(target, verbose=verbose, ignore=ignore),
-        ),
-        # tmux reads murmur's options for the pill and glyphs, and calls it for
-        # the picker and focus hooks. Its pi extension is murmur's to install.
-        (
-            TaskPolicy(packages=frozenset({"tmux"})),
-            lambda: check_murmur(target, verbose=verbose, ignore=ignore),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"pi"})),
-            lambda: check_pi_settings(target, verbose=verbose, ignore=ignore),
-        ),
-        # cli-config.json is the CLI's own file (auth, model, caches). Not linked.
-        (
-            TaskPolicy(packages=frozenset({"cursor"})),
-            lambda: check_cursor_settings(target, verbose=verbose, ignore=ignore),
-        ),
-        # Temporary OSC 7501 bridge until Cursor Agent ships native support;
-        # hooks.json is shared with murmur/mu/muzzle/museum. Not linked.
-        (
-            TaskPolicy(packages=frozenset({"cursor"})),
-            lambda: check_osc7501_hooks(target, verbose=verbose, ignore=ignore),
-        ),
-        # macOS user defaults, not a file. Not linked.
-        (
-            TaskPolicy(packages=frozenset({"rex"})),
-            lambda: check_rex_settings(verbose=verbose, ignore=ignore),
-        ),
-        # Not tied to a package: every linked Python script needs it. No-op
-        # off macOS.
-        (
-            TaskPolicy(),
-            lambda: check_brew_python(verbose=verbose, ignore=ignore),
-        ),
-        # vtmux is listed in the shared mise manifest; the drop-in `tmux`
-        # name is a home link, not a package file. On NixOS, vtmux/tmux comes
-        # from the NixOS flake package instead of mise.
-        (
-            TaskPolicy(packages=frozenset({"mise"})),
-            lambda: (
-                False
-                if is_nixos
-                else check_vtmux_tmux_link(target, verbose=verbose, ignore=ignore)
-            ),
-        ),
-        # Static, filesystem-only: no systemd, no $HOME target, so it runs
-        # everywhere.
-        (
-            TaskPolicy(),
-            lambda: check_systemd_unit_targets(specs, ignore=ignore),
-        ),
-        (
-            TaskPolicy(full_run_only=True),
-            lambda: check_npm_globals(target, verbose=verbose, ignore=ignore),
-        ),
-        (
-            TaskPolicy(full_run_only=True),
-            _check_repo_backlinks,
-        ),
-    )
-
     has_issues = False
-    for task, handler in tasks:
-        if not task_enabled(task, active_names=active_names, full_run=full_run):
+    for policy, check_fn, _apply_fn in _build_tasks(
+        target,
+        specs,
+        active_names,
+        verbose=verbose,
+        ignore=ignore,
+        is_nixos=is_nixos,
+    ):
+        if check_fn is None or not task_enabled(
+            policy, active_names=active_names, full_run=full_run
+        ):
             continue
-        has_issues |= handler()
+        has_issues |= check_fn()
     return has_issues
 
 
@@ -263,69 +293,19 @@ def run_apply_tasks(
     verbose: bool,
     is_nixos: bool = False,
 ) -> None:
-    # Pairs, not a name join. A KeyError here would land mid---apply, after
-    # earlier tasks had already cloned repos and written symlinks.
-    tasks: tuple[tuple[TaskPolicy, Callable[[], None]], ...] = (
-        (
-            TaskPolicy(),
-            lambda: prune_managed_ignored_artifact_links(
-                target,
-                specs,
-                active_names,
-                verbose=verbose,
-            ),
-        ),
-        # Full-run only, matching the repo-backlinks check that reports these.
-        # A package-scoped run scans just that package, so it cannot tell a
-        # stale link from one belonging to a package it was not asked about.
-        (
-            TaskPolicy(full_run_only=True),
-            lambda: prune_stale_managed_links(target, specs, active_names),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"mise"})),
-            lambda: (
-                None if is_nixos else apply_vtmux_tmux_link(target, verbose=verbose)
-            ),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"zsh"})),
-            lambda: apply_zsh_plugins(target, verbose=verbose),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"tmux"})),
-            lambda: apply_tmux_tpm(target, verbose=verbose),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"tmux"})),
-            lambda: apply_mu_crew_dotfiles(target, verbose=verbose),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"pi"})),
-            lambda: apply_pi_settings(target, verbose=verbose),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"cursor"})),
-            lambda: apply_cursor_settings(target, verbose=verbose),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"cursor"})),
-            lambda: apply_osc7501_hooks(target, verbose=verbose),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"rex"})),
-            lambda: apply_rex_settings(verbose=verbose),
-        ),
-        (
-            TaskPolicy(full_run_only=True),
-            lambda: apply_npm_globals(target, verbose=verbose),
-        ),
-    )
-
-    for task, handler in tasks:
-        if not task_enabled(task, active_names=active_names, full_run=full_run):
+    for policy, _check_fn, apply_fn in _build_tasks(
+        target,
+        specs,
+        active_names,
+        verbose=verbose,
+        ignore=set(),
+        is_nixos=is_nixos,
+    ):
+        if apply_fn is None or not task_enabled(
+            policy, active_names=active_names, full_run=full_run
+        ):
             continue
-        handler()
+        apply_fn()
 
 
 def main() -> int:

@@ -27,7 +27,7 @@ class PackageSpec:
     scope: PackageScope
     # Most packages link per-leaf: every file gets its own symlink and parent
     # directories are real, so two packages can contribute entries to one
-    # target dir (local-bin and fedora/bin both fill ~/.local/bin).
+    # target dir (local-bin and gaming both fill ~/.local/bin).
     #
     # bundle_dirs names package-relative directories whose *children* link as
     # opaque directory symlinks instead. skills/ sets `.agents/skills` so each

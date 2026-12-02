@@ -12,15 +12,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from _dotfiles_sync import pi_settings
-from _dotfiles_sync.json_keys import LOGGER
+from _dotfiles_sync.json_keys import LOGGER, PI_SETTINGS
 
 
 class PiSettingsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.target = Path(self.tmp.name)
-        self.path = self.target / pi_settings.SETTINGS_PATH
+        self.path = self.target / PI_SETTINGS.path
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -37,27 +36,23 @@ class PiSettingsTest(unittest.TestCase):
             )
         )
         with self.assertLogs(LOGGER):
-            self.assertTrue(
-                pi_settings.check_pi_settings(self.target, verbose=False, ignore=set())
-            )
+            self.assertTrue(PI_SETTINGS.check(self.target, verbose=False, ignore=set()))
         with self.assertLogs(LOGGER):
-            pi_settings.apply_pi_settings(self.target, verbose=False)
+            PI_SETTINGS.apply(self.target, verbose=False)
         data = json.loads(self.path.read_text())
         self.assertEqual(data["defaultModel"], "m")
-        self.assertEqual(data["defaultTools"], pi_settings.PI_SETTINGS["defaultTools"])
+        self.assertEqual(data["defaultTools"], PI_SETTINGS.owned["defaultTools"])
         self.assertEqual(
             data["terminal"],
             {"showImages": False, "showTerminalProgress": False, "images": "kitty"},
         )
-        self.assertFalse(
-            pi_settings.check_pi_settings(self.target, verbose=False, ignore=set())
-        )
+        self.assertFalse(PI_SETTINGS.check(self.target, verbose=False, ignore=set()))
 
     def test_apply_leaves_unparseable_file_alone(self) -> None:
         self.path.parent.mkdir(parents=True)
         self.path.write_text("{not json")
         with self.assertLogs(LOGGER):
-            pi_settings.apply_pi_settings(self.target, verbose=False)
+            PI_SETTINGS.apply(self.target, verbose=False)
         self.assertEqual(self.path.read_text(), "{not json")
 
 

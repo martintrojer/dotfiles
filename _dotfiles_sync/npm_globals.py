@@ -108,24 +108,16 @@ def apply_npm_globals(
     manifest: Path = NPM_GLOBALS_MANIFEST,
 ) -> None:
     """Install any missing packages from npm/globals.txt into `<target>/.local`."""
-    specs = parse_npm_globals(manifest)
-    if not specs or shutil.which("npm") is None:
+    if shutil.which("npm") is None:
         return
-    prefix = target / ".local"
-    installed = installed_npm_globals(prefix)
-    missing = [s for s in specs if package_name(s) not in installed]
-    if not missing:
-        if verbose:
-            LOGGER.debug(f"OK: all {len(specs)} global npm packages already installed")
-        return
-    print(f"Installing {len(missing)} missing global npm package(s) into {prefix}...")
-    proc = subprocess.run(
-        ["npm", "install", "-g", "--prefix", str(prefix), *missing],
-        check=False,
+    rc = sync_npm_globals(
+        prefix=target / ".local",
+        manifest=manifest,
+        quiet_if_present=not verbose,
     )
-    if proc.returncode != 0:
+    if rc != 0:
         LOGGER.warning(
-            f"npm install -g exited with status {proc.returncode}; see check output below."
+            f"npm install -g exited with status {rc}; see check output below."
         )
 
 
@@ -135,11 +127,13 @@ def sync_npm_globals(
     manifest: Path = NPM_GLOBALS_MANIFEST,
     update: bool = False,
     prune: bool = False,
+    quiet_if_present: bool = False,
 ) -> int:
     """Install missing (or all, with --update) packages from npm/globals.txt."""
     specs = parse_npm_globals(manifest)
     if not specs:
-        print(f"No packages listed in {manifest}.")
+        if not quiet_if_present:
+            print(f"No packages listed in {manifest}.")
         return 0
     if shutil.which("npm") is None:
         print("ERROR: npm not found on PATH.", file=sys.stderr)
@@ -161,10 +155,10 @@ def sync_npm_globals(
         )
         if proc.returncode != 0:
             return proc.returncode
-    else:
+    elif not quiet_if_present:
         print(f"All {len(specs)} global npm packages already installed in {prefix}.")
 
-    if extras:
+    if extras and not quiet_if_present:
         if prune:
             print(f"Pruning {len(extras)} extra package(s): {', '.join(extras)}")
             proc = subprocess.run(
