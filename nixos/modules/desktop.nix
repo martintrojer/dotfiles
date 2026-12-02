@@ -11,19 +11,86 @@ let
   swaywardPkg = inputs.swayward.packages.${system}.default;
   swaywardlockPkg = inputs.swaywardlock.packages.${system}.default;
   sessionsDir = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+  tuigreetConfig = pkgs.writeText "tuigreet.toml" ''
+    [display]
+    show_time = true
+    time_format = "%a %d %b  %H:%M"
+
+    [layout]
+    width = 64
+    container_padding = 1
+    prompt_padding = 1
+
+    [remember]
+    username = true
+    user_session = true
+
+    [secret]
+    mode = "characters"
+    characters = "*"
+
+    [background]
+    kind = "matrix"
+    fps = 30
+
+    [background.matrix]
+    head_color = "#cdd6f4"
+    bright_color = "#a6e3a1"
+    dim_color = "#45475a"
+    min_length = 6
+    max_length = 18
+    min_speed = 0.25
+    max_speed = 0.85
+    mutate_chance = 0.02
+
+    [theme]
+    container = "black"
+    border = "magenta"
+    title = "bright-magenta"
+    greet = "cyan"
+    text = "bright-white"
+    time = "cyan"
+    prompt = "blue"
+    input = "bright-white"
+    action = "cyan"
+    button = "magenta"
+  '';
   # NixOS systemd.user.services resets PATH to a minimal store-only path unless
   # overridden; scripts under sway/ and waybar/ need ~/.local/bin + system sw.
   userPath = lib.mkForce "%h/.local/bin:/run/wrappers/bin:/run/current-system/sw/bin";
 in
 {
-  # Greeter: minimal tuigreet for Day 1 (Catppuccin colors + matrix backdrop
-  # polish deferred to Phase 3).
+  # Catppuccin Mocha 16-color Linux VT palette + HiDPI Terminus font for tuigreet.
+  console = {
+    earlySetup = true;
+    font = "${pkgs.terminus_font}/share/consolefonts/ter-v32n.psf.gz";
+    packages = [ pkgs.terminus_font ];
+    colors = [
+      "1e1e2e"
+      "f38ba8"
+      "a6e3a1"
+      "f9e2af"
+      "89b4fa"
+      "cba6f7"
+      "94e2d5"
+      "bac2de"
+      "585b70"
+      "f38ba8"
+      "a6e3a1"
+      "f9e2af"
+      "89b4fa"
+      "cba6f7"
+      "94e2d5"
+      "cdd6f4"
+    ];
+  };
+
   services.greetd = {
     enable = true;
     useTextGreeter = true;
     settings.default_session = {
       user = "greeter";
-      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --asterisks --sessions ${sessionsDir}";
+      command = "${pkgs.tuigreet}/bin/tuigreet --config ${tuigreetConfig} --sessions ${sessionsDir}";
     };
   };
 
