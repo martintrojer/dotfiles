@@ -36,6 +36,7 @@ if { [ ! -e /etc/NIXOS ] || [ -n "${CONTAINER_ID:-}" ]; } \
 fi
 
 # Locally installed binaries (npm -g prefix, cargo, pipx, mise itself).
+export NPM_CONFIG_PREFIX="$HOME/.local"
 if [ -d "$HOME/.local/bin" ]; then
   case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
