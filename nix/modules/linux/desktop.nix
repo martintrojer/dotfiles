@@ -34,11 +34,9 @@ let
     fps = 30
 
     [background.matrix]
-    # THEME BEGIN: tuigreet-matrix-colors
-    head_color = "#cdd6f4"
-    bright_color = "#a6e3a1"
-    dim_color = "#45475a"
-    # THEME END: tuigreet-matrix-colors
+    head_color = "bright-white"
+    bright_color = "bright-green"
+    dim_color = "green"
     min_length = 6
     max_length = 18
     min_speed = 0.25
@@ -70,7 +68,7 @@ in
     colors = [
       "1e1e2e"
       "f38ba8"
-      "a6e3a1"
+      "2e6f40"
       "f9e2af"
       "89b4fa"
       "cba6f7"
