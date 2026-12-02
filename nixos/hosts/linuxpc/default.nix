@@ -11,7 +11,24 @@
 
   networking.hostName = "linuxpc";
 
-  # TODO: confirm timezone before Phase 1 install.
+  # Merged with hardware-configuration.nix's subvol=@* options.
+  fileSystems."/".options = [
+    "compress-force=zstd:1"
+    "noatime"
+  ];
+  fileSystems."/nix".options = [
+    "compress-force=zstd:1"
+    "noatime"
+  ];
+  fileSystems."/var/log".options = [
+    "compress-force=zstd:1"
+    "noatime"
+  ];
+  fileSystems."/home".options = [
+    "compress=zstd:1"
+    "noatime"
+  ];
+
   time.timeZone = "Europe/London";
   i18n.defaultLocale = "en_US.UTF-8";
 
