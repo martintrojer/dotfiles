@@ -40,6 +40,8 @@ let
       # Host runtimes & agents
       nodejs
       opencode
+      python3
+      rsync
       sqlite
       uv
 
