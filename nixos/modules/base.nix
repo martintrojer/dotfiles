@@ -11,6 +11,7 @@
 
   # Hardware & firmware
   hardware.cpu.amd.updateMicrocode = true;
+  hardware.bluetooth.enable = true;
   services.fwupd.enable = true;
 
   # Storage hygiene (btrfs + SSD; /tmp is already disk-backed by default)
