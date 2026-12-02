@@ -128,14 +128,24 @@ local servers = {
 vim.lsp.enable(servers)
 
 -- A missing server binary fails silently (the buffer just gets no LSP), so
--- name them once at startup. Install hints are in README.md.
-vim.api.nvim_create_autocmd("VimEnter", {
-	once = true,
-	callback = function()
+-- warn once per server when a buffer of a matching filetype opens, rather than
+-- nagging on VimEnter for project-scoped servers that live in direnv shells.
+local warned_missing = {}
+vim.api.nvim_create_autocmd("FileType", {
+	callback = function(args)
+		local ft = args.match
 		local missing = {}
 		for _, name in ipairs(servers) do
-			local cmd = vim.lsp.config[name].cmd
-			if type(cmd) == "table" and vim.fn.executable(cmd[1]) ~= 1 then
+			local cfg = vim.lsp.config[name]
+			local cmd = cfg.cmd
+			local fts = cfg.filetypes
+			if
+				type(cmd) == "table"
+				and not warned_missing[cmd[1]]
+				and (fts == nil or vim.tbl_contains(fts, ft))
+				and vim.fn.executable(cmd[1]) ~= 1
+			then
+				warned_missing[cmd[1]] = true
 				table.insert(missing, cmd[1])
 			end
 		end
