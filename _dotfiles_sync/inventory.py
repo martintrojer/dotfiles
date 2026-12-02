@@ -62,6 +62,12 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, tuple[str, ...]], ...]] = (
             "xdg",
         ),
     ),
+    # Non-Nix hosts (e.g. Raspberry Pi / headless Linux servers) use mise for
+    # CLI tools; NixOS and nix-darwin hosts manage them via nix/modules/cli.nix.
+    (
+        "mise",
+        ("mise",),
+    ),
     # Gaming layer: opt-out module for the main Linux gaming rig. Active by
     # default on Linux, suppressed with `--skip-gaming` on hosts that want a
     # pure Sway baseline.

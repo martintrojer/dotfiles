@@ -1,3 +1,16 @@
+# Activate mise on non-Nix hosts (e.g. Raspberry Pi / headless Linux servers).
+# NixOS and nix-darwin hosts have /run/current-system and manage CLI tools via nix/.
+if [[ ! -e /run/current-system ]]; then
+  if [[ -d "${HOME}/.local/share/mise/shims" ]]; then
+    export PATH="${HOME}/.local/share/mise/shims:${PATH}"
+  fi
+  if command -v mise >/dev/null; then
+    eval "$(mise activate zsh)"
+  elif [[ -x "${HOME}/.local/bin/mise" ]]; then
+    eval "$("${HOME}/.local/bin/mise" activate zsh)"
+  fi
+fi
+
 autoload -Uz colors && colors
 setopt prompt_subst
 
