@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   system = pkgs.stdenv.hostPlatform.system;
@@ -10,10 +15,8 @@ let
     inputs.ramble.packages.${system}.default
   ];
 
-  # Cross-OS CLI baseline (factored cleanly for potential Phase 4 macOS reuse).
-  # Keep only tools needed globally; compilers/toolchains (gcc, rustup, go, lua),
-  # heavy language LSPs (rust-analyzer, gopls, tsgo, html/css), and project
-  # linters live in per-repo direnv/flake devShells or `nix run`.
+  # Shared cross-OS CLI baseline (NixOS + nix-darwin).
+  # Compilers/toolchains and project-heavy LSPs live in per-repo direnv devShells.
   cliPackages =
     personalPackages
     ++ (with pkgs; [
@@ -26,6 +29,7 @@ let
 
       # Editor & shell utilities
       bat
+      btop
       eza
       fastfetch
       fd
@@ -61,15 +65,25 @@ let
       typos-lsp
     ]);
 
-  # Linux-only CLI extras (mirrors mise-linux/.config/mise/conf.d/linux.toml).
-  linuxCliPackages = with pkgs; [
-    bluetui
-    btop
-    imagemagick
-    rclone
-    systemctl-tui
-  ];
+  # Linux-only CLI extras.
+  linuxCliPackages = lib.optionals pkgs.stdenv.hostPlatform.isLinux (
+    with pkgs;
+    [
+      bluetui
+      imagemagick
+      rclone
+      systemctl-tui
+    ]
+  );
+
+  # macOS-only CLI extras.
+  darwinCliPackages = lib.optionals pkgs.stdenv.hostPlatform.isDarwin (
+    with pkgs;
+    [
+      nh
+    ]
+  );
 in
 {
-  environment.systemPackages = cliPackages ++ linuxCliPackages;
+  environment.systemPackages = cliPackages ++ linuxCliPackages ++ darwinCliPackages;
 }

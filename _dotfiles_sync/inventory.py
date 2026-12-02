@@ -83,7 +83,7 @@ IGNORED_TOPLEVEL_DIRS: Final[set[str]] = {
     "_dotfiles_sync",
     "docs",  # cross-cutting documentation hosted at repo root
     "guides",  # interactive learning guides, rendered by guides/build.py
-    "nixos",  # NixOS flake + modules (OS layer, not stowed into $HOME)
+    "nix",  # NixOS + nix-darwin flake & modules (OS layer, not stowed into $HOME)
     "node_modules",  # local npm scratch; never a stow package
     "npm",  # shared global npm manifest (npm/globals.txt)
 }

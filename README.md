@@ -47,13 +47,13 @@ The shared layer is intentionally the CLI/editor baseline. Desktop behaviour is 
 | Linux desktop stack (packages) | [`sway/`](./sway), [`waybar/`](./waybar), [`fuzzel/`](./fuzzel), [`ghostty/`](./ghostty) (terminal, both OSes), [`kanshi/`](./kanshi), [`mako/`](./mako), [`swaywardlock/`](./swaywardlock) (lock screen), [`swaylock/`](./swaylock) (its fallback) |
 | Linux gaming layer | [`gaming/`](./gaming) — opt-out (`--skip-gaming`) helpers (`optirun`, `optiscaler-sync`) for the main Linux gaming rig |
 | macOS desktop stack (packages) | [`hammerspoon/`](./hammerspoon), [`ghostty/`](./ghostty) (terminal), [`homebrew/`](./homebrew) (casks + Mac-only formulae) |
-| NixOS OS layer | [`nixos/`](./nixos) — declarative NixOS flake + modules (`base`, `cli`, `desktop`, `gaming`) |
+| NixOS + macOS OS layer | [`nix/`](./nix) — shared declarative Nix flake (`linuxpc`, `macmini`, `macbookair`) + common CLI/fonts/Homebrew casks |
 | Shared npm globals | [`npm/globals.txt`](./npm/globals.txt) — cross-platform `~/.local` global npm packages checked by `dotfiles-sync` and synced via `make npm-sync` |
 | Universal agent sources (packages) | [`skills/`](./skills), [`pi/`](./pi) |
 | Repo control plane | [`dotfiles-sync`](./dotfiles-sync), [`_dotfiles_sync/`](./_dotfiles_sync) |
 | Cross-cutting docs/policy | [`docs/`](./docs) — [`SETUP.md`](./docs/SETUP.md), [`DECISIONS.md`](./docs/DECISIONS.md), [`THEME.md`](./docs/THEME.md), [`LAYOUT.md`](./docs/LAYOUT.md), [`VSCODE.md`](./docs/VSCODE.md) |
 
-Most top-level directories are packages mirroring `$HOME`. The notable exceptions are `nixos/`, `gaming/`, `npm/`, and the repo control-plane files. `skills/` and `pi/` are packages too (their inner `.agents/` and `.pi/` trees mirror `$HOME`), but they double as source trees consumed directly by external tools.
+Most top-level directories are packages mirroring `$HOME`. The notable exceptions are `nix/`, `npm/`, and the repo control-plane files. `skills/` and `pi/` are packages too (their inner `.agents/` and `.pi/` trees mirror `$HOME`), but they double as source trees consumed directly by external tools.
 
 ## Agent payloads
 

@@ -3,10 +3,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/base.nix
-    ../../modules/cli.nix
-    ../../modules/desktop.nix
-    ../../modules/gaming.nix
   ];
 
   networking.hostName = "linuxpc";
