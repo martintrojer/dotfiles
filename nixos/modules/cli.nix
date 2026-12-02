@@ -33,13 +33,19 @@ let
       gdu
       neovim
       ripgrep
+      tokei
       tree-sitter
+      vale
       yazi
       zoxide
 
       # Host runtimes & agents
+      codex
+      cursor-cli
+      lua54Packages.luacheck
       nodejs
       opencode
+      pi-coding-agent
       python3
       rsync
       sqlite
