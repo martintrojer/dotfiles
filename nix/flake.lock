@@ -156,11 +156,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796193024,
-        "narHash": "sha256-FZtN0ir8+pEiHGKvud2qSr6YuwXCU0HqI6jbUorPos4=",
+        "lastModified": 1796208867,
+        "narHash": "sha256-5yHlw7W4xRcFDTVlAvaiac7CMKDEwE11TEAB9jJ8Cx8=",
         "owner": "martintrojer",
         "repo": "vtmux",
-        "rev": "98c691380927914e741ffe8c00079fb56bd53aba",
+        "rev": "436f95fee35f37be0f796f6ab9fe88c51617bf26",
         "type": "github"
       },
       "original": {
