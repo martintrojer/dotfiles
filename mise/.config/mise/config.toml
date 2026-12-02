@@ -1,6 +1,6 @@
 # CLI tools for non-Nix hosts (e.g. Raspberry Pi / headless Linux servers).
-# Linked only in the `mise` scope (when `/run/current-system` is absent);
-# NixOS and nix-darwin hosts manage CLI tools via `nix/modules/cli.nix`.
+# Linked in the `mise` scope on hosts without NixOS or nix-darwin.
+# Nix-managed hosts get their CLI tools from `nix/modules/cli.nix`.
 min_version = "2026.6.14"
 
 # Keep `npm i -g` out of the node install dir. mise's default prefix is per

@@ -9,7 +9,13 @@ from .model import PackageScope, SystemInfo
 def detect_system() -> SystemInfo:
     os_name = platform.system()
     is_nixos = os_name == "Linux" and Path("/etc/NIXOS").exists()
-    has_nix = Path("/run/current-system").exists()
+    has_nix = is_nixos or (
+        os_name == "Darwin"
+        and (
+            Path("/run/current-system").exists()
+            or Path("/nix/var/nix/profiles/system").exists()
+        )
+    )
     return SystemInfo(os_name=os_name, is_nixos=is_nixos, has_nix=has_nix)
 
 
@@ -21,7 +27,7 @@ def active_scopes(
     NixOS hosts get the Linux desktop stack (`linux` + opt-out `gaming`).
     Headless non-Nix Linux hosts (e.g. Raspberry Pi) get `common` + `mise`
     without pulling in Wayland/Sway desktop packages. NixOS and nix-darwin
-    hosts (`/run/current-system` present) omit `mise`.
+    hosts omit `mise`.
     """
     scopes: set[PackageScope] = {"common"}
     if not system.has_nix:
