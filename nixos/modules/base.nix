@@ -77,9 +77,7 @@
 
   services.resolved = {
     enable = true;
-    extraConfig = ''
-      ResolveUnicastSingleLabel=yes
-    '';
+    settings.Resolve.ResolveUnicastSingleLabel = "yes";
   };
 
   services.openssh = {
