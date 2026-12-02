@@ -1,10 +1,19 @@
 { ... }:
 
 {
-  networking.hostName = "macmini";
-  system.primaryUser = "martintrojer";
-  users.users.martintrojer.home = "/Users/martintrojer";
+  imports = [ ../../modules/darwin/personal.nix ];
 
-  # Machine-specific Homebrew casks (merged with modules/darwin/base.nix).
-  homebrew.casks = [ ];
+  networking.hostName = "macmini";
+
+  # Machine-specific Homebrew casks (merged with base.nix + personal.nix).
+  homebrew.casks = [
+    "8bitdo-ultimate-software-v2"
+    "grok-bot"
+    "handbrake-app"
+    "musescore"
+    "qobuz"
+    "raspberry-pi-imager"
+    "steam"
+    "vlc"
+  ];
 }

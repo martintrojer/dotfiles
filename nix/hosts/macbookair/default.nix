@@ -1,10 +1,13 @@
 { ... }:
 
 {
-  networking.hostName = "macbookair";
-  system.primaryUser = "martintrojer";
-  users.users.martintrojer.home = "/Users/martintrojer";
+  imports = [ ../../modules/darwin/personal.nix ];
 
-  # Machine-specific Homebrew casks (merged with modules/darwin/base.nix).
-  homebrew.casks = [ ];
+  networking.hostName = "macbookair";
+
+  # Machine-specific Homebrew casks (merged with base.nix + personal.nix).
+  homebrew.casks = [
+    "obs"
+    "zoom"
+  ];
 }

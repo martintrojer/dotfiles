@@ -32,7 +32,6 @@
       cleanup = "none";
     };
     casks = [
-      "caffeine"
       "ghostty"
       "google-chrome"
       "hammerspoon"
