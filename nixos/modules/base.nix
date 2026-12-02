@@ -62,14 +62,16 @@
     ];
   };
 
-  # Ensure ~/.local/bin is on PATH for systemd --user and graphical sessions
-  # (sway, fuzzel, Steam). environment.localBinInPath only affects login shells.
+  # Ensure ~/.local/bin and NixOS system binaries are on PATH for systemd --user
+  # services (waybar scripts, swaybg, swayidle, museum) and graphical sessions.
+  # environment.localBinInPath only affects login shells, and systemd --user
+  # starts with only the bare /usr/bin PATH before environment.d is applied.
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     PATH = [ "$HOME/.local/bin" ];
   };
   environment.etc."environment.d/10-local-bin.conf".text = ''
-    PATH=$HOME/.local/bin:$PATH
+    PATH=$HOME/.local/bin:/run/wrappers/bin:/run/current-system/sw/bin:$PATH
   '';
 
   # Networking & remote access
