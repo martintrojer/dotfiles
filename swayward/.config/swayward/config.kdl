@@ -391,15 +391,7 @@ window-rule {
     sway-border-width 2
 }
 
-// Floating file manager / image viewer at 50x60 percent, centred.
-window-rule {
-    match app-id="^thunar$"
-    open-floating true
-    default-column-width { proportion 0.5; }
-    default-window-height { proportion 0.6; }
-    sway-for-window-command "move position center"
-}
-
+// Floating image viewer at 50x60 percent, centred.
 window-rule {
     match app-id="^imv$"
     open-floating true
@@ -502,7 +494,6 @@ binds {
     Super+space { command "exec fuzzel --prompt 'Run ' --placeholder 'Search apps...'"; }
     Super+b { command "exec ~/.config/sway/scripts/open-browser"; }
     Super+y { command "exec ~/.config/sway/scripts/open-yazi"; }
-    Super+Shift+y { command "exec thunar"; }
     Super+m { command "exec ~/.config/sway/scripts/open-cider"; }
     Super+Shift+m { command "exec ~/.config/fuzzel/scripts/cider"; }
 

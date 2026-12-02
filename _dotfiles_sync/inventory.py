@@ -58,7 +58,6 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, tuple[str, ...]], ...]] = (
             "swayward",
             "swaylock",
             "swaywardlock",
-            "thunar",
             "waybar",
             "xdg",
         ),

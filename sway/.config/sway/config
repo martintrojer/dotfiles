@@ -76,8 +76,6 @@ client.background       $base
 # PCRE case-sensitively, so the two literal rules that lived here matched neither
 # Chrome spelling and the PiP window tiled full-size instead of floating.
 for_window [title="(?i)^picture[- ]in[- ]picture$"] floating enable, sticky enable, border pixel 2
-# Thunar — float when summoned ad-hoc, useful default size.
-for_window [app_id="^thunar$"] floating enable, resize set 50 ppt 60 ppt, move position center
 # imv image viewer — throwaway, float it.
 for_window [app_id="^imv$"] floating enable, resize set 50 ppt 60 ppt, move position center
 for_window [app_id="^google-chrome$"] border pixel 2
@@ -119,7 +117,6 @@ bindsym $mod+Return exec $term
 bindsym $mod+space exec $menu
 bindsym $mod+b exec $browser
 bindsym $mod+y exec ~/.config/sway/scripts/open-yazi
-bindsym $mod+Shift+y exec thunar
 bindsym $mod+m exec ~/.config/sway/scripts/open-cider
 bindsym $mod+Shift+m exec ~/.config/fuzzel/scripts/cider
 bindsym $mod+Shift+a exec ghostty --class=ghostty.wiremix-float -e wiremix
