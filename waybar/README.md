@@ -46,7 +46,7 @@ nothing to report. Keep the group empty.
 
 The bar is 20px on the main display, which leaves room for one more tmux row.
 
-- base font: SF Compact + JetBrains fallback, 10pt, weight 500
+- base font: Inter + JetBrains fallback, 10pt, weight 500
 - issue, caffeinate, and notification pills: JetBrains Mono Nerd Font
 - window/tray modules are omitted rather than shrunk into ambiguity
 

@@ -54,8 +54,11 @@ in
 
   fonts.packages = with pkgs; [
     font-awesome
+    inter
+    nerd-fonts.geist-mono
     nerd-fonts.hack
     nerd-fonts.jetbrains-mono
+    noto-fonts-color-emoji
   ];
 
   environment.systemPackages = with pkgs; [

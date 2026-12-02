@@ -53,7 +53,7 @@ Fonts follow the same structural rule: pick the face for the role, not because a
 new surface wants novelty.
 
 - Ghostty on Linux uses Hack Nerd Font Mono: it is the primary Linux terminal face.
-- Waybar uses SF Compact for ambient chrome such as the clock, with JetBrains
+- Waybar uses Inter for ambient chrome such as the clock, with JetBrains
   Mono Nerd Font as the fallback and as the forced face for workspaces, issue
   blocks, notification blocks, and Nerd-heavy status cells.
 - Temporary desktop control surfaces (`fuzzel`, Mako, Sway title text) keep

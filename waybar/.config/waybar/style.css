@@ -39,7 +39,7 @@ window#waybar,
 #waybar.first {
 	background: alpha(@base, 0.55);
 	color: @text;
-	font-family: "SF Compact Text", "JetBrains Mono Nerd Font";
+	font-family: "Inter", "JetBrains Mono Nerd Font";
 	font-size: 10pt;
 	font-weight: 500;
 	border-bottom: none;
@@ -116,7 +116,7 @@ window#waybar,
 }
 
 #waybar.first #workspaces {
-	font-family: "SF Compact Text", "JetBrains Mono Nerd Font";
+	font-family: "Inter", "JetBrains Mono Nerd Font";
 	background: transparent;
 	margin-top: 2px;
 	margin-bottom: 0;
@@ -162,7 +162,7 @@ tooltip {
 	background: @base;
 	border: 3px solid @surface2;
 	border-radius: 8px;
-	font-family: "SF Compact Text", "JetBrains Mono Nerd Font";
+	font-family: "Inter", "JetBrains Mono Nerd Font";
 	font-size: 11pt;
 	font-weight: 500;
 }
