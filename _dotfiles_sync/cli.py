@@ -16,6 +16,7 @@ from .external import (
     apply_zsh_plugins,
 )
 from .integration_checks import (
+    check_mise_tools,
     check_mu_crew_dotfiles,
     check_murmur,
     check_tmux_tpm,
@@ -224,6 +225,11 @@ def _build_tasks(
             lambda: apply_rex_settings(verbose=verbose),
         ),
         (
+            TaskPolicy(packages=frozenset({"mise", "mise-macos", "mise-devvm"})),
+            lambda: check_mise_tools(target, verbose=verbose, ignore=ignore),
+            None,
+        ),
+        (
             TaskPolicy(full_run_only=True),
             lambda: check_npm_globals(target, verbose=verbose, ignore=ignore),
             lambda: apply_npm_globals(target, verbose=verbose),
@@ -293,6 +299,7 @@ def main() -> int:
         return 1
 
     system = detect_system()
+    print(f"Toolchain: {'Nix' if system.has_nix else 'mise'}", flush=True)
     specs = build_specs()
     scopes = active_scopes(system, skip_gaming=args.skip_gaming)
     active_names = resolve_requested_packages(specs, args.packages, scopes)

@@ -266,3 +266,48 @@ def check_murmur(target: Path, *, verbose: bool, ignore: set[str]) -> bool:
     if not found_issue and verbose:
         LOGGER.debug("OK: murmur installed, initialised, visible to tmux")
     return found_issue
+
+
+def check_mise_tools(target: Path, *, verbose: bool, ignore: set[str]) -> bool:
+    """Check the active global config of the current user with mise itself."""
+    issue = "mise-tools"
+    if issue in ignore or target.resolve() != Path.home().resolve():
+        return False
+
+    print_header = lazy_header(issue)
+    mise = shutil.which("mise") or shutil.which("mise", path=str(target / ".local/bin"))
+    if mise is None:
+        print_header()
+        LOGGER.warning(f"MISSING: mise is not installed or on PATH (--ignore {issue})")
+        return True
+
+    try:
+        result = subprocess.run(
+            [mise, "ls", "--global", "--missing", "--no-header"],
+            cwd=target,
+            env={**os.environ, "MISE_LOG_LEVEL": "warn", "MISE_QUIET": "false"},
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print_header()
+        LOGGER.warning(f"CHECK FAILED: {exc} (--ignore {issue})")
+        return True
+
+    warnings = result.stderr.strip()
+    missing = result.stdout.strip() if result.returncode == 0 else ""
+    if result.returncode or warnings:
+        # mise can warn about an unresolved tool and still exit successfully.
+        print_header()
+        detail = warnings or f"mise ls exited with status {result.returncode}"
+        LOGGER.warning(f"CHECK INCOMPLETE (--ignore {issue}):\n{detail}")
+    if missing:
+        print_header()
+        LOGGER.warning(
+            f"MISSING mise tools (run 'mise install'; --ignore {issue}):\n{missing}"
+        )
+    if not (result.returncode or warnings or missing) and verbose:
+        LOGGER.debug("OK: all global mise tools are installed")
+    return bool(result.returncode or warnings or missing)
