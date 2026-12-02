@@ -33,7 +33,6 @@
     };
     casks = [
       "ghostty"
-      "google-chrome"
       "hammerspoon"
       "hyperkey"
     ];
