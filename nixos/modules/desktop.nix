@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -10,6 +11,9 @@ let
   swaywardPkg = inputs.swayward.packages.${system}.default;
   swaywardlockPkg = inputs.swaywardlock.packages.${system}.default;
   sessionsDir = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+  # NixOS systemd.user.services resets PATH to a minimal store-only path unless
+  # overridden; scripts under sway/ and waybar/ need ~/.local/bin + system sw.
+  userPath = lib.mkForce "%h/.local/bin:/run/wrappers/bin:/run/current-system/sw/bin";
 in
 {
   # Greeter: minimal tuigreet for Day 1 (Catppuccin colors + matrix backdrop
@@ -124,6 +128,7 @@ in
       bindsTo = [ "sway-session.target" ];
       after = [ "sway-session.target" ];
       wantedBy = [ "sway-session.target" ];
+      environment.PATH = userPath;
       serviceConfig = {
         Type = "simple";
         ExecStart = "${pkgs.waybar}/bin/waybar --config %h/.config/waybar/config.jsonc --style %h/.config/waybar/style.css";
@@ -153,6 +158,7 @@ in
       bindsTo = [ "sway-session.target" ];
       after = [ "sway-session.target" ];
       wantedBy = [ "sway-session.target" ];
+      environment.PATH = userPath;
       serviceConfig = {
         Type = "simple";
         ExecStart = "%h/.config/sway/scripts/session-wallpaper";
@@ -167,6 +173,7 @@ in
       bindsTo = [ "sway-session.target" ];
       after = [ "sway-session.target" ];
       wantedBy = [ "sway-session.target" ];
+      environment.PATH = userPath;
       serviceConfig = {
         Type = "simple";
         ExecStart = "%h/.config/sway/scripts/session-swayidle";
