@@ -91,7 +91,9 @@ in
 
   # Extend programs.sway's built-in sway-session.target with our session units
   # (replaces fedora/systemd/ and eliminates hardcoded /usr/bin/* paths and
-  # vendor unit masks).
+  # vendor unit masks). Portal backends are activated on demand by
+  # xdg-desktop-portal according to XDG_CURRENT_DESKTOP, so don't force
+  # xdg-desktop-portal-wlr under swayward.
   systemd.user.targets.sway-session.wants = [
     "sway-cliphist-watcher-image.service"
     "sway-cliphist-watcher-text.service"
@@ -100,9 +102,6 @@ in
     "swaybg.service"
     "swayidle.service"
     "sway-waybar.service"
-    "xdg-desktop-portal.service"
-    "xdg-desktop-portal-gtk.service"
-    "xdg-desktop-portal-wlr.service"
   ];
 
   systemd.user.services = {

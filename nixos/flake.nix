@@ -3,8 +3,14 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    swayward.url = "github:swayward-wm/swayward";
-    swaywardlock.url = "github:swayward-wm/swaywardlock";
+    swayward = {
+      url = "github:swayward-wm/swayward";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    swaywardlock = {
+      url = "github:swayward-wm/swaywardlock";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     vtmux = {
       url = "github:martintrojer/vtmux";
