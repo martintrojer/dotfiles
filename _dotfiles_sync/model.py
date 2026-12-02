@@ -59,7 +59,6 @@ class Overwrite:
 @dataclass(frozen=True)
 class SystemInfo:
     os_name: str
-    is_nixos: bool = False
 
 
 @dataclass(frozen=True)

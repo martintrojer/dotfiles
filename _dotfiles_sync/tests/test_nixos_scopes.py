@@ -18,7 +18,7 @@ from _dotfiles_sync.system import active_scopes
 
 class NixosScopeTests(unittest.TestCase):
     def test_linux_gets_linux_and_gaming(self) -> None:
-        system = SystemInfo(os_name="Linux", is_nixos=True)
+        system = SystemInfo(os_name="Linux")
         self.assertEqual(active_scopes(system), {"common", "linux", "gaming"})
         self.assertEqual(active_scopes(system, skip_gaming=True), {"common", "linux"})
 

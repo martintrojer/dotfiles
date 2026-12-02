@@ -41,8 +41,6 @@ NAME_PATTERNS: Final[tuple[str, ...]] = (
     r"data",
     # skills/ maintenance script run from the repo, not a dotfile.
     r"usage-audit\.py",
-    # ghostty/ Linux build script run from the repo, not a dotfile.
-    r"build-ghostty\.py",
     # rex/ themes go into macOS defaults (rex_settings.py), not $HOME.
     r".+\.rex-theme\.json",
     # Repo-level docs and vendored licence files. A package that genuinely
