@@ -37,7 +37,6 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   xdg.portal = {
@@ -86,26 +85,21 @@ in
     cider-2
   ];
 
-  # Wayland session target & user services (replaces fedora/systemd/ and
-  # eliminates hardcoded /usr/bin/* paths and vendor unit masks).
-  systemd.user.targets.sway-session = {
-    description = "Sway Session Services";
-    bindsTo = [ "graphical-session.target" ];
-    wants = [
-      "graphical-session-pre.target"
-      "sway-cliphist-watcher-image.service"
-      "sway-cliphist-watcher-text.service"
-      "sway-kanshi.service"
-      "sway-mako.service"
-      "swaybg.service"
-      "swayidle.service"
-      "sway-waybar.service"
-      "xdg-desktop-portal.service"
-      "xdg-desktop-portal-gtk.service"
-      "xdg-desktop-portal-wlr.service"
-    ];
-    after = [ "graphical-session-pre.target" ];
-  };
+  # Extend programs.sway's built-in sway-session.target with our session units
+  # (replaces fedora/systemd/ and eliminates hardcoded /usr/bin/* paths and
+  # vendor unit masks).
+  systemd.user.targets.sway-session.wants = [
+    "sway-cliphist-watcher-image.service"
+    "sway-cliphist-watcher-text.service"
+    "sway-kanshi.service"
+    "sway-mako.service"
+    "swaybg.service"
+    "swayidle.service"
+    "sway-waybar.service"
+    "xdg-desktop-portal.service"
+    "xdg-desktop-portal-gtk.service"
+    "xdg-desktop-portal-wlr.service"
+  ];
 
   systemd.user.services = {
     sway-mako = {

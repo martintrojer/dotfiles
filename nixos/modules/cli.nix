@@ -47,7 +47,7 @@ let
       bash-language-server
       deadnix
       lua-language-server
-      nixfmt-rfc-style
+      nixfmt
       statix
       taplo
       typos-lsp
