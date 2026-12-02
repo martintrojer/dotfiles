@@ -1,0 +1,153 @@
+{
+  "nodes": {
+    "debrief": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796136487,
+        "narHash": "sha256-uDyzB8oyezp/U04eBm6JPv45jbxLbEDt4B6CJhPDHUQ=",
+        "owner": "martintrojer",
+        "repo": "debrief",
+        "rev": "154cc4b46942e6ea98a024eba591a44525be71ef",
+        "type": "github"
+      },
+      "original": {
+        "owner": "martintrojer",
+        "repo": "debrief",
+        "type": "github"
+      }
+    },
+    "mdroots": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796136475,
+        "narHash": "sha256-DdiFJKG24417JsSnE9kW3pO/qHObYsDwKfzhfi0nErM=",
+        "owner": "martintrojer",
+        "repo": "mdroots",
+        "rev": "4e6473e586611dd3d26d157cb1d416f993f73198",
+        "type": "github"
+      },
+      "original": {
+        "owner": "martintrojer",
+        "repo": "mdroots",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "ramble": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796136480,
+        "narHash": "sha256-DIjI5oXvgWURSFaXUqhZGmzSO++6Brqs2B/vF5+Cm+Q=",
+        "owner": "martintrojer",
+        "repo": "ramble",
+        "rev": "4be2372fcbce5a5223389c7039e53a2aebfd836a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "martintrojer",
+        "repo": "ramble",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "debrief": "debrief",
+        "mdroots": "mdroots",
+        "nixpkgs": "nixpkgs",
+        "ramble": "ramble",
+        "swayward": "swayward",
+        "swaywardlock": "swaywardlock",
+        "vtmux": "vtmux"
+      }
+    },
+    "swayward": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796111666,
+        "narHash": "sha256-CeemqDHguuvShPnOCpS5zfepainbeUv9m+e4eL7ytSw=",
+        "owner": "swayward-wm",
+        "repo": "swayward",
+        "rev": "a93614a59f0e980e64d4a6d0d75f93a35cbb107a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "swayward-wm",
+        "repo": "swayward",
+        "type": "github"
+      }
+    },
+    "swaywardlock": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794221299,
+        "narHash": "sha256-XLAMr1O7y0G3p8H5eVCVEApiHiOnwYJRf1y/Mo4F6YM=",
+        "owner": "swayward-wm",
+        "repo": "swaywardlock",
+        "rev": "8516168c546f48c0901d6469f48e080b1468a3b4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "swayward-wm",
+        "repo": "swaywardlock",
+        "type": "github"
+      }
+    },
+    "vtmux": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796193024,
+        "narHash": "sha256-FZtN0ir8+pEiHGKvud2qSr6YuwXCU0HqI6jbUorPos4=",
+        "owner": "martintrojer",
+        "repo": "vtmux",
+        "rev": "98c691380927914e741ffe8c00079fb56bd53aba",
+        "type": "github"
+      },
+      "original": {
+        "owner": "martintrojer",
+        "repo": "vtmux",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
