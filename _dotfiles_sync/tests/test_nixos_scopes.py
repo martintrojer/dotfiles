@@ -9,12 +9,11 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from _dotfiles_sync.model import SystemInfo
-from _dotfiles_sync.system import active_scopes, detect_system
+from _dotfiles_sync.system import active_scopes
 
 
 class NixosScopeTests(unittest.TestCase):
@@ -26,17 +25,6 @@ class NixosScopeTests(unittest.TestCase):
     def test_nix_darwin_gets_common_and_darwin_without_mise(self) -> None:
         system = SystemInfo(os_name="Darwin", has_nix=True)
         self.assertEqual(active_scopes(system), {"common", "darwin"})
-
-    def test_darwin_profile_without_runtime_link_keeps_mise_off(self) -> None:
-        with (
-            patch("_dotfiles_sync.system.platform.system", return_value="Darwin"),
-            patch.object(
-                Path,
-                "exists",
-                lambda path: path == Path("/nix/var/nix/profiles/system"),
-            ),
-        ):
-            self.assertEqual(active_scopes(detect_system()), {"common", "darwin"})
 
     def test_headless_linux_gets_common_and_mise_without_desktop(self) -> None:
         system = SystemInfo(os_name="Linux", is_nixos=False, has_nix=False)

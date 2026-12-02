@@ -1,21 +1,25 @@
 from __future__ import annotations
 
+import os
 import platform
 from pathlib import Path
 
 from .model import PackageScope, SystemInfo
 
 
+def _has_darwin_system() -> bool:
+    # The profile survives when the runtime link is missing.
+    for generation in ("/run/current-system", "/nix/var/nix/profiles/system"):
+        rebuild = Path(generation) / "sw/bin/darwin-rebuild"
+        if rebuild.is_file() and os.access(rebuild, os.X_OK):
+            return True
+    return False
+
+
 def detect_system() -> SystemInfo:
     os_name = platform.system()
-    is_nixos = os_name == "Linux" and Path("/etc/NIXOS").exists()
-    has_nix = is_nixos or (
-        os_name == "Darwin"
-        and (
-            Path("/run/current-system").exists()
-            or Path("/nix/var/nix/profiles/system").exists()
-        )
-    )
+    is_nixos = os_name == "Linux" and Path("/etc/NIXOS").is_file()
+    has_nix = is_nixos or (os_name == "Darwin" and _has_darwin_system())
     return SystemInfo(os_name=os_name, is_nixos=is_nixos, has_nix=has_nix)
 
 

@@ -10,21 +10,36 @@ if [ -d "/opt/homebrew/bin" ]; then
   esac
 fi
 
-# Match the managed-system check in _dotfiles_sync/system.py. The Darwin
-# system profile can exist even if the /run/current-system link is missing.
+# Match the managed-system check in _dotfiles_sync/system.py.
 _dotfiles_use_mise=1
-if [[ ( $OSTYPE == linux* && -e /etc/NIXOS ) ||
-      ( $OSTYPE == darwin* && ( -e /run/current-system || -e /nix/var/nix/profiles/system ) ) ]]; then
-  _dotfiles_use_mise=0
-fi
+case "$OSTYPE" in
+  linux*)
+    [[ -f /etc/NIXOS ]] && _dotfiles_use_mise=0
+    ;;
+  darwin*)
+    for _dotfiles_system in /run/current-system /nix/var/nix/profiles/system; do
+      _dotfiles_rebuild="$_dotfiles_system/sw/bin/darwin-rebuild"
+      if [[ -f $_dotfiles_rebuild && -x $_dotfiles_rebuild ]]; then
+        _dotfiles_use_mise=0
+        break
+      fi
+    done
+    unset _dotfiles_system _dotfiles_rebuild
+    ;;
+esac
 
 # SSH commands need shims even when .zshrc is not loaded.
-if (( _dotfiles_use_mise )) && [[ -d "$HOME/.local/share/mise/shims" ]]; then
+_dotfiles_shims="$HOME/.local/share/mise/shims"
+if (( ! _dotfiles_use_mise )); then
+  # A new shell can inherit shims from a shell started before Nix activation.
+  path=("${(@)path:#$_dotfiles_shims}")
+elif [[ -d $_dotfiles_shims ]]; then
   case ":$PATH:" in
-    *":$HOME/.local/share/mise/shims:"*) ;;
-    *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;
+    *":$_dotfiles_shims:"*) ;;
+    *) export PATH="$_dotfiles_shims:$PATH" ;;
   esac
 fi
+unset _dotfiles_shims
 
 # Locally installed binaries (npm -g prefix, cargo, uv tools, dotfiles scripts).
 export NPM_CONFIG_PREFIX="$HOME/.local"
