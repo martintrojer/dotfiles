@@ -16,13 +16,10 @@ from .external import (
     apply_zsh_plugins,
 )
 from .integration_checks import (
-    apply_vtmux_tmux_link,
-    check_brew_python,
     check_mu_crew_dotfiles,
     check_murmur,
     check_tmux_tpm,
     check_tpm_plugins,
-    check_vtmux_tmux_link,
     check_zsh_plugins,
 )
 from .inventory import build_specs, group_active_packages, resolve_requested_packages
@@ -151,7 +148,6 @@ def _build_tasks(
     *,
     verbose: bool,
     ignore: set[str],
-    is_nixos: bool,
 ) -> tuple[TaskEntry, ...]:
     """Single source of truth for check + apply task policies."""
 
@@ -228,23 +224,6 @@ def _build_tasks(
             lambda: apply_rex_settings(verbose=verbose),
         ),
         (
-            TaskPolicy(),
-            lambda: check_brew_python(verbose=verbose, ignore=ignore),
-            None,
-        ),
-        # On NixOS, vtmux/tmux comes from the NixOS flake instead of mise.
-        (
-            TaskPolicy(packages=frozenset({"mise"})),
-            None
-            if is_nixos
-            else (
-                lambda: check_vtmux_tmux_link(target, verbose=verbose, ignore=ignore)
-            ),
-            None
-            if is_nixos
-            else (lambda: apply_vtmux_tmux_link(target, verbose=verbose)),
-        ),
-        (
             TaskPolicy(full_run_only=True),
             lambda: check_npm_globals(target, verbose=verbose, ignore=ignore),
             lambda: apply_npm_globals(target, verbose=verbose),
@@ -265,7 +244,6 @@ def run_check_tasks(
     full_run: bool,
     verbose: bool,
     ignore: set[str],
-    is_nixos: bool = False,
 ) -> bool:
     has_issues = False
     for policy, check_fn, _apply_fn in _build_tasks(
@@ -274,7 +252,6 @@ def run_check_tasks(
         active_names,
         verbose=verbose,
         ignore=ignore,
-        is_nixos=is_nixos,
     ):
         if check_fn is None or not task_enabled(
             policy, active_names=active_names, full_run=full_run
@@ -291,7 +268,6 @@ def run_apply_tasks(
     *,
     full_run: bool,
     verbose: bool,
-    is_nixos: bool = False,
 ) -> None:
     for policy, _check_fn, apply_fn in _build_tasks(
         target,
@@ -299,7 +275,6 @@ def run_apply_tasks(
         active_names,
         verbose=verbose,
         ignore=set(),
-        is_nixos=is_nixos,
     ):
         if apply_fn is None or not task_enabled(
             policy, active_names=active_names, full_run=full_run
@@ -355,7 +330,6 @@ def main() -> int:
             active_names,
             full_run=full_run,
             verbose=args.verbose,
-            is_nixos=system.is_nixos,
         )
         # Apply output goes to stdout, the report below to stderr (logging);
         # flush so a pipe or file keeps the problems last, where they are seen.
@@ -384,7 +358,6 @@ def main() -> int:
         full_run=full_run,
         verbose=args.verbose,
         ignore=args.ignore,
-        is_nixos=system.is_nixos,
     )
 
     if args.action == "check":

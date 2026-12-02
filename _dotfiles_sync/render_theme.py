@@ -139,6 +139,10 @@ CONSUMERS: tuple[Consumer, ...] = (
         repo("sway/.config/sway/scripts/session-wallpaper"),
         ("session-wallpaper-fallback-color",),
     ),
+    Consumer(
+        repo("nix/modules/linux/desktop.nix"),
+        ("tuigreet-matrix-colors",),
+    ),
     Consumer(repo("guides/style.css"), ("guides-palette",)),
     Consumer(
         repo("waybar/.config/waybar/scripts/caffeinate"),

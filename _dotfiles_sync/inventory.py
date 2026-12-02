@@ -24,7 +24,6 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, tuple[str, ...]], ...]] = (
             "git",
             "jj",
             "local-bin",
-            "mise",
             "murmur",
             "muster",
             "muzzle",
@@ -44,8 +43,6 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, tuple[str, ...]], ...]] = (
         (
             "ghostty-macos",
             "hammerspoon",
-            "homebrew",
-            "mise-macos",
             "rex",
         ),
     ),

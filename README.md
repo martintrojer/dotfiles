@@ -43,10 +43,10 @@ The shared layer is intentionally the CLI/editor baseline. Desktop behaviour is 
 
 | Where | What |
 |---|---|
-| Portable core (packages) | [`zsh/`](./zsh), [`nvim/`](./nvim), [`tmux/`](./tmux), [`git/`](./git), [`ssh/`](./ssh), [`local-bin/`](./local-bin), [`mise/`](./mise) (CLI tools, both OSes) |
+| Portable core (packages) | [`zsh/`](./zsh), [`nvim/`](./nvim), [`tmux/`](./tmux), [`git/`](./git), [`ssh/`](./ssh), [`local-bin/`](./local-bin) |
 | Linux desktop stack (packages) | [`sway/`](./sway), [`waybar/`](./waybar), [`fuzzel/`](./fuzzel), [`ghostty/`](./ghostty) (terminal, both OSes), [`kanshi/`](./kanshi), [`mako/`](./mako), [`swaywardlock/`](./swaywardlock) (lock screen), [`swaylock/`](./swaylock) (its fallback) |
 | Linux gaming layer | [`gaming/`](./gaming) — opt-out (`--skip-gaming`) helpers (`optirun`, `optiscaler-sync`) for the main Linux gaming rig |
-| macOS desktop stack (packages) | [`hammerspoon/`](./hammerspoon), [`ghostty/`](./ghostty) (terminal), [`homebrew/`](./homebrew) (casks + Mac-only formulae) |
+| macOS desktop stack (packages) | [`hammerspoon/`](./hammerspoon), [`ghostty/`](./ghostty) (terminal) |
 | NixOS + macOS OS layer | [`nix/`](./nix) — shared declarative Nix flake (`linuxpc`, `macmini`, `macbookair`) + common CLI/fonts/Homebrew casks |
 | Shared npm globals | [`npm/globals.txt`](./npm/globals.txt) — cross-platform `~/.local` global npm packages checked by `dotfiles-sync` and synced via `make npm-sync` |
 | Universal agent sources (packages) | [`skills/`](./skills), [`pi/`](./pi) |
