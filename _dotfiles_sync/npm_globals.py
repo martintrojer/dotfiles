@@ -147,7 +147,9 @@ def sync_npm_globals(
 
     installed = installed_npm_globals(prefix)
     wanted_names = {package_name(spec) for spec in specs}
-    to_install = specs if update else [s for s in specs if package_name(s) not in installed]
+    to_install = (
+        specs if update else [s for s in specs if package_name(s) not in installed]
+    )
     extras = sorted(installed - wanted_names)
 
     if to_install:

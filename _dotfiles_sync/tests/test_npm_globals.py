@@ -15,7 +15,9 @@ from _dotfiles_sync.npm_globals import (
 def _touch_pkg(prefix: Path, name: str) -> None:
     pkg_dir = prefix / "lib" / "node_modules" / name
     pkg_dir.mkdir(parents=True, exist_ok=True)
-    (pkg_dir / "package.json").write_text('{"name": "' + name + '"}\n', encoding="utf-8")
+    (pkg_dir / "package.json").write_text(
+        '{"name": "' + name + '"}\n', encoding="utf-8"
+    )
 
 
 class NpmGlobalsTests(unittest.TestCase):
