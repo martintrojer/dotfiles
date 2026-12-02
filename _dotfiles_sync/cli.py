@@ -16,7 +16,6 @@ from .external import (
     apply_tmux_tpm,
     apply_zsh_plugins,
 )
-from .fedora_systemd import apply_fedora_systemd_masks, check_fedora_systemd_masks
 from .integration_checks import (
     apply_vtmux_tmux_link,
     check_brew_python,
@@ -108,7 +107,7 @@ def parse_args() -> Args:
         "--skip-gaming",
         action="store_true",
         help=(
-            "Drop the Fedora gaming layer (fedora/gaming/). Use on work/laptop "
+            "Drop the Linux gaming layer (gaming/). Use on work/laptop "
             "hosts that want a pure Sway baseline with no gaming footprint. "
             "On by default; the main gaming rig needs no flag."
         ),
@@ -231,12 +230,8 @@ def run_check_tasks(
                 else check_vtmux_tmux_link(target, verbose=verbose, ignore=ignore)
             ),
         ),
-        (
-            TaskPolicy(packages=frozenset({"systemd"})),
-            lambda: check_fedora_systemd_masks(target, verbose=verbose, ignore=ignore),
-        ),
         # Static, filesystem-only: no systemd, no $HOME target, so it runs
-        # everywhere and on every run rather than only on Fedora.
+        # everywhere.
         (
             TaskPolicy(),
             lambda: check_systemd_unit_targets(specs, ignore=ignore),
@@ -286,10 +281,6 @@ def run_apply_tasks(
         (
             TaskPolicy(full_run_only=True),
             lambda: prune_stale_managed_links(target, specs, active_names),
-        ),
-        (
-            TaskPolicy(packages=frozenset({"systemd"})),
-            lambda: apply_fedora_systemd_masks(target, verbose=verbose),
         ),
         (
             TaskPolicy(packages=frozenset({"mise"})),

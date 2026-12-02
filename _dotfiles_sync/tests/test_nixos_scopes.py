@@ -17,14 +17,14 @@ from _dotfiles_sync.system import active_scopes
 
 
 class NixosScopeTests(unittest.TestCase):
-    def test_nixos_gets_linux_and_gaming_without_fedora(self) -> None:
-        system = SystemInfo(os_name="Linux", is_fedora=False, is_nixos=True)
+    def test_linux_gets_linux_and_gaming(self) -> None:
+        system = SystemInfo(os_name="Linux", is_nixos=True)
         self.assertEqual(active_scopes(system), {"common", "linux", "gaming"})
         self.assertEqual(active_scopes(system, skip_gaming=True), {"common", "linux"})
 
-    def test_fedora_keeps_fedora_scope(self) -> None:
-        system = SystemInfo(os_name="Linux", is_fedora=True)
-        self.assertEqual(active_scopes(system), {"common", "linux", "fedora", "gaming"})
+    def test_darwin_gets_common_and_darwin(self) -> None:
+        system = SystemInfo(os_name="Darwin")
+        self.assertEqual(active_scopes(system), {"common", "darwin"})
 
 
 if __name__ == "__main__":

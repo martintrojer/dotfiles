@@ -42,7 +42,7 @@ ZSH_FILES := $(shell $(RG) -g '*.zsh' -g '.zshrc')
 # Skills are excluded: reformatting vendored skills would create spurious diffs against upstream on re-sync.
 PRETTIER_FILES := $(shell $(RG) -g '*.ts' -g '*.json' -g '*.jsonc' -g '*.css' -g '!skills/**')
 TMUX_STATUS_TEST := tmux/.config/tmux/scripts/test-status-tools
-FEDORA_TEST_DIRS := fedora/tests fedora/gaming/tests
+GAMING_TEST_DIRS := gaming/tests
 DESKTOP_TEST_DIRS := fuzzel/.config/fuzzel/scripts/tests local-bin/.local/bin/tests sway/.config/sway/scripts/tests waybar/.config/waybar/scripts/tests
 
 .PHONY: \
@@ -58,7 +58,7 @@ DESKTOP_TEST_DIRS := fuzzel/.config/fuzzel/scripts/tests local-bin/.local/bin/te
 	check-prettier \
 	format-prettier \
 	check-tmux-tests \
-	check-fedora-tests \
+	check-gaming-tests \
 	check-desktop-tests \
 	build-guides \
 	serve-guides \
@@ -86,7 +86,7 @@ help:
 	  '  make check-prettier    # prettier --check on ts/json/jsonc/css' \
 	  '  make format-prettier   # prettier --write on ts/json/jsonc/css' \
 	  '  make check-tmux-tests  # isolated tmux smoke tests' \
-	  '  make check-fedora-tests # isolated Fedora and gaming helper behavior tests' \
+	  '  make check-gaming-tests # isolated gaming helper behavior tests' \
 	  '  make check-desktop-tests # focused fuzzel/sway/waybar script regression tests' \
 	  '  make theme             # render docs/palette.toml into every THEME BEGIN..END region' \
 	  '  make check-theme       # renderer behavior tests + theme regions in sync with docs/palette.toml' \
@@ -98,7 +98,7 @@ help:
 	  '  make clean-guides      # rm -rf guides/build' \
 	  '  make push              # check-all, then jj git push (ARGS=... passed through)'
 
-check-all: check-python check-shell check-zsh check-lua check-prettier check-tmux-tests check-fedora-tests check-desktop-tests check-guides check-theme
+check-all: check-python check-shell check-zsh check-lua check-prettier check-tmux-tests check-gaming-tests check-desktop-tests check-guides check-theme
 
 format-all: format-python format-lua format-prettier
 
@@ -139,10 +139,10 @@ check-tmux-tests:
 
 # Relies on .SHELLFLAGS -e above: without it the loop would report only the
 # last directory's status and a failure in an earlier suite would pass silently.
-check-fedora-tests:
-	for dir in $(FEDORA_TEST_DIRS); do $(PYTHON) -m unittest discover -s "$$dir" -p 'test_*.py'; done
+check-gaming-tests:
+	for dir in $(GAMING_TEST_DIRS); do $(PYTHON) -m unittest discover -s "$$dir" -p 'test_*.py'; done
 
-# Same .SHELLFLAGS -e dependency as check-fedora-tests above.
+# Same .SHELLFLAGS -e dependency as check-gaming-tests above.
 check-desktop-tests:
 	for dir in $(DESKTOP_TEST_DIRS); do $(PYTHON) -m unittest discover -s "$$dir" -p 'test_*.py'; done
 

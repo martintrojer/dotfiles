@@ -70,24 +70,14 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, Path, tuple[str, ...]], ...]] = 
             "xdg",
         ),
     ),
-    (
-        "fedora",
-        REPO_ROOT / "fedora",
-        (
-            "bin",
-            "gtk-3.0",
-            "systemd",
-        ),
-    ),
-    # Gaming layer: the main rig's opt-out module. Active by default on Fedora,
-    # suppressed with `--skip-gaming` on work/laptop hosts so they get a pure
-    # Sway baseline with zero gaming footprint. The single "home" stow package
-    # holds every gaming dotfile (bin helpers, MangoHud/GameMode configs); the
-    # rest of fedora/gaming/ is non-stow setup scripts, data, and docs. See
-    # fedora/gaming/README.md.
+    # Gaming layer: opt-out module for the main Linux gaming rig. Active by
+    # default on Linux, suppressed with `--skip-gaming` on hosts that want a
+    # pure Sway baseline. The single "home" stow package holds gaming helpers
+    # (`optirun`, `optiscaler-sync`); `gaming/data/` and `gaming/tests/` sit
+    # alongside it.
     (
         "gaming",
-        REPO_ROOT / "fedora" / "gaming",
+        REPO_ROOT / "gaming",
         ("home",),
     ),
 )
@@ -99,7 +89,7 @@ IGNORED_TOPLEVEL_DIRS: Final[set[str]] = {
     "__pycache__",
     "_dotfiles_sync",
     "docs",  # cross-cutting documentation hosted at repo root
-    "fedora",  # contains its own stow packages, scope-driven
+    "gaming",  # contains its own `home` stow package, data, and tests
     "guides",  # interactive learning guides, rendered by guides/build.py
     "nixos",  # NixOS flake + modules (OS layer, not stowed into $HOME)
     "node_modules",  # local npm scratch; never a stow package

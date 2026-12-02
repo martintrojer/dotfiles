@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 type Action = Literal["check", "apply"]
-type PackageScope = Literal["common", "darwin", "linux", "fedora", "gaming"]
+type PackageScope = Literal["common", "darwin", "linux", "gaming"]
 
 
 @dataclass(frozen=True)
@@ -59,7 +59,6 @@ class Overwrite:
 @dataclass(frozen=True)
 class SystemInfo:
     os_name: str
-    is_fedora: bool
     is_nixos: bool = False
 
 

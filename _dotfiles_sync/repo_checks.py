@@ -23,13 +23,7 @@ UNIT_HOME_PATH_RE = re.compile(r"%h(/[^\s'\"]+)")
 # ExecStart targets this repo owns but cannot reach through %h, because a setup
 # script installs a copy outside $HOME. Asserting the *source* exists is the
 # closest static check available. Maps a unit path to the repo paths it needs.
-EXTRA_UNIT_TARGETS: dict[str, tuple[str, ...]] = {
-    # setup-steam-pause.sh installs ~/.local/bin/steam-pause (from the gaming
-    # `home` package) to /usr/local/bin/steam-pause, where the unit finds it.
-    "fedora/gaming/config/systemd-system/steam-pause-games.service": (
-        "fedora/gaming/home/.local/bin/steam-pause",
-    ),
-}
+EXTRA_UNIT_TARGETS: dict[str, tuple[str, ...]] = {}
 
 
 def check_package_coverage(specs: dict[str, PackageSpec], *, ignore: set[str]) -> bool:
