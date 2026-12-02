@@ -10,10 +10,34 @@
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
-    gamescopeSession.enable = true;
     extraCompatPackages = with pkgs; [
       proton-ge-bin
     ];
+    gamescopeSession = {
+      enable = true;
+      args = [
+        "--backend"
+        "drm"
+        "-W"
+        "3840"
+        "-H"
+        "2160"
+        "-r"
+        "60"
+        "-f"
+        "--mangoapp"
+        "--hdr-enabled"
+      ];
+      env = {
+        DXVK_HDR = "1";
+        ENABLE_GAMESCOPE_WSI = "1";
+      };
+      steamArgs = [
+        "-steamos3"
+        "-gamepadui"
+        "-pipewire-dmabuf"
+      ];
+    };
   };
 
   programs.gamescope = {
