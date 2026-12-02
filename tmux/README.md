@@ -1,10 +1,9 @@
 # Tmux
 
 The daily binary is [vtmux](https://github.com/martintrojer/vtmux) (tmux 3.8
-drop-in), installed via the shared mise manifest as
-`github:martintrojer/vtmux`. `mise/setup-mise.sh` and
-`./dotfiles-sync --apply` keep `~/.local/bin/tmux` linked to
-`$(mise which vtmux)` so plugins and scripts keep calling `tmux`.
+drop-in), installed on both Linux and macOS via `nix/modules/cli.nix`
+(`vtmux.packages.<system>.vtmux-as-tmux`, which provides both `vtmux` and
+`tmux` directly on `PATH`).
 
 TPM (the tmux plugin manager) is cloned automatically by
 `./dotfiles-sync --apply` into `$HOME/.tmux/plugins/tpm` at a pinned

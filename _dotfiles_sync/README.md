@@ -17,7 +17,7 @@ The control plane owns:
 It does not own:
 
 - Top-level packages such as `zsh/`, `nvim/`, `tmux/`, `skills/`, and `pi/`
-- The `fedora/` namespace, which stays a special-case package subtree plus setup wrappers
+- The `nix/` flake (`nix/README.md`), which owns OS packages, fonts, and macOS Homebrew casks
 
 ## Module map
 
@@ -25,17 +25,16 @@ It does not own:
 - `config.py`: shared constants and check/apply task policy
 - `inventory.py`: package inventory, grouping, and selection
 - `pins.py`: pinned clone refs and destinations
-- `system.py`: OS and distro detection, plus active scope selection
+- `system.py`: OS detection and active scope selection
 - `link.py`: link states, per-leaf and bundle walks, and apply logic
 - `ignore.py`: the shared rules for paths that never link into `$HOME`
 - `sync.py`: conflict, `--ignore`, backup, check, and apply policy
-- `repo_checks.py`: package coverage, repo file walk, and systemd unit-target resolution
+- `repo_checks.py`: package coverage and repo file walk
 - `private_env.py`: accidental secrets and private-endpoint assignments in the repo
 - `managed_links.py`: `$HOME` symlink prune and backlink audit
-- `integration_checks.py`: external drift checks for zsh plugins, TPM and its `@plugin` checkouts, and Homebrew `python3` on macOS (the entry point's `#!/usr/bin/env python3` needs 3.11+, and Apple's is 3.9)
-- `json_keys.py`: check/apply helper that merges owned keys into a JSON file another tool rewrites
-- `pi_settings.py`: keys this repo owns in `~/.pi/agent/settings.json`
-- `cursor_settings.py`: keys this repo owns in `~/.cursor/cli-config.json` (the CLI keeps auth, model, and caches)
+- `integration_checks.py`: external drift checks for zsh plugins and TPM (`@plugin` checkouts)
+- `npm_globals.py`: offline check and apply for `npm/globals.txt` under `$HOME/.local`
+- `json_keys.py`: check/apply helper plus owned keys for `~/.pi/agent/settings.json` and `~/.cursor/cli-config.json`
 - `osc7501_hooks.py`: temporary `$HOME/.local/share/mu-crew-dotfiles/cursor/osc7501` entries merged into `~/.cursor/hooks.json` (the bridge lives in `mu-crew/dotfiles`; remove once Cursor Agent ships native OSC 7501)
 - `rex_settings.py`: keys and the custom theme this repo owns in Rex's macOS defaults (`com.superlogical.rex`)
 - `external.py`: pinned third-party clone management for zsh plugins and TPM

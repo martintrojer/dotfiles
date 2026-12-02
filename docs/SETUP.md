@@ -169,24 +169,20 @@ The `~/.tmux/plugins/<other-plugins>/` directories (the actual @plugin entries l
 
 ### 6. Custom vtmux tree under `~/.local/share/vtmux`
 
-Older machines installed vtmux by hand into `~/.local/share/vtmux/` and linked `~/.local/bin/tmux` (and sometimes `vtmux`) there. The binary now comes from mise (`github:martintrojer/vtmux`); `setup-mise.sh` and `dotfiles-sync --apply` keep the `tmux` drop-in link.
+Older machines installed vtmux by hand into `~/.local/share/vtmux/` (or via `mise`) and linked `~/.local/bin/tmux` there. The binary now comes from `nix/modules/cli.nix` (`vtmux-as-tmux`), which puts both `vtmux` and `tmux` directly in `/run/current-system/sw/bin/`.
 
 Detect:
 
 ```bash
 ls -la ~/.local/share/vtmux ~/.local/bin/tmux ~/.local/bin/vtmux 2>/dev/null
-readlink ~/.local/bin/tmux 2>/dev/null
-# Old: .../.local/share/vtmux/bin/tmux
-# New: .../.local/share/mise/installs/.../vtmux
+command -v tmux vtmux
 ```
 
 Action:
 
 ```bash
-rm -rf ~/.local/share/vtmux
-rm -f ~/.local/bin/vtmux   # mise puts `vtmux` on PATH; only `tmux` stays a home link
-cd ~/dotfiles && mise/setup-mise.sh && ./dotfiles-sync --apply mise
-# Expect ~/.local/bin/tmux -> $(mise which vtmux)
+rm -rf ~/.local/share/vtmux ~/.local/bin/tmux ~/.local/bin/vtmux
+# Expect: /run/current-system/sw/bin/tmux and /run/current-system/sw/bin/vtmux
 ```
 
 ### 7. Wallpaper cache (Linux only)
@@ -222,11 +218,10 @@ If a Linux machine was running niri, this is a desktop-stack switch, not a confi
 Bringing the actual session up:
 
 ```bash
-# Install sway and friends if not already present:
-cd ~/dotfiles && ./fedora/os/setup-sway.sh    # Fedora
-# (No automated path on other distros — see fedora/os/sway-packages.sh for the list.)
+# On NixOS, sway/swayward and desktop packages come from nix/modules/linux/desktop.nix.
+# Switch and log out of niri, then pick Sway/Swayward at tuigreet:
+nh os switch ~/dotfiles/nix
 
-# Log out of niri, pick "Sway" at the display manager (or start sway from a TTY).
 # Verify the WM is sway:
 echo $XDG_CURRENT_DESKTOP    # expect: sway
 swaymsg -t get_version       # expect: a sway version string
@@ -251,7 +246,7 @@ cd ~/dotfiles && ./dotfiles-sync --check
 ls -l ~/.config/ghostty/config 2>/dev/null
 ```
 
-CLI tools now come from the shared mise manifest, and brew keeps only casks and Mac-only formulae. If the Mac still installs its CLI tools from brew, follow [`homebrew/README.md` § Moving a Mac from brew to mise](../homebrew/README.md#moving-a-mac-from-brew-to-mise).
+CLI tools, fonts, and Homebrew casks now come from the shared `nix/` flake (`nix-darwin`; see [`nix/README.md`](../nix/README.md)). Global npm packages live in `npm/globals.txt` and are installed into `~/.local` by `./dotfiles-sync --apply` / `make npm-sync`.
 
 If migrating from a previous Alacritty-everywhere setup on this machine:
 
@@ -290,7 +285,7 @@ make push ARGS='-b main'     # extra args go through ARGS
 
 **Why a make target and not a pre-push hook.** jj (0.42) has no hook mechanism — no config key, nothing in `jj util config-schema`, nothing in the CLI — and `jj git push` does not run git's client-side hooks, because it pushes through its own git library rather than shelling out to `git`. Verified empirically against a throwaway colocated repo: a `.git/hooks/pre-push` that exits 1 blocks `git push` and is silently ignored by `jj git push`. Since jj is the primary VCS here, a pre-push hook would present as a gate while the command actually used walked straight past it. If jj ever gains hooks, this target becomes a one-line wrapper around one.
 
-The gate can't leak into other repos: it's this repo's Makefile, with no global git config or `core.hooksPath` involved. `make check-all` needs tmux, zsh, `uv`, `npm`/`node`, and network on first run. `mise/setup-mise.sh` installs Luacheck into `~/.luarocks/bin/`. That toolchain requirement is the other half of why this stayed local.
+The gate can't leak into other repos: it's this repo's Makefile, with no global git config or `core.hooksPath` involved. `make check-all` needs tmux, zsh, `luacheck`, `uv`, `npm`/`node`, and network on first run (all provided by `nix/modules/cli.nix`). That toolchain requirement is the other half of why this stayed local.
 
 ### Pinned toolchain
 
@@ -298,7 +293,7 @@ Every checker version lives in the Makefile, not on the machine. `uv` runs the P
 
 Two deliberate exceptions:
 
-- **Luacheck** stays a pinned Lua rock. It has no usable npm or PyPI distribution; the `luacheck` npm package is unrelated 2015-era bindings. `mise/setup-mise.sh` installs it into `~/.luarocks/bin/`, and the Makefile calls that path directly. Fedora toolboxes share the home directory, so they use the same installation.
+- **Luacheck** comes from `nix/modules/cli.nix` (`lua54Packages.luacheck`), falling back to `~/.luarocks/bin/luacheck` on hosts without Nix. It has no usable npm or PyPI distribution; the `luacheck` npm package is unrelated 2015-era bindings.
 - **`target-version` in `ruff.toml` trails `PYTHON_VERSION`.** The checkers run under the pinned interpreter, but the scripts themselves are executed by each host's `#!/usr/bin/env python3`. Keeping the emitted syntax a release behind stops a linter bump from rewriting code into a form (e.g. PEP 758 `except A, B:`) that a not-yet-upgraded machine can't parse.
 
 ## Testing and debugging the bootstrap

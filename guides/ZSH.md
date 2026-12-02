@@ -13,7 +13,7 @@ keybindings, lexical file loading, and exactly two sourced third-party plugins.
 - it also clones `zsh-autosuggestions` and `zsh-syntax-highlighting` into
   `~/.local/share/zsh-plugins/` at pinned refs
 - `~/.zsh/exports.zsh` — PATH, TERM, editor, pager, history env
-- `~/.zsh/tools.zsh` — `mise` activation + custom prompt
+- `~/.zsh/tools.zsh` — custom prompt
 - `~/.zsh/aliases.zsh` — eza aliases, global pipe aliases, wrappers
 - `~/.zsh/git-aliases.zsh`, `jj-aliases.zsh`, `functions.zsh`
 - plugin completion dirs are added to `fpath` *before* `compinit`

@@ -44,9 +44,10 @@ By topic. ✓ accepted, ✗ rejected, ↻ superseded. Add new entries here too.
 - ✓ [Per-tool learning guides under `guides/`](#per-tool-learning-guides-authored-as-markdown-under-guides-accepted-2026-05-01)
 
 **Shell, tools and OS**
+- ✓ [Unified NixOS + nix-darwin flake under `nix/`](#unified-nixos--nix-darwin-flake-under-nix-no-home-manager-accepted-2026-12-02)
 - ✗ [oh-my-zsh](#oh-my-zsh-removed-2026-04-25)
-- ✓ [mise owns CLI tools; brew only casks](#mise-owns-cli-tools-on-both-oses-brew-keeps-only-casks-and-what-mise-cant-do-accepted-2026-10-19)
-- ✓ [Quarantine the Fedora gaming layer](#quarantine-the-fedora-gaming-layer-into-fedoragaming-as-an-opt-out-scope-accepted-2026-07-12)
+- ↻ [mise owns CLI tools; brew only casks](#mise-owns-cli-tools-on-both-oses-brew-keeps-only-casks-and-what-mise-cant-do-accepted-2026-10-19)
+- ↻ [Quarantine the Fedora gaming layer](#quarantine-the-fedora-gaming-layer-into-fedoragaming-as-an-opt-out-scope-accepted-2026-07-12)
 - ✗ [Arch and Ubuntu toolbox scripts](#arch-and-ubuntu-toolbox-bootstrap-scripts-removed-2026-05-01)
 
 **Repo structure and control plane**
@@ -922,6 +923,19 @@ This was live: `#{pane_title}` was interpolated into the window-label command. A
 **Reconsider if:** tmux upstream adopts OSC 7501/7577, or vtmux stops being viable on a platform I use.
 
 ---
+
+### Unified NixOS + nix-darwin flake under `nix/` (no Home Manager, accepted 2026-12-02)
+
+Replaced Fedora Sway Atomic (`fedora/`), `mise/` (`mise-linux/`, `mise-macos/`), `homebrew/.Brewfile`, Flatpaks, `toolbox`, and `thunar/` with a single plain flake under `nix/` (`nixos-unstable` + `nix-darwin`, one shared `nix/flake.lock`, `nix.channel.enable = false`) covering `linuxpc` (NixOS) and `macmini` / `macbookair` (`nix-darwin`), with shared `nix/modules/cli.nix` and `nix/modules/fonts.nix`.
+
+- **Why NixOS + nix-darwin instead of Fedora Atomic + mise + Brewfile:** one declarative system layer replaces four overlapping package mechanisms (rpm-ostree layered packages, Flatpaks, `mise` shims, and `Brewfile`), gives atomic rollback on Linux (`systemd-boot`, `configurationLimit = 10`, btrfs `@`/`@nix`/`@log`/`@home`), and keeps Linux and macOS on the exact same pinned CLI tool and Nerd Font versions (including `vtmux-as-tmux`, `debrief`, `mdroots`, `ramble`, all following the single root `nixpkgs`).
+- **Why no Home Manager, `flake-parts`, `snowfall-lib`, or Impermanence:** `dotfiles-sync` already owns `$HOME` symlinks with live edits and zero rebuild latency. Adding Home Manager would duplicate `$HOME` management and slow down every dotfile edit; flake frameworks add abstraction over a 70-line `flake.nix`.
+- **Why `npm/globals.txt` + `dotfiles-sync` instead of `buildNpmPackage`:** fast-moving global npm packages (`@mu-crew/*`, language servers, `chrome-devtools-mcp`) churn hashes weekly; keeping them in `npm/globals.txt` with `NPM_CONFIG_PREFIX="$HOME/.local"` lets `dotfiles-sync --check` verify them offline and `dotfiles-sync --apply` / `make npm-sync` install them identically across OSes.
+- **Why Homebrew stays for macOS GUI casks only:** macOS GUI apps update cleanly as Homebrew casks managed declaratively by `nix-darwin`'s `homebrew.casks` (`modules/darwin/base.nix` + `personal.nix` + per-host extras, `cleanup = "none"`), with zero Homebrew formulae on Nix-managed Macs.
+- **Zero-base migration:** dropped accumulated Fedora workarounds (RTL8761BU Bluetooth firmware override, custom zram sysctls, OpenRGB, USB wakeup udev rules, `steam-pause`, custom `steam-session`, `build-ghostty.py`, `SF Compact Text` in Waybar → `Inter`) — re-add only if a real symptom appears.
+- **Flattened gaming layer:** moved `optirun`/`optiscaler-sync` to top-level `gaming/` (`--skip-gaming` opt-out scope) and Steam/gamescope/Proton-GE/gamemode to `nix/modules/linux/gaming.nix`.
+
+**Reconsider if:** a host OS cannot run Nix (for example, ephemeral corporate CentOS devservers on the `meta` branch, which keep a self-contained `mise-devvm` + `zsh-devvm` isolated to that branch), or `nixos-unstable` breakage on desktop/gaming packages becomes frequent enough to outweigh the single-flake simplicity.
 
 ---
 

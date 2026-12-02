@@ -2,7 +2,8 @@
 
 This repo deploys with its own symlink planner (`_dotfiles_sync/link.py`); GNU Stow is no longer a dependency. Most top-level directories are packages mirroring `$HOME`. The main intentional non-package top-levels are:
 
-- `fedora/` — Fedora bootstrap/setup namespace
+- `nix/` — shared declarative NixOS + nix-darwin flake (`linuxpc`, `macmini`, `macbookair`)
+- `npm/` — shared cross-platform global npm manifest (`npm/globals.txt`)
 - `skills/`, `pi/` — shared agent source trees
 - `dotfiles-sync`, `_dotfiles_sync/` — repo control plane
 
@@ -38,5 +39,5 @@ Many important paths are hidden, so use hidden-aware search:
 - Tool-specific details live in package docs such as `tmux/README.md`, `sway/README.md`, `fuzzel/README.md`, `pi/README.md`, and `skills/README.md`.
 - `dotfiles-sync --apply` symlinks `skills/.agents/skills/*` into `~/.agents/skills/` and `pi/.pi/agent/extensions/*.ts` into `~/.pi/agent/extensions/`. All agents read those paths natively.
 - Before adding, syncing, or removing a skill, read *Zen Of These Skills* and *Sync procedure* in [`skills/README.md`](skills/README.md). Multi-agent orchestration is `mu`'s job, not a skill's.
-- Test suites: `_dotfiles_sync/tests/`, `fedora{,/gaming}/tests/`, `guides/`, `tmux/.config/tmux/scripts/test-status-tools`, and beside linked scripts in `{fuzzel,sway,waybar}/.config/*/scripts/tests/`. All run under `make check-all`.
+- Test suites: `_dotfiles_sync/tests/`, `gaming/tests/`, `guides/`, `tmux/.config/tmux/scripts/test-status-tools`, and beside linked scripts in `{fuzzel,sway,waybar}/.config/*/scripts/tests/`. All run under `make check-all`.
 - Sway window operations use `swaymsg`.

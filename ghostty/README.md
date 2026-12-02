@@ -16,16 +16,7 @@ The Homebrew cask installs it. Hammerspoon's terminal binds (`Hyper+T`, `Hyper+R
 
 ## Linux
 
-Fedora has no package, so `build-ghostty.py` builds a release from source:
-
-```sh
-ghostty/build-ghostty.py --latest   # or an explicit tag: 1.4.0
-```
-
-- Only signed release tarballs: minisign signature checked against upstream's key, Zig's sha256 against ziglang.org. Tip and git checkouts are refused.
-- Builds in the `ghostty-build` toolbox (created on first run), so -devel packages stay off the host.
-- Installs to `~/.local/opt/ghostty-<ver>` and points `~/.local/bin/ghostty` at it. Old prefixes stay until removed by hand, which makes rollback one `ln -sf`.
-- gtk4-layer-shell is copied into the prefix's `lib/` and found via RPATH; Sericea ships only the gtk3 one.
+Installed from `nixpkgs` via `nix/modules/linux/desktop.nix`.
 
 Sway launches plain `ghostty`, one process per window with no daemon. The floating popups (wiremix, bluetui, nmtui, btop, yazi) pass `--class=ghostty.<name>-float`; GTK rejects a class without a dot. Ghostty sets `TERMINFO` itself, so `xterm-ghostty` resolves without a system terminfo entry.
 

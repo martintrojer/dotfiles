@@ -82,16 +82,18 @@ after/ftplugin/
 First launch clones all plugins via `vim.pack`. The CLI tools and most LSP
 servers (fzf, ripgrep, fd, tree-sitter, zoxide, tmux, lua-language-server,
 typos-lsp, rust-analyzer, mdroots, taplo, ruff, ty, plus shellcheck for bashls linting)
-come from the shared mise manifest; see [`mise/README.md`](../mise/README.md). The rest, on both OSes:
+come from `nix/modules/cli.nix` (see [`nix/README.md`](../nix/README.md)). The
+JavaScript/CSS/Bash language servers (`bash-language-server`, `typescript`,
+`vscode-langservers-extracted`) live in `npm/globals.txt` and are installed by
+`./dotfiles-sync --apply` / `make npm-sync`. For Go, install `gopls` per-repo or
+into `~/go/bin`:
 
 ```bash
 go install golang.org/x/tools/gopls@latest
-npm i -g bash-language-server typescript
-npm i -g vscode-langservers-extracted
 ```
 
 For treesitter parser installs, `nvim-treesitter` also needs the `tree-sitter`
-CLI in `PATH` (from mise), plus `tar`, `curl`, and a working C compiler.
+CLI in `PATH` (from `nix/modules/cli.nix`), plus `tar`, `curl`, and a working C compiler.
 
 `fzf-lua` also expects `tmux` for `<leader>fB` (tmux paste buffers) and `zoxide` for
 `<leader>fz` (recent directories). The `zoxide` picker opens `oil` in the selected

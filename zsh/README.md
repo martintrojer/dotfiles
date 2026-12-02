@@ -16,7 +16,7 @@ Run `make serve-guides` from the repo root to open it in a browser.
 1. Links `zsh/.zshrc` and `zsh/.zsh/` to `~/`.
 2. Clones `zsh-autosuggestions` and `zsh-syntax-highlighting` into `~/.local/share/zsh-plugins/<name>/` at pinned versions (see `_dotfiles_sync/pins.py`).
 
-If you want the `tm` tmux helper, install `tmux`, `fzf`, `zoxide`, `fd`, and `eza` (`mise/setup-mise.sh` installs all of them).
+If you want the `tm` tmux helper, install `tmux`, `fzf`, `zoxide`, `fd`, and `eza` (`nix/modules/cli.nix` installs all of them).
 
 ## Local/private environment
 
@@ -38,7 +38,7 @@ Do not add these local files to `.gitignore`; the point is that they live outsid
 .zshrc                 — slim interactive shell config (~110 lines)
 .zsh/
   exports.zsh          — PATH, EDITOR, HISTCONTROL, PAGER/LESS, TERM fallbacks
-  tools.zsh            — mise activation + hand-rolled prompt (Catppuccin)
+  tools.zsh            — hand-rolled prompt (Catppuccin)
   aliases.zsh          — eza-backed ls/tree families (ls, la, ll, lla, lt, llt, lt5, llt5, l), global pipes (F, H, T, G, L), td, ff, m, d
   git-aliases.zsh      — 13 cherry-picked git aliases (g, ga, gst, glg, gp, …)
   jj-aliases.zsh       — 15 cherry-picked jj aliases (jjla, jjst, jjgp, jjsq, …)

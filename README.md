@@ -15,7 +15,7 @@ When tempted, re-read this section before touching anything.
 5. **Borrow ideas, not ecosystems.** Treat a good plugin or desktop stack as a reference. Reimplement only the useful part with local scripts and native APIs. A small Python script in this repo is easier to read, fix, and keep stable across upgrades than a third-party framework.
 6. **Recreate, do not restore.** No session snapshots or hidden state restoration. Disposable sessions force the setup to remain cheap to start.
 7. **Thin wrappers around shared lists.** Decisions live in data, not scripts. `dotfiles-sync` and `setup-*.sh` are wrappers around plain package lists.
-8. **Opinionated, not agnostic.** Linux is Fedora + Wayland + Sway; macOS is Hammerspoon; Ghostty is the terminal on both. The shared layer is the CLI/editor baseline. Each desktop uses its OS's native primitives: Spaces and Mission Control on macOS; sway IPC and Wayland layer-shell on Linux; per-OS terminal settings live in `ghostty-linux/` and `ghostty-macos/`.
+8. **Opinionated, not agnostic.** Linux is NixOS + Wayland + Sway/Swayward; macOS is `nix-darwin` + Hammerspoon; Ghostty is the terminal on both. The shared layer is the CLI/editor baseline (`nix/modules/cli.nix` + `npm/globals.txt`). Each desktop uses its OS's native primitives: Spaces and Mission Control on macOS; sway IPC and Wayland layer-shell on Linux; per-OS terminal settings live in `ghostty-linux/` and `ghostty-macos/`.
 9. **One palette, one glyph vocabulary, one layout language.** Catppuccin Mocha
    is the color system, `docs/glyphs.toml` is the semantic glyph vocabulary, and
    blocky/tmux geometry is the interaction grammar. Blocks are affordances, not

@@ -46,8 +46,7 @@ Modifier conventions inside sway:
 
 - `mod+<letter>` — launch an app (`b` browser, `y` yazi (TUI files), `m` cider,
   `e` emoji). Terminal is `mod+Return` (mirrors `Hyper+Return` in
-  `hammerspoon/` so the verb is identical on Linux and macOS). `mod+Shift+y`
-  launches Thunar for the occasional GUI file manager.
+  `hammerspoon/` so the verb is identical on Linux and macOS).
 
   Singleton vs spawn behavior differs per app; second press of the
   same bind does different things depending on which mechanism is in
