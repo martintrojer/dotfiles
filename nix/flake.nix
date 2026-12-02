@@ -20,10 +20,22 @@
     };
 
     # Personal CLI flakes (cross-platform: x86_64-linux + aarch64-darwin)
-    vtmux.url = "github:martintrojer/vtmux";
-    debrief.url = "github:martintrojer/debrief";
-    mdroots.url = "github:martintrojer/mdroots";
-    ramble.url = "github:martintrojer/ramble";
+    vtmux = {
+      url = "github:martintrojer/vtmux";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    debrief = {
+      url = "github:martintrojer/debrief";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    mdroots = {
+      url = "github:martintrojer/mdroots";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    ramble = {
+      url = "github:martintrojer/ramble";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
