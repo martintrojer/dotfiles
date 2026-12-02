@@ -103,6 +103,7 @@ IGNORED_TOPLEVEL_DIRS: Final[set[str]] = {
     "guides",  # interactive learning guides, rendered by guides/build.py
     "nixos",  # NixOS flake + modules (OS layer, not stowed into $HOME)
     "node_modules",  # local npm scratch; never a stow package
+    "npm",  # shared global npm manifest (npm/globals.txt)
 }
 
 # Package-relative dirs whose children link as opaque directory symlinks

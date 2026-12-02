@@ -1,0 +1,14 @@
+# Shared global npm packages installed into ~/.local (`npm -g`).
+# Checked locally by `./dotfiles-sync`; installed/updated via `make npm-sync` / `make npm-update`.
+@martintrojer/xdraw
+@mu-crew/mu
+@mu-crew/mule
+@mu-crew/murmur
+@mu-crew/museum
+@mu-crew/muster
+@mu-crew/muzzle
+bash-language-server
+chrome-devtools-mcp
+pi-acp
+typescript
+vscode-langservers-extracted

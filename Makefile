@@ -66,6 +66,8 @@ DESKTOP_TEST_DIRS := fuzzel/.config/fuzzel/scripts/tests local-bin/.local/bin/te
 	clean-guides \
 	theme \
 	check-theme \
+	npm-sync \
+	npm-update \
 	tool-versions \
 	push
 
@@ -88,6 +90,8 @@ help:
 	  '  make check-desktop-tests # focused fuzzel/sway/waybar script regression tests' \
 	  '  make theme             # render docs/palette.toml into every THEME BEGIN..END region' \
 	  '  make check-theme       # renderer behavior tests + theme regions in sync with docs/palette.toml' \
+	  '  make npm-sync          # install missing shared global npm packages from npm/globals.txt' \
+	  '  make npm-update        # update all shared global npm packages in npm/globals.txt' \
 	  '  make build-guides      # render guides/*.md → guides/build/*.html' \
 	  '  make serve-guides      # build then http.server in guides/build' \
 	  '  make check-guides      # validate guide sources without writing output' \
@@ -161,6 +165,12 @@ theme:
 check-theme:
 	$(PYTHON) -m _dotfiles_sync.render_theme --check
 	$(PYTHON) -m unittest discover -s _dotfiles_sync/tests -p 'test_*.py'
+
+npm-sync:
+	$(PYTHON) -m _dotfiles_sync.npm_globals
+
+npm-update:
+	$(PYTHON) -m _dotfiles_sync.npm_globals --update
 
 tool-versions:
 	printf '%s\n' \
