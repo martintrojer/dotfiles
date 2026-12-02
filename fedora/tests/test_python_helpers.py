@@ -27,7 +27,7 @@ import _package_harness as harness
 load_script = harness.load_script
 
 ROOT = Path(__file__).parents[2]
-WALLPAPER = ROOT / "fedora/bin/.local/bin/wallpaper"
+WALLPAPER = ROOT / "sway/.local/bin/wallpaper"
 TBX = ROOT / "fedora/bin/.local/bin/tbx"
 LMSTUDIO = ROOT / "fedora/bin/.local/bin/lmstudio-server"
 # (package array script, wrapper script, install command the wrapper uses)

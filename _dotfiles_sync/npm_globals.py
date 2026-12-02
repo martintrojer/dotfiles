@@ -101,6 +101,34 @@ def check_npm_globals(
     return found_issue
 
 
+def apply_npm_globals(
+    target: Path,
+    *,
+    verbose: bool,
+    manifest: Path = NPM_GLOBALS_MANIFEST,
+) -> None:
+    """Install any missing packages from npm/globals.txt into `<target>/.local`."""
+    specs = parse_npm_globals(manifest)
+    if not specs or shutil.which("npm") is None:
+        return
+    prefix = target / ".local"
+    installed = installed_npm_globals(prefix)
+    missing = [s for s in specs if package_name(s) not in installed]
+    if not missing:
+        if verbose:
+            LOGGER.debug(f"OK: all {len(specs)} global npm packages already installed")
+        return
+    print(f"Installing {len(missing)} missing global npm package(s) into {prefix}...")
+    proc = subprocess.run(
+        ["npm", "install", "-g", "--prefix", str(prefix), *missing],
+        check=False,
+    )
+    if proc.returncode != 0:
+        LOGGER.warning(
+            f"npm install -g exited with status {proc.returncode}; see check output below."
+        )
+
+
 def sync_npm_globals(
     *,
     prefix: Path,

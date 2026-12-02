@@ -34,7 +34,7 @@ from .managed_links import (
     prune_stale_managed_links,
 )
 from .model import Args, Overwrite, PackageSpec, TaskPolicy
-from .npm_globals import check_npm_globals
+from .npm_globals import apply_npm_globals, check_npm_globals
 from .osc7501_hooks import apply_osc7501_hooks, check_osc7501_hooks
 from .pi_settings import apply_pi_settings, check_pi_settings
 from .private_env import check_private_env_mistakes
@@ -324,6 +324,10 @@ def run_apply_tasks(
         (
             TaskPolicy(packages=frozenset({"rex"})),
             lambda: apply_rex_settings(verbose=verbose),
+        ),
+        (
+            TaskPolicy(full_run_only=True),
+            lambda: apply_npm_globals(target, verbose=verbose),
         ),
     )
 

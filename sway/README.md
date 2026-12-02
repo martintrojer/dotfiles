@@ -248,7 +248,7 @@ output-sized display render that swaybg shows.
 
 ### Wallpaper rendering (lives in `wallpaper`)
 
-The rendering recipes live in `fedora/bin/.local/bin/wallpaper`. `wallpaper
+The rendering recipes live in `sway/.local/bin/wallpaper`. `wallpaper
 set <url-or-file>` keeps the original archive image, while `wallpaper use`
 always opens the archive picker. Both commands render for the focused output's
 physical resolution before restarting swaybg.
