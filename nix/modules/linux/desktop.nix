@@ -31,7 +31,7 @@ let
 
     [background]
     kind = "matrix"
-    fps = 30
+    fps = 8
 
     [background.matrix]
     head_color = "bright-white"
