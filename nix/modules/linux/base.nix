@@ -21,6 +21,17 @@
   };
   services.fstrim.enable = true;
   zramSwap.enable = true;
+  environment.systemPackages = [
+    (pkgs.writeShellApplication {
+      name = "root-drift";
+      runtimeInputs = with pkgs; [
+        btrfs-progs
+        rsync
+        util-linux
+      ];
+      text = builtins.readFile ../../scripts/root-drift.sh;
+    })
+  ];
 
   # Flakes, store optimisation & GC
   nix.channel.enable = false;

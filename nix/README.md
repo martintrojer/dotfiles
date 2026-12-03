@@ -34,23 +34,25 @@ NixOS symlinks every managed `/etc` file through `/etc/static` → `/nix/store`,
 and `/` lives on its own `@` btrfs subvolume (separate from `@home`, `@nix`,
 `@log`).
 
-Take a read-only baseline snapshot right after first boot:
+On a fresh Btrfs NixOS install, take a read-only baseline once, while the
+root is known clean. `linuxpc` already has one; don’t refresh it as part of an
+update.
 
 ```bash
 sudo btrfs subvolume snapshot -r / /.root-clean
 ```
 
-Audit `/` anytime:
+After a rebuild (or anytime), run:
 
 ```bash
-# Every non-NixOS regular file in /etc (expected: passwd/shadow/group,
-# machine-id, ssh_host_*, NetworkManager connections, /etc/NIXOS)
-sudo find /etc -maxdepth 3 -type f ! -path '/etc/static/*'
-
-# Should not exist on a clean NixOS host
-ls -la /usr/local /opt 2>/dev/null
-
-# Files written to / since /.root-clean was taken
-gen=$(sudo btrfs subvolume find-new /.root-clean 9999999 | awk '{print $4}')
-sudo btrfs subvolume find-new / "$gen"
+sudo root-drift
 ```
+
+This is a dry-run comparison: it does not update either side. It skips other
+filesystems, the snapshot itself, and temporary paths such as `/tmp`. It
+ignores timestamp-only changes but still reports changes to contents, symlink
+targets, and permissions. `*deleting` means a baseline path is now missing
+from live `/`. Exit status is `0` for no differences, `1` for drift,
+and `2` for an error. Expect legitimate changes in `/var/lib` and to NixOS
+symlinks like `/etc/static`. Look for changes you didn’t intend, especially
+under `/etc`, `/usr/local`, and `/opt`.
