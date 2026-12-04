@@ -21,7 +21,7 @@
     "noatime"
   ];
   fileSystems."/home".options = [
-    "compress=zstd:1"
+    "compress-force=zstd:1"
     "noatime"
   ];
 
