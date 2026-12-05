@@ -4,20 +4,27 @@ let
   # Shim for Steam's `-steamos3` "Switch to Desktop" power-menu button.
   # Steam blocks until this returns, so detach teardown and exit 0 immediately
   # so gamescope exits cleanly back to tuigreet.
-  steamosSessionSelect = pkgs.writeShellScriptBin "steamos-session-select" ''
-    set -euo pipefail
-    ${pkgs.util-linux}/bin/setsid --fork ${pkgs.bash}/bin/bash -c '
-      steam -shutdown >/dev/null 2>&1 || true
-      for _ in $(${pkgs.coreutils}/bin/seq 1 10); do
-        ${pkgs.procps}/bin/pgrep -x steam >/dev/null 2>&1 || break
-        ${pkgs.coreutils}/bin/sleep 1
-      done
-      if ${pkgs.procps}/bin/pgrep -x steam >/dev/null 2>&1; then
-        ${pkgs.procps}/bin/pkill -f "gamescope .*-- .*steam " >/dev/null 2>&1 || true
-      fi
-    ' >/dev/null 2>&1 </dev/null &
-    exit 0
-  '';
+  steamosSessionSelect = pkgs.writeShellApplication {
+    name = "steamos-session-select";
+    runtimeInputs = with pkgs; [
+      bash
+      coreutils
+      procps
+      util-linux
+    ];
+    text = ''
+      setsid --fork bash -c '
+        steam -shutdown >/dev/null 2>&1 || true
+        for _ in {1..10}; do
+          pgrep -x steam >/dev/null 2>&1 || break
+          sleep 1
+        done
+        if pgrep -x steam >/dev/null 2>&1; then
+          pkill -f "gamescope .*-- .*steam " >/dev/null 2>&1 || true
+        fi
+      ' >/dev/null 2>&1 </dev/null
+    '';
+  };
 in
 {
   # AMD 64-bit + 32-bit Mesa & VAAPI (H264/HEVC/AV1) out of the box.
@@ -81,10 +88,6 @@ in
       };
     };
   };
-
-  # Ensure ~/.local/bin (optirun, optiscaler-sync) is on PATH in non-zsh
-  # sessions such as tuigreet -> steam-gamescope.
-  environment.localBinInPath = true;
 
   environment.systemPackages = with pkgs; [
     mangohud

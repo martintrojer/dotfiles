@@ -21,12 +21,13 @@ NIXFMT ?= nixfmt
 STATIX ?= statix
 DEADNIX ?= deadnix
 NIX_PATHS := flake.nix nix
+NIX_FILES := $(shell $(RG) -g '*.nix')
 NIX_DEADNIX_EXCLUDE := nix/hosts/linuxpc/hardware-configuration.nix
 PYTHON_PY_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f --extension py --print0 .
-PYTHON_SHEBANG_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f '^[^.]+$$' . -X bash -lc 'for path in "$$@"; do IFS= read -r first < "$$path" || true; if [[ $$first =~ ^\#!.*python ]]; then printf "%s\\0" "$$path"; fi; done' bash
+PYTHON_SHEBANG_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f '^[^.]+$$' . -X bash -c 'for path in "$$@"; do IFS= read -r first < "$$path" || true; if [[ $$first =~ ^\#!.*python ]]; then printf "%s\\0" "$$path"; fi; done' bash
 PYTHON_FILES_CMD := { $(PYTHON_PY_FILES_CMD); $(PYTHON_SHEBANG_FILES_CMD); }
 SHELL_SH_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f --extension sh --print0 .
-SHELL_SHEBANG_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f '^[^.]+$$' . -X bash -lc 'for path in "$$@"; do IFS= read -r first < "$$path" || true; if [[ $$first =~ ^\#!.*(ba|z|da|k)?sh([[:space:]]|$$) ]]; then printf "%s\\0" "$$path"; fi; done' bash
+SHELL_SHEBANG_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f '^[^.]+$$' . -X bash -c 'for path in "$$@"; do IFS= read -r first < "$$path" || true; if [[ $$first =~ ^\#!.*(ba|z|da|k)?sh([[:space:]]|$$) ]]; then printf "%s\\0" "$$path"; fi; done' bash
 SHELL_FILES_CMD := { $(SHELL_SH_FILES_CMD); $(SHELL_SHEBANG_FILES_CMD); }
 LUA_FILES := $(shell $(RG) -g '*.lua')
 ZSH_FILES := $(shell $(RG) -g '*.zsh' -g '.zshrc')
@@ -131,7 +132,7 @@ format-prettier:
 
 check-nix:
 	if command -v $(NIXFMT) >/dev/null 2>&1 && command -v $(STATIX) >/dev/null 2>&1 && command -v $(DEADNIX) >/dev/null 2>&1; then \
-	  $(NIXFMT) --check $(NIX_PATHS); \
+	  $(NIXFMT) --check $(NIX_FILES); \
 	  for p in $(NIX_PATHS); do $(STATIX) check --config statix.toml "$$p"; done; \
 	  $(DEADNIX) --fail --exclude $(NIX_DEADNIX_EXCLUDE) $(NIX_PATHS); \
 	else \
@@ -140,7 +141,7 @@ check-nix:
 
 format-nix:
 	if command -v $(NIXFMT) >/dev/null 2>&1; then \
-	  $(NIXFMT) $(NIX_PATHS); \
+	  $(NIXFMT) $(NIX_FILES); \
 	else \
 	  echo "skip format-nix (nixfmt not on PATH)"; \
 	fi

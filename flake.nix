@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     vtmux = {
-      url = "github:martintrojer/vtmux/436f95fee35f37be0f796f6ab9fe88c51617bf26";
+      url = "github:martintrojer/vtmux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -22,7 +22,7 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
-          default = pkgs.mkShell {
+          default = pkgs.mkShellNoCC {
             packages =
               (with pkgs; [
                 # Core gate & test dependencies

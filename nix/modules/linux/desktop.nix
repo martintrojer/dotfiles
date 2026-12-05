@@ -59,6 +59,29 @@ let
   # NixOS systemd.user.services resets PATH to a minimal store-only path unless
   # overridden; scripts under sway/ and waybar/ need ~/.local/bin + system sw.
   userPath = lib.mkForce "%h/.local/bin:/run/wrappers/bin:/run/current-system/sw/bin";
+
+  mkSwayService =
+    {
+      description,
+      serviceConfig,
+      withUserPath ? false,
+    }:
+    {
+      inherit description;
+      partOf = [ "sway-session.target" ];
+      bindsTo = [ "sway-session.target" ];
+      after = [ "sway-session.target" ];
+      wantedBy = [ "sway-session.target" ];
+      serviceConfig = {
+        Type = "simple";
+        Restart = "always";
+        RestartSec = 1;
+      }
+      // serviceConfig;
+    }
+    // lib.optionalAttrs withUserPath {
+      environment.PATH = userPath;
+    };
 in
 {
   # Catppuccin Mocha 16-color Linux VT palette + HiDPI Terminus font for tuigreet.
@@ -157,124 +180,54 @@ in
     cider-2
   ];
 
-  # Extend programs.sway's built-in sway-session.target with our session units
-  # (replaces fedora/systemd/ and eliminates hardcoded /usr/bin/* paths and
-  # vendor unit masks). Portal backends are activated on demand by
-  # xdg-desktop-portal according to XDG_CURRENT_DESKTOP, so don't force
-  # xdg-desktop-portal-wlr under swayward.
-  systemd.user.targets.sway-session.wants = [
-    "sway-cliphist-watcher-image.service"
-    "sway-cliphist-watcher-text.service"
-    "sway-kanshi.service"
-    "sway-mako.service"
-    "swaybg.service"
-    "swayidle.service"
-    "sway-waybar.service"
-  ];
-
+  # Session units wired into programs.sway's sway-session.target via wantedBy.
+  # Portal backends are activated on demand by xdg-desktop-portal according to
+  # XDG_CURRENT_DESKTOP, so don't force xdg-desktop-portal-wlr under swayward.
   systemd.user.services = {
-    sway-mako = {
+    sway-mako = mkSwayService {
       description = "Mako Notification Daemon (Sway)";
-      partOf = [ "sway-session.target" ];
-      bindsTo = [ "sway-session.target" ];
-      after = [ "sway-session.target" ];
-      wantedBy = [ "sway-session.target" ];
       serviceConfig = {
         Type = "dbus";
         BusName = "org.freedesktop.Notifications";
         ExecStart = "${pkgs.mako}/bin/mako";
         ExecReload = "${pkgs.mako}/bin/makoctl reload";
-        Restart = "always";
-        RestartSec = 1;
       };
     };
 
-    sway-waybar = {
+    sway-waybar = mkSwayService {
       description = "Waybar Status Bar (Sway)";
-      partOf = [ "sway-session.target" ];
-      bindsTo = [ "sway-session.target" ];
-      after = [ "sway-session.target" ];
-      wantedBy = [ "sway-session.target" ];
-      environment.PATH = userPath;
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "${pkgs.waybar}/bin/waybar --config %h/.config/waybar/config.jsonc --style %h/.config/waybar/style.css";
-        Restart = "always";
-        RestartSec = 1;
-      };
+      withUserPath = true;
+      serviceConfig.ExecStart = "${pkgs.waybar}/bin/waybar --config %h/.config/waybar/config.jsonc --style %h/.config/waybar/style.css";
     };
 
-    sway-kanshi = {
+    sway-kanshi = mkSwayService {
       description = "Kanshi Output Profile Daemon (Sway)";
-      partOf = [ "sway-session.target" ];
-      bindsTo = [ "sway-session.target" ];
-      after = [ "sway-session.target" ];
-      wantedBy = [ "sway-session.target" ];
       serviceConfig = {
-        Type = "simple";
         ExecStart = "${pkgs.kanshi}/bin/kanshi";
         ExecReload = "${pkgs.kanshi}/bin/kanshictl reload";
-        Restart = "always";
-        RestartSec = 1;
       };
     };
 
-    swaybg = {
+    swaybg = mkSwayService {
       description = "Swaybg Wallpaper Daemon (Sway)";
-      partOf = [ "sway-session.target" ];
-      bindsTo = [ "sway-session.target" ];
-      after = [ "sway-session.target" ];
-      wantedBy = [ "sway-session.target" ];
-      environment.PATH = userPath;
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "%h/.config/sway/scripts/session-wallpaper";
-        Restart = "always";
-        RestartSec = 1;
-      };
+      withUserPath = true;
+      serviceConfig.ExecStart = "%h/.config/sway/scripts/session-wallpaper";
     };
 
-    swayidle = {
+    swayidle = mkSwayService {
       description = "Swayidle Idle Manager (Sway)";
-      partOf = [ "sway-session.target" ];
-      bindsTo = [ "sway-session.target" ];
-      after = [ "sway-session.target" ];
-      wantedBy = [ "sway-session.target" ];
-      environment.PATH = userPath;
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "%h/.config/sway/scripts/session-swayidle";
-        Restart = "always";
-        RestartSec = 1;
-      };
+      withUserPath = true;
+      serviceConfig.ExecStart = "%h/.config/sway/scripts/session-swayidle";
     };
 
-    sway-cliphist-watcher-text = {
+    sway-cliphist-watcher-text = mkSwayService {
       description = "Cliphist text Clipboard Watcher (Sway)";
-      partOf = [ "sway-session.target" ];
-      bindsTo = [ "sway-session.target" ];
-      after = [ "sway-session.target" ];
-      wantedBy = [ "sway-session.target" ];
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store";
-        Restart = "always";
-        RestartSec = 1;
-      };
+      serviceConfig.ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store";
     };
 
-    sway-cliphist-watcher-image = {
+    sway-cliphist-watcher-image = mkSwayService {
       description = "Cliphist image Clipboard Watcher (Sway)";
-      partOf = [ "sway-session.target" ];
-      bindsTo = [ "sway-session.target" ];
-      after = [ "sway-session.target" ];
-      wantedBy = [ "sway-session.target" ];
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type image --watch ${pkgs.cliphist}/bin/cliphist store";
-        Restart = "always";
-        RestartSec = 1;
-      };
+      serviceConfig.ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type image --watch ${pkgs.cliphist}/bin/cliphist store";
     };
   };
 }
