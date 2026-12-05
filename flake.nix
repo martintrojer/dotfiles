@@ -22,7 +22,8 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
-          default = pkgs.mkShellNoCC {
+          # mkShell provides a C compiler (gcc/clang) for nvim :TSSync tree-sitter builds.
+          default = pkgs.mkShell {
             packages =
               (with pkgs; [
                 # Core gate & test dependencies
@@ -47,6 +48,7 @@
                 # Language servers for every language in this repo
                 bash-language-server
                 lua-language-server
+                nixd
                 ruff
                 taplo
                 ty
