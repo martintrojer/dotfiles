@@ -20,6 +20,26 @@
         "type": "github"
       }
     },
+    "mdroots": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796136475,
+        "narHash": "sha256-DdiFJKG24417JsSnE9kW3pO/qHObYsDwKfzhfi0nErM=",
+        "owner": "martintrojer",
+        "repo": "mdroots",
+        "rev": "4e6473e586611dd3d26d157cb1d416f993f73198",
+        "type": "github"
+      },
+      "original": {
+        "owner": "martintrojer",
+        "repo": "mdroots",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -96,6 +116,7 @@
     "root": {
       "inputs": {
         "debrief": "debrief",
+        "mdroots": "mdroots",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",

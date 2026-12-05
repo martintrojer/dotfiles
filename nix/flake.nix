@@ -29,6 +29,10 @@
       url = "github:martintrojer/debrief";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    mdroots = {
+      url = "github:martintrojer/mdroots";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     ramble = {
       url = "github:martintrojer/ramble";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -12,6 +12,7 @@ let
   personalPackages = [
     inputs.vtmux.packages.${system}.vtmux-as-tmux
     inputs.debrief.packages.${system}.default
+    inputs.mdroots.packages.${system}.default
     inputs.ramble.packages.${system}.default
   ];
 
