@@ -39,6 +39,7 @@ local CYCLE_UNITS = {
 -- Runtime cycle state, per key and per focused window id
 local cycleStateByKey = {}
 local helpAlertId = nil
+local helpAlertTimer = nil
 local HELP_SECTION_ORDER = { "Window", "Apps" }
 local HELP_SECTIONS = {
 	Window = {},
@@ -99,7 +100,7 @@ local function getAppWindowsOnCurrentSpace(app)
 			table.insert(results, win)
 		end
 	end
-	if #results > 0 or SKIP_FULL_ENUM[app:name()] then
+	if #results > 0 then
 		return results
 	end
 
@@ -351,6 +352,10 @@ local function buildHelpText()
 end
 
 local function toggleHelp()
+	if helpAlertTimer then
+		helpAlertTimer:stop()
+		helpAlertTimer = nil
+	end
 	if helpAlertId then
 		hs.alert.closeSpecific(helpAlertId)
 		helpAlertId = nil
@@ -369,6 +374,10 @@ local function toggleHelp()
 		strokeWidth = 2,
 		textSize = 20,
 	}, screen, 12)
+	helpAlertTimer = hs.timer.doAfter(12, function()
+		helpAlertId = nil
+		helpAlertTimer = nil
+	end)
 end
 
 -- Binding helpers
@@ -498,7 +507,6 @@ bindCustom("Window", "J", focusDir("focusWindowSouth"), "Focus down")
 bindCustom("Window", "K", focusDir("focusWindowNorth"), "Focus up")
 bindCustom("Window", "L", focusDir("focusWindowEast"), "Focus right")
 
--- Help. Bound to `;` rather than `/` because macOS's built-in "Help menu
--- search" shortcut (Cmd+Shift+?) swallows the Cmd+Shift+/ event before
--- Hammerspoon sees it, even with the full HYPER modifier set.
+-- Help. Bound to F1 rather than `/` because macOS's built-in "Help menu
+-- search" shortcut (Cmd+Shift+?) swallows Cmd+Shift+/ before Hammerspoon sees it.
 bindCustom("Apps", "f1", toggleHelp, "Show this help")

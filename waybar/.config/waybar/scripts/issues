@@ -303,10 +303,18 @@ def issue_temperature(devices: dict[str, Hwmon]) -> Issue | None:
 def issue_network() -> Issue | None:
     operstates = []
     for path in Path("/sys/class/net").glob("*/operstate"):
-        if path.parent.name == "lo":
+        iface = path.parent
+        name = iface.name
+        if name == "lo" or name.startswith(
+            ("tailscale", "wg", "tun", "tap", "docker", "podman", "veth", "br-")
+        ):
+            continue
+        # Skip tunnel/point-to-point interfaces (ARPHRD_NONE = 65534) whose
+        # operstate stays "unknown" even when physical uplinks are down.
+        if read_text(iface / "type") == "65534":
             continue
         operstates.append(read_text(path))
-    online = any(state in {"up", "unknown"} for state in operstates)
+    online = any(state == "up" for state in operstates)
     if not online:
         return Issue("network", f"{ICON_NET} offline", "Network offline", True)
 

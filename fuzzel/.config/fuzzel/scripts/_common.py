@@ -186,18 +186,12 @@ def require_commands(commands: Sequence[str]) -> None:
         raise ScriptError(f"Missing required command(s): {', '.join(missing)}")
 
 
-def list_sway_windows(*, mru: bool = False, strict: bool = False) -> list[dict]:
+def list_sway_windows(*, strict: bool = False) -> list[dict]:
     """Return a flat list of sway windows extracted from ``swaymsg -t get_tree``.
 
     Each entry has ``id`` (sway con id), ``app_id`` (Wayland app_id, falling
     back to X11 ``window_properties.class``), ``title`` (window name), and
     ``focused`` (whether the window currently has keyboard focus).
-
-    By default the order matches a depth-first walk of the tree (stable, but
-    arbitrary). With ``mru=True`` windows are returned in most-recently-used
-    order using each container's ``focus`` array, with the currently focused
-    window pushed to the **end** so an Alt-Tab style picker can pre-select the
-    most recent *other* window for one-keystroke toggling.
 
     Returns an empty list if swaymsg fails or the tree cannot be parsed; let
     callers decide how to surface that to the user (notify, ScriptError, etc.).
@@ -209,8 +203,6 @@ def list_sway_windows(*, mru: bool = False, strict: bool = False) -> list[dict]:
         if strict:
             raise ScriptError("sway IPC unavailable (swaymsg -t get_tree failed)")
         return []
-    if mru:
-        return _focused_last(_collect_mru(tree))
     return _collect_dfs(tree)
 
 
@@ -248,91 +240,6 @@ def _collect_dfs(node: dict) -> list[dict]:
     for child in (*node.get("nodes", []), *node.get("floating_nodes", [])):
         if isinstance(child, dict):
             out.extend(_collect_dfs(child))
-    return out
-
-
-def _collect_workspace_cons(ws: dict) -> list[dict]:
-    """Flatten a workspace into a list of windows in its container focus order.
-
-    Within the workspace, walk children in the order recorded by each
-    container's ``focus`` array (most-recently-focused first), falling back
-    to the natural child order for any IDs not listed (e.g. newly created
-    windows that haven't been touched yet).
-    """
-    if _is_window(ws):
-        return [_window_dict(ws)]
-    children = {
-        child["id"]: child
-        for child in ws.get("nodes", []) + ws.get("floating_nodes", [])
-        if isinstance(child, dict) and "id" in child
-    }
-    focus_order = [cid for cid in ws.get("focus") or [] if cid in children]
-    seen = set(focus_order)
-    ordered = focus_order + [cid for cid in children if cid not in seen]
-    out: list[dict] = []
-    for cid in ordered:
-        out.extend(_collect_workspace_cons(children[cid]))
-    return out
-
-
-def _collect_mru(root: dict) -> list[dict]:
-    """Round-robin windows across workspaces in output-MRU order.
-
-    Sway tracks focus history per-container, not globally, so a naive
-    depth-first walk would emit *all* windows from workspace A before any
-    from workspace B — even if B was the last place you looked.
-    Round-robining (ws0.focus[0], ws1.focus[0], ws2.focus[0], then
-    ws0.focus[1], ws1.focus[1], ...) gives a global MRU that matches user
-    expectation: the previously focused window from the previously focused
-    workspace ends up on top.
-    """
-    workspaces = _ordered_workspaces(root)
-    merged: list[dict] = []
-    max_len = max((len(ws) for ws in workspaces), default=0)
-    for rank in range(max_len):
-        merged.extend(ws[rank] for ws in workspaces if rank < len(ws))
-    return merged
-
-
-def _ordered_workspaces(root: dict) -> list[list[dict]]:
-    """Return per-workspace window lists in output-MRU order.
-
-    Skips i3-internal scratch workspaces (names starting with ``__``) and
-    workspaces with no real windows (no ``pid``).
-    """
-    workspaces: list[list[dict]] = []
-    for output in root.get("nodes", []):
-        if not isinstance(output, dict):
-            continue
-        ws_by_id = {
-            ws["id"]: ws
-            for ws in output.get("nodes", [])
-            if isinstance(ws, dict) and "id" in ws
-        }
-        focus_order = [wid for wid in output.get("focus") or [] if wid in ws_by_id]
-        seen = set(focus_order)
-        ordered_ws = focus_order + [wid for wid in ws_by_id if wid not in seen]
-        for wid in ordered_ws:
-            ws = ws_by_id[wid]
-            if ws.get("name", "").startswith("__"):
-                continue
-            cons = _collect_workspace_cons(ws)
-            if cons:
-                workspaces.append(cons)
-    return workspaces
-
-
-def _focused_last(windows: list[dict]) -> list[dict]:
-    """Return ``windows`` with the currently-focused entry moved to the end.
-
-    No-op if no entry is marked ``focused``. Used by MRU mode so the picker
-    pre-selects the most recent *other* window on row 0.
-    """
-    focused_idx = next((i for i, w in enumerate(windows) if w.get("focused")), -1)
-    if focused_idx < 0:
-        return windows
-    out = list(windows)
-    out.append(out.pop(focused_idx))
     return out
 
 

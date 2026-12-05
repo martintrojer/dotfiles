@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 
 from _common import (
     ScriptError,
@@ -85,7 +86,13 @@ def main() -> int:
 
     if not window_id:
         if args.spawn_sh:
-            run(["sh", "-lc", args.spawn_sh], check=False)
+            subprocess.Popen(
+                ["sh", "-lc", args.spawn_sh],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
             return 0
         if args.notify_missing:
             notify("Raise Window", "No matching window found")

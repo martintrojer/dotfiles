@@ -149,7 +149,7 @@ def test_format_injection() -> None:
 def test_probe_segments() -> None:
     print("\n[probe segments]")
     for line in CONF_LINES:
-        if line.startswith(("set -g @seg_", "set -g @load_")):
+        if line.startswith(("set -g @color_", "set -g @seg_", "set -g @load_")):
             _set, _g, option, value = line.split(" ", 3)
             tmux("set", "-g", option, value.strip("'"))
     status_right = conf_line("set -g status-right ").split(" ", 3)[3].strip("'")
@@ -164,6 +164,13 @@ def test_probe_segments() -> None:
     rendered = tmux("display", "-p", "#{E:@probe_test}")
     expect("a 0% cpu reading renders", " 0% " in rendered)
     expect("a 95% ram reading renders", " 95% " in rendered)
+    high_color = tmux("show", "-gv", "@color_red")
+    expect("a 95% ram reading uses @load_high color", high_color in rendered)
+    tmux("set", "-g", "@mu_crew_cpu", "75")
+    tmux("set", "-g", "@mu_crew_cpu_text", "75%")
+    warn_rendered = tmux("display", "-p", "#{E:@probe_test}")
+    warn_color = tmux("show", "-gv", "@color_peach")
+    expect("a 75% cpu reading uses @load_warn color", warn_color in warn_rendered)
     tmux("set", "-gu", "@mu_crew_cpu")
     tmux("set", "-gu", "@mu_crew_cpu_text")
     expect(
@@ -188,7 +195,14 @@ def test_glyph_overrides() -> None:
             "waiting",
             "idle",
         )
-    ] + [("crew", "crew"), ("agent", "agent_robot")]
+    ] + [
+        ("crew", "crew"),
+        ("agent", "agent_robot"),
+        ("muzzle", "muzzle"),
+        ("queued", "muzzle_queued"),
+        ("slow", "muzzle_slow"),
+        ("starved", "muzzle_starved"),
+    ]
     missing = [
         key
         for option, key in overrides

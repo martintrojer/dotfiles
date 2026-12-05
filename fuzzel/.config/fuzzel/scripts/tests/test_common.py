@@ -5,7 +5,7 @@ Scope is deliberately narrow (docs/DECISIONS.md, "No unit tests for the
 control-plane and helper scripts" + its 2026-08-01 amendment): only the
 helpers that shipped a bug whose failure mode is a *silent wrong answer* --
 row selection, the sway tree walk feeding it, and XDG cache resolution.
-Parsers that merely fail visibly (ssh/toolbox/hotkey list parsing) stay
+Parsers that merely fail visibly (ssh/hotkey list parsing) stay
 untested on purpose.
 """
 
@@ -122,45 +122,11 @@ class SwayTreeWalk(unittest.TestCase):
         with mock.patch.object(common, "_get_sway_tree", return_value=tree):
             return common.list_sway_windows(**kwargs)
 
-    def test_mru_round_robins_across_workspaces_instead_of_draining_one(self) -> None:
-        # ws1 focus order [11, 12]; ws2 focus order [21, 22]. A depth-first
-        # walk would emit 11,12,21,22 -- burying the last-used window of the
-        # previously focused workspace behind an unrelated one.
+    def test_dfs_walks_windows_across_workspaces(self) -> None:
         ws1 = workspace(10, "1", [window(11, "a"), window(12, "b")], [11, 12])
         ws2 = workspace(20, "2", [window(21, "c"), window(22, "d")], [21, 22])
         tree = self.tree([self.output(2, "DP-1", [ws1, ws2], [10, 20])])
-
-        ids = [w["id"] for w in self.walk(tree, mru=True)]
-        self.assertEqual(ids, [11, 21, 12, 22])
-
-        dfs_ids = [w["id"] for w in self.walk(tree)]
-        self.assertEqual(dfs_ids, [11, 12, 21, 22])
-
-    def test_output_focus_order_decides_which_workspace_leads(self) -> None:
-        ws1 = workspace(10, "1", [window(11, "a")], [11])
-        ws2 = workspace(20, "2", [window(21, "c")], [21])
-        # Same workspaces, output focus says ws2 was used most recently.
-        tree = self.tree([self.output(2, "DP-1", [ws1, ws2], [20, 10])])
-        self.assertEqual([w["id"] for w in self.walk(tree, mru=True)], [21, 11])
-
-    def test_focused_window_is_pushed_last_so_row_zero_is_the_other_one(self) -> None:
-        ws1 = workspace(
-            10, "1", [window(11, "a", focused=True), window(12, "b")], [11, 12]
-        )
-        tree = self.tree([self.output(2, "DP-1", [ws1], [10])])
-        self.assertEqual([w["id"] for w in self.walk(tree, mru=True)], [12, 11])
-
-    def test_scratchpad_workspaces_are_skipped(self) -> None:
-        scratch = workspace(90, "__i3_scratch", [window(91, "hidden")], [91])
-        ws1 = workspace(10, "1", [window(11, "a")], [11])
-        tree = self.tree([self.output(2, "DP-1", [scratch, ws1], [90, 10])])
-        self.assertEqual([w["id"] for w in self.walk(tree, mru=True)], [11])
-
-    def test_windows_not_in_the_focus_array_still_appear(self) -> None:
-        # A freshly mapped window has no focus-history entry yet.
-        ws1 = workspace(10, "1", [window(11, "a"), window(12, "new")], [11])
-        tree = self.tree([self.output(2, "DP-1", [ws1], [10])])
-        self.assertEqual([w["id"] for w in self.walk(tree, mru=True)], [11, 12])
+        self.assertEqual([w["id"] for w in self.walk(tree)], [11, 12, 21, 22])
 
     def test_ipc_failure_is_empty_by_default_and_loud_in_strict_mode(self) -> None:
         with mock.patch.object(common, "_get_sway_tree", return_value=None):

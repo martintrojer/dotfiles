@@ -40,7 +40,10 @@ mime="$(file -bL --mime-type "$path")"
 
 if [[ "$OSTYPE" == "darwin"* ]]; then
   if [[ "$mime" == image/* || "$mime" == "application/pdf" ]]; then
-    osascript -e "set the clipboard to (read (POSIX file \"$path\") as «class furl»)"
+    abs_path="$(cd -- "$(dirname -- "$path")" && pwd)/$(basename -- "$path")"
+    osascript -e 'on run argv' \
+      -e 'set the clipboard to (read (POSIX file (item 1 of argv)) as «class furl»)' \
+      -e 'end run' "$abs_path"
   else
     pbcopy < "$path"
   fi

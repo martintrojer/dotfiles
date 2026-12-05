@@ -8,6 +8,7 @@ Subcommands
 
 import argparse
 import platform
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -33,7 +34,19 @@ def cmd_empty(_args: argparse.Namespace) -> None:
             check=True,
         )
     else:
-        subprocess.run(["gio", "trash", "--empty"], check=True)
+        if shutil.which("gio"):
+            subprocess.run(["gio", "trash", "--empty"], check=True)
+            return
+        root = trash_path()
+        for subdir in ("files", "info"):
+            d = root / subdir
+            if not d.is_dir():
+                continue
+            for entry in d.iterdir():
+                if entry.is_dir() and not entry.is_symlink():
+                    shutil.rmtree(entry)
+                else:
+                    entry.unlink()
 
 
 def main() -> None:
