@@ -624,7 +624,10 @@ export function registerLoopCommand(pi: ExtensionAPI): void {
 			);
 		},
 	});
-	pi.on("session_shutdown", async () => clearWatchLoopStore(store));
+	pi.on("session_shutdown", async (_event, ctx) => {
+		clearWatchLoopStore(store);
+		ctx.ui.setStatus("watchloop", undefined);
+	});
 }
 
 export function registerWatchCommand(pi: ExtensionAPI): void {
@@ -663,6 +666,7 @@ export function registerWatchCommand(pi: ExtensionAPI): void {
 					item.running = true;
 					void runProbe(item.command ?? item.probe ?? "")
 						.then((result) => {
+							if (store.items.get(id) !== item) return;
 							if (result.kind === "error") {
 								if (item.warnedError) return;
 								item.warnedError = true;
@@ -677,6 +681,7 @@ export function registerWatchCommand(pi: ExtensionAPI): void {
 								return;
 							}
 							if (nextHash === item.lastHash) return;
+							if (!ctx.isIdle() || ctx.hasPendingMessages()) return;
 							item.lastHash = nextHash;
 							item.count++;
 							updateWatchLoopStatus(store, ctx);
@@ -694,7 +699,10 @@ export function registerWatchCommand(pi: ExtensionAPI): void {
 			);
 		},
 	});
-	pi.on("session_shutdown", async () => clearWatchLoopStore(store));
+	pi.on("session_shutdown", async (_event, ctx) => {
+		clearWatchLoopStore(store);
+		ctx.ui.setStatus("watchloop", undefined);
+	});
 }
 
 // Safe no-op extension entrypoint: pi/pi-meta may auto-load every top-level

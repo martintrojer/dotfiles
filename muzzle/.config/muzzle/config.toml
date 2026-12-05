@@ -261,6 +261,6 @@ name    = "tmux-build"
 command = ["make", "sh autogen.sh", "./configure", "sh ./configure"]
 slots   = 4
 [[path."~/hacking/tmux".rule]]
-name    = "tmux-regress"
-command = ["sh", "bash regress", "timeout"]
+name  = "tmux-regress"
+match = '(^|[;&|({\n])\s*(sh|bash)\s+\S*regress/'
 slots   = 2

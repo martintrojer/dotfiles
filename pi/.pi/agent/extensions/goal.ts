@@ -118,6 +118,7 @@ async function runChecker(
 			throw err;
 		}
 
+		if (response.stopReason === "aborted") throw new FastModelCancelled();
 		const text = textContent(response.content);
 
 		const jsonMatch = /\{[\s\S]*\}/.exec(text);
