@@ -47,6 +47,10 @@ export HISTSIZE=1048576
 # at the same synced folder (Syncthing, rsync, ...) to sync workstreams.
 export MU_SYNC_DIR="$HOME/mu"
 
+# debrief runs git often; bypass any slower git wrapper on PATH when
+# /usr/bin/git exists (NixOS has no /usr/bin/git and uses git from PATH).
+[[ -x /usr/bin/git ]] && export DEBRIEF_GIT=/usr/bin/git
+
 # PAGER and LESS configuration (requires PATH to be fully configured)
 bat_cmd=""
 if command -v bat >/dev/null 2>&1; then

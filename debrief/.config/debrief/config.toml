@@ -106,12 +106,13 @@ tmux_zoom = true
 
 # ── Running git ─────────────────────────────────────────────────────────────
 
-[vcs]
+# [vcs]
 
 # The git program debrief runs: a name looked up on PATH, or a path. Point
 # it at a faster git when the one on PATH is a slow wrapper (debrief runs
-# git often). $DEBRIEF_GIT overrides it.
-git = "/usr/bin/git"
+# git often). $DEBRIEF_GIT overrides it. For example:
+#   git = "/usr/bin/git"
+# git = "git"
 
 
 # ── Rendering ───────────────────────────────────────────────────────────────
