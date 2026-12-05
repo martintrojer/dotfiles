@@ -14,7 +14,8 @@
   hardware.bluetooth.enable = true;
   services.fwupd.enable = true;
 
-  # Storage hygiene (btrfs + SSD; /tmp is already disk-backed by default)
+  # Storage hygiene (btrfs + SSD; /tmp stays disk-backed for large Nix builds and clears on boot)
+  boot.tmp.cleanOnBoot = true;
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";
