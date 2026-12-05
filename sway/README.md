@@ -35,7 +35,7 @@ tmux).
 | Reload config | `mod+Shift+r` | `prefix+R` | `cmd+b R` | *(menu)* |
 | Clipboard history picker | `mod+v` | `prefix+v` | — | — |
 | Fullscreen / zoom | `mod+f` | `prefix+z` | `cmd+b z` | `Hyper+R` (first stop) |
-| Last session / workspace | `mod+g` | `prefix+g` | `cmd+b g` | — |
+| Last session / workspace | `mod+g` | `prefix+g` | `cmd+g` / `cmd+b g` | — |
 | Last window (same space) | `mod+Shift+g` | `prefix+l` | `cmd+b l` | `Hyper+G` |
 | Focus left/down/up/right | `mod+h/j/k/l` | `C-h/j/k/l` | `ctrl+h/j/k/l` | `Hyper+H/J/K/L` |
 | Move element left/down/up/right | `mod+Shift+h/j/k/l` | `prefix+Shift+arrows` | — | — |

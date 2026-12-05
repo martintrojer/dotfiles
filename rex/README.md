@@ -33,9 +33,10 @@ Ghostty's opacity and blur have no Rex key. The fade modes seen in the app are `
 | Key | Does | Tmux equivalent |
 | --- | --- | --- |
 | `ctrl+h/j/k/l` | Focus the pane left/down/up/right. If the pane runs nvim, vim or tmux, the key goes to that program instead. nvim moves between its own splits and at its edge runs `rex focus DIR` (`nvim/.config/nvim/lua/keymaps/core.lua`), the same handoff vim-tmux-navigator does for tmux | `C-h/j/k/l` |
+| `cmd+g` | Flip back and forth between the last two focused locations across any tab, session, or host (`client.navigate.back`/`forward` toggle; overrides macOS Find Next) | `Hyper+G` / `prefix` + `g` |
 | `cmd+b` `s` | Open `muster` session picker (`mu-crew`) | `prefix` + `s` |
 | `cmd+b` `a` | Open `muster` agent picker (`mu-crew`) | `prefix` + `a` |
-| `cmd+b` `g` | Previous session back-and-forth (`focus_history.reverse`) | `prefix` + `g` |
+| `cmd+b` `g` | Same cross-host back-and-forth flip as `cmd+g` (`last_visited`) | `prefix` + `g` |
 | `cmd+b` `l` | Previous window in same session (`focus_history.reverse`) | `prefix` + `l` |
 | `cmd+b` `G` | Open `murmur` dash (`mu-crew`) | `prefix` + `G` |
 | `cmd+b` `T` | Rename session from focused pane's cwd (`mu-crew`) | `prefix` + `T` |

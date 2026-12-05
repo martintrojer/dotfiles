@@ -86,8 +86,51 @@ rex.action({
 		end
 	end,
 })
+-- Flip back and forth between the two most recently focused locations across
+-- any tab, session, or host (`cmd+g`, and `cmd+b g` via mu_crew_leader).
+-- Rex's `focus_history.reverse` is per-server, so it cannot cross hosts; Rex's
+-- client-side `client.navigate.back`/`forward` crosses tabs, sessions, and
+-- hosts, but behaves like browser history. Track a tiny per-client toggle so
+-- repeating `cmd+g` flips between the last two locations instead of walking
+-- further back.
+local nav_state = {}
+
+local function nav_loc(ctx)
+	return (ctx.server or "") .. "\0" .. (ctx.session_id or "") .. "\0" .. (ctx.block_id or "")
+end
+
+rex.action({
+	name = "last_visited",
+	title = "Last Visited (Back-and-Forth)",
+	description = "Flip back and forth between the last two focused locations across any tab, session, or host.",
+	keywords = "last previous back forth toggle flip window tab session host navigate",
+	run = function(ctx)
+		local cid = ctx.client_id or "default"
+		local cur = nav_loc(ctx)
+		local st = nav_state[cid]
+
+		if st and st.next == "forward" and cur ~= st.b and (st.a == nil or cur == st.a) then
+			st.a = cur
+			st.next = "back"
+			rex.client.queue("client.navigate.forward")
+			return
+		end
+
+		if st and st.next == "back" and cur == st.b then
+			st.next = "forward"
+			rex.client.queue("client.navigate.back")
+			return
+		end
+
+		nav_state[cid] = { next = "forward", b = cur, a = nil }
+		rex.client.queue("client.navigate.back")
+	end,
+})
+
+rex.bind("cmd+g", "last_visited")
+
 -- tmux-parity actions under `cmd+b` (`mu_crew_leader`):
---   g  last session back-and-forth   (tmux prefix+g / sway mod+g / macOS Hyper+G)
+--   g  last visited back-and-forth   (tmux prefix+g / sway mod+g / macOS Hyper+G)
 --   l  last window in same session   (tmux prefix+l / sway mod+Shift+g)
 --   r  cycle horizontal split width  (tmux prefix+r / sway mod+r / macOS Hyper+R)
 --   R  reload Rex init.lua           (tmux prefix+R / sway mod+Shift+r)
@@ -267,7 +310,7 @@ rex.action({
 
 if ok then
 	rex.bind("mu_crew_leader/shift+p", "pi_restore")
-	rex.bind("mu_crew_leader/g", "last_session")
+	rex.bind("mu_crew_leader/g", "last_visited")
 	rex.bind("mu_crew_leader/l", "last_window")
 	rex.bind("mu_crew_leader/r", "cycle_pane_width")
 	rex.bind("mu_crew_leader/shift+r", "config_reload")
