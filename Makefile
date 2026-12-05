@@ -17,6 +17,11 @@ SHELLCHECK ?= shellcheck
 STYLUA ?= stylua
 PRETTIER ?= prettier
 LUACHECK ?= $(if $(wildcard $(HOME)/.luarocks/bin/luacheck),$(HOME)/.luarocks/bin/luacheck,luacheck)
+NIXFMT ?= nixfmt
+STATIX ?= statix
+DEADNIX ?= deadnix
+NIX_PATHS := flake.nix nix
+NIX_DEADNIX_EXCLUDE := nix/hosts/linuxpc/hardware-configuration.nix
 PYTHON_PY_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f --extension py --print0 .
 PYTHON_SHEBANG_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f '^[^.]+$$' . -X bash -lc 'for path in "$$@"; do IFS= read -r first < "$$path" || true; if [[ $$first =~ ^\#!.*python ]]; then printf "%s\\0" "$$path"; fi; done' bash
 PYTHON_FILES_CMD := { $(PYTHON_PY_FILES_CMD); $(PYTHON_SHEBANG_FILES_CMD); }
@@ -43,6 +48,8 @@ DESKTOP_TEST_DIRS := fuzzel/.config/fuzzel/scripts/tests local-bin/.local/bin/te
 	format-lua \
 	check-prettier \
 	format-prettier \
+	check-nix \
+	format-nix \
 	check-tmux-tests \
 	check-gaming-tests \
 	check-desktop-tests \
@@ -60,9 +67,9 @@ DESKTOP_TEST_DIRS := fuzzel/.config/fuzzel/scripts/tests local-bin/.local/bin/te
 help:
 	printf '%s\n' \
 	  'Targets:' \
-	  '  make check-all         # python + shell + zsh + lua + prettier + focused behavior tests' \
+	  '  make check-all         # python + shell + zsh + lua + prettier + nix + focused behavior tests' \
 	  '  make tool-versions     # print the active toolchain versions' \
-	  '  make format-all        # python + lua + prettier formatters' \
+	  '  make format-all        # python + lua + prettier + nix formatters' \
 	  '  make check-python      # ruff check/format + ty + py_compile on all Python files/scripts' \
 	  '  make format-python     # ruff format + safe autofixes' \
 	  '  make check-shell       # shellcheck --severity=style on all sh/bash scripts' \
@@ -71,6 +78,8 @@ help:
 	  '  make format-lua        # stylua' \
 	  '  make check-prettier    # prettier --check on ts/json/jsonc/css' \
 	  '  make format-prettier   # prettier --write on ts/json/jsonc/css' \
+	  '  make check-nix         # nixfmt --check + statix + deadnix (skipped when tools absent)' \
+	  '  make format-nix        # nixfmt (skipped when absent)' \
 	  '  make check-tmux-tests  # isolated tmux smoke tests' \
 	  '  make check-gaming-tests # isolated gaming helper behavior tests' \
 	  '  make check-desktop-tests # focused fuzzel/sway/waybar script regression tests' \
@@ -84,9 +93,9 @@ help:
 	  '  make clean-guides      # rm -rf guides/build' \
 	  '  make push              # check-all, then jj git push (ARGS=... passed through)'
 
-check-all: check-python check-shell check-zsh check-lua check-prettier check-tmux-tests check-gaming-tests check-desktop-tests check-guides check-theme
+check-all: check-python check-shell check-zsh check-lua check-prettier check-nix check-tmux-tests check-gaming-tests check-desktop-tests check-guides check-theme
 
-format-all: format-python format-lua format-prettier
+format-all: format-python format-lua format-prettier format-nix
 
 check-python:
 	$(PYTHON_FILES_CMD) | xargs -0 $(RUFF) check --config $(RUFF_CONFIG)
@@ -119,6 +128,22 @@ check-prettier:
 
 format-prettier:
 	$(PRETTIER) --config $(PRETTIER_CONFIG) --write $(PRETTIER_FILES)
+
+check-nix:
+	if command -v $(NIXFMT) >/dev/null 2>&1 && command -v $(STATIX) >/dev/null 2>&1 && command -v $(DEADNIX) >/dev/null 2>&1; then \
+	  $(NIXFMT) --check $(NIX_PATHS); \
+	  for p in $(NIX_PATHS); do $(STATIX) check --config statix.toml "$$p"; done; \
+	  $(DEADNIX) --fail --exclude $(NIX_DEADNIX_EXCLUDE) $(NIX_PATHS); \
+	else \
+	  echo "skip check-nix (nixfmt/statix/deadnix not on PATH)"; \
+	fi
+
+format-nix:
+	if command -v $(NIXFMT) >/dev/null 2>&1; then \
+	  $(NIXFMT) $(NIX_PATHS); \
+	else \
+	  echo "skip format-nix (nixfmt not on PATH)"; \
+	fi
 
 check-tmux-tests:
 	$(TMUX_STATUS_TEST)

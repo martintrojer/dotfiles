@@ -1,0 +1,12 @@
+# Statix config for NixOS / nix-darwin modules.
+# - repeated_keys: dotted option paths (services.foo = ...; services.bar = ...;)
+#   are idiomatic in NixOS modules.
+# - empty_pattern: `{ ... }:` is the standard NixOS module header signature.
+disabled = [
+  "empty_pattern",
+  "repeated_keys",
+]
+
+ignore = [
+  "nix/hosts/linuxpc/hardware-configuration.nix",
+]
