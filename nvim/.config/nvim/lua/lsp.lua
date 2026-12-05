@@ -94,6 +94,17 @@ vim.lsp.config("rust_analyzer", {
 	root_markers = { "Cargo.toml", "rust-project.json", ".git" },
 })
 
+vim.lsp.config("nixd", {
+	cmd = { "nixd" },
+	filetypes = { "nix" },
+	root_markers = { "flake.nix", ".git" },
+	settings = {
+		nixd = {
+			formatting = { command = { "nixfmt" } },
+		},
+	},
+})
+
 -- mdroots finds note roots itself, so no root_markers; one client serves all.
 vim.lsp.config("mdroots", {
 	cmd = { "mdroots", "lsp" },
@@ -122,6 +133,7 @@ local servers = {
 	"tsgo",
 	"gopls",
 	"rust_analyzer",
+	"nixd",
 	"typos_lsp",
 	"mdroots",
 }

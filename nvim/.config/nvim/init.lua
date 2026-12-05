@@ -103,6 +103,7 @@ local ts_parsers = {
 	"html",
 	"javascript",
 	"json",
+	"nix",
 	"python",
 	"rust",
 	"toml",
