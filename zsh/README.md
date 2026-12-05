@@ -45,7 +45,7 @@ Do not add these local files to `.gitignore`; the point is that they live outsid
   functions.zsh        — y, rmhist, tm
   homebrew.zsh         — macOS Homebrew PATH bootstrap (sourced first on Darwin)
   os-darwin.zsh        — macOS-only shell tweaks
-  os-linux.zsh         — Linux-only tweaks (toolbox TERM, Electron Ozone, toolbox prompt)
+  os-linux.zsh         — Linux-only tweaks (Electron Ozone)
 ```
 
 ## Highlights

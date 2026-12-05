@@ -36,11 +36,3 @@ Add them to the editor's user settings if needed:
   "window.zoomLevel": 0.75
 }
 ```
-
-If a Flatpak-hosted editor needs a Podman wrapper similar to the old
-`vscode/podman-host`, create a helper on `$PATH` with:
-
-```sh
-#!/bin/sh
-exec flatpak-spawn --host podman "$@"
-```

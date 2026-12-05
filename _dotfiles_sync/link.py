@@ -14,7 +14,7 @@ The layout contract is unchanged: a package directory mirrors ``$HOME``, so
   directories are created for real. Predictable, and ``ls -la ~/.config/foo``
   always shows where each entry points. Stow's folding caused a bug class
   where two scopes contributing to one target dir (``local-bin`` and
-  ``fedora/bin`` both writing ``~/.local/bin``) fought over it.
+  two packages both writing ``~/.local/bin``) fought over it.
 * bundle (``PackageSpec.bundle_dirs``) -- children of a named directory link
   as opaque directory symlinks. ``skills/`` sets ``.agents/skills`` so each
   skill links as one bundle and its vendored README/LICENSE ride along past

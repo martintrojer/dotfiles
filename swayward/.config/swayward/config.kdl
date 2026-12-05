@@ -358,8 +358,7 @@ window-rule {
     default-column-width {}
 }
 
-// Firefox picture-in-picture floats. Matches host Firefox ("firefox") and
-// Flatpak Firefox ("org.mozilla.firefox").
+// Firefox picture-in-picture floats.
 window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     open-floating true

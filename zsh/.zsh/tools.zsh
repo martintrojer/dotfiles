@@ -15,7 +15,6 @@ prompt_dir_color="%F{#b4befe}"
 prompt_accent_color="%F{#f9e2af}"
 prompt_error_color="%F{#f38ba8}"
 prompt_muted_color="%F{#6c7086}"
-prompt_toolbox_color="%F{#94e2d5}"
 prompt_direnv_color="%F{#89dceb}"
 # THEME END: zsh-prompt-colors
 prompt_reset="%f"
@@ -31,10 +30,6 @@ prompt_context=""
 prompt_osc133_a=$'%{\e]133;A\a%}'
 PROMPT="${prompt_osc133_a}${prompt_dir_color}%3~${prompt_reset} ${prompt_accent_color}❯${prompt_reset} "
 # Right-aligned prompt: show a failure marker plus subtle environment context.
-if typeset -f apply_linux_prompt_context >/dev/null; then
-  apply_linux_prompt_context
-fi
-
 if [[ -n "${SSH_CONNECTION:-}" ]]; then
   prompt_context="${prompt_context:+${prompt_context} }${prompt_muted_color}%m${prompt_reset}"
 fi
