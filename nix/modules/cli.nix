@@ -2,6 +2,7 @@
   inputs,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 
@@ -11,21 +12,30 @@ let
   personalPackages = [
     inputs.vtmux.packages.${system}.vtmux-as-tmux
     inputs.debrief.packages.${system}.default
-    inputs.mdroots.packages.${system}.default
     inputs.ramble.packages.${system}.default
+  ];
+
+  # Fast-moving dev tools & AI agents pulled selectively from nixpkgs-unstable.
+  unstablePackages = with pkgs-unstable; [
+    codex
+    cursor-cli
+    jujutsu
+    neovim
+    opencode
+    uv
+    yazi
   ];
 
   # Shared cross-OS CLI baseline (NixOS + nix-darwin).
   # Compilers/toolchains and project-heavy LSPs live in per-repo direnv devShells.
   cliPackages =
     personalPackages
+    ++ unstablePackages
     ++ (with pkgs; [
       # VCS & core
       gh
       git
       git-lfs
-      gnumake
-      jujutsu
 
       # Editor & shell utilities
       bat
@@ -35,33 +45,19 @@ let
       fd
       fzf
       gdu
-      neovim
       ripgrep
       tokei
       tree-sitter
-      vale
-      yazi
       zoxide
 
-      # Host runtimes & agents
-      codex
-      cursor-cli
-      lua54Packages.luacheck
+      # Host runtimes and utilities
       nodejs
-      opencode
-      pi-coding-agent
       python3
       rsync
       sqlite
-      uv
 
-      # Universal lightweight LSPs + Nix hygiene
-      bash-language-server
-      deadnix
+      # Shared editor language servers
       lua-language-server
-      nixfmt
-      statix
-      taplo
       typos-lsp
     ]);
 
@@ -71,8 +67,6 @@ let
     [
       bluetui
       imagemagick
-      rclone
-      systemctl-tui
     ]
   );
 

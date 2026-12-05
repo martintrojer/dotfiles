@@ -60,8 +60,8 @@
   };
   virtualisation.podman.enable = true;
 
-  # Minimal dynamic loader shim for uvx/npx (Makefile), pi/@mu-crew native npm
-  # addons (better-sqlite3), and tmux-fingers-rs.
+  # Minimal dynamic loader shim for @mu-crew native npm addons
+  # (better-sqlite3), ad-hoc uvx/npx tools, and tmux-fingers-rs.
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [

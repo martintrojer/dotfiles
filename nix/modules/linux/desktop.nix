@@ -3,6 +3,7 @@
   inputs,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 
@@ -146,13 +147,12 @@ in
     playerctl
     jq
     wiremix
-    qalculate-gtk
+    libqalculate # Provides qalc for the Fuzzel calculator.
     xwayland-satellite
     libnotify
-    cava
 
     # Terminal, browser & music (zero Flatpaks)
-    ghostty
+    pkgs-unstable.ghostty
     google-chrome
     cider-2
   ];

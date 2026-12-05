@@ -20,6 +20,10 @@
   };
 
   programs.zsh.enable = true;
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
 
   # Declarative Homebrew casks: common baseline shared across all Macs.
   # Per-machine extras live in `hosts/<host>/default.nix` and merge here.
@@ -38,7 +42,7 @@
     ];
   };
 
-  # Ensure `darwin-rebuild` tracks nixpkgs revision cleanly.
+  # Keep the original state compatibility level across nix-darwin upgrades.
   system.stateVersion = 6;
   nixpkgs.hostPlatform = "aarch64-darwin";
 }

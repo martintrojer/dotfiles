@@ -2,10 +2,11 @@
   description = "Declarative NixOS + nix-darwin configurations (linuxpc, macmini, macbookair)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/master";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -28,10 +29,6 @@
       url = "github:martintrojer/debrief";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mdroots = {
-      url = "github:martintrojer/mdroots";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     ramble = {
       url = "github:martintrojer/ramble";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -41,15 +38,26 @@
   outputs =
     {
       nixpkgs,
+      nixpkgs-unstable,
       nix-darwin,
       ...
     }@inputs:
     let
+      mkUnstable =
+        system:
+        import nixpkgs-unstable {
+          inherit system;
+          config.allowUnfree = true;
+        };
+
       mkDarwin =
         host:
         nix-darwin.lib.darwinSystem {
           system = "aarch64-darwin";
-          specialArgs = { inherit inputs; };
+          specialArgs = {
+            inherit inputs;
+            pkgs-unstable = mkUnstable "aarch64-darwin";
+          };
           modules = [
             ./modules/cli.nix
             ./modules/fonts.nix
@@ -61,7 +69,10 @@
     {
       nixosConfigurations.linuxpc = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
+        specialArgs = {
+          inherit inputs;
+          pkgs-unstable = mkUnstable "x86_64-linux";
+        };
         modules = [
           ./modules/cli.nix
           ./modules/fonts.nix
