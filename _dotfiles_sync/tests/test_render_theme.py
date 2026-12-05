@@ -344,7 +344,7 @@ def marker_bearing_files() -> dict[Path, list[str]]:
     for path in render_theme.iter_audit_files():
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
+        except OSError, UnicodeDecodeError:
             continue
         names = [
             match.group("name")

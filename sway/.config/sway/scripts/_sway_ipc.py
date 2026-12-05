@@ -19,7 +19,7 @@ def get_tree():
     """Run ``swaymsg -t get_tree`` and return the parsed root, or ``None``."""
     try:
         raw = swaymsg("-t", "get_tree")
-    except (OSError, subprocess.CalledProcessError):
+    except OSError, subprocess.CalledProcessError:
         return None
     try:
         tree = json.loads(raw)

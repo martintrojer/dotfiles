@@ -1,3 +1,7 @@
+[environment]
+# Track Nix stable Python (3.14) regardless of the host's python3.
+python-version = "3.14"
+
 [terminal]
 error-on-warning = true
 

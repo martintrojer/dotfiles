@@ -409,7 +409,7 @@ def unmanaged_palette_hex(path: Path, known: set[str]) -> list[tuple[int, str]]:
     """
     try:
         text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         return []  # binary or unreadable: nothing a text renderer owns
     hits: list[tuple[int, str]] = []
     inside = False

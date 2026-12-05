@@ -92,7 +92,7 @@ def state_dir() -> str:
 def read_index(path: str) -> int:
     try:
         return int(open(path).read().strip())
-    except (FileNotFoundError, ValueError):
+    except FileNotFoundError, ValueError:
         return 0
 
 

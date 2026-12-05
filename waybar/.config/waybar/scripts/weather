@@ -242,7 +242,7 @@ def read_cache() -> Weather | None:
         if not isinstance(data, dict):
             return None
         return Weather(**data)
-    except (FileNotFoundError, json.JSONDecodeError, TypeError, ValueError):
+    except FileNotFoundError, json.JSONDecodeError, TypeError, ValueError:
         return None
 
 

@@ -275,7 +275,7 @@ def _active_output_size() -> tuple[int, int]:
             and height > 0
         ):
             return width, height
-    except (OSError, json.JSONDecodeError, TypeError):
+    except OSError, json.JSONDecodeError, TypeError:
         pass
     return DISPLAY_FALLBACK_WIDTH, DISPLAY_FALLBACK_HEIGHT
 
@@ -297,7 +297,7 @@ def _image_geometry(src: Path) -> tuple[int, int, bool] | None:
         width, height = int(width_text), int(height_text)
         if result.returncode == 0 and width > 0 and height > 0:
             return width, height, trim
-    except (OSError, subprocess.SubprocessError, ValueError):
+    except OSError, subprocess.SubprocessError, ValueError:
         pass
     return None
 
@@ -458,7 +458,7 @@ def archive_existing_current() -> None:
 
     try:
         resolved = CURRENT_LINK.resolve(strict=True)
-    except (OSError, RuntimeError):
+    except OSError, RuntimeError:
         return
 
     if not resolved.is_file():
