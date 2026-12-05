@@ -41,27 +41,27 @@ neovim = "latest"
 # Pinned to a major, not latest: global npm installs live in ~/.local (see
 # [env]) and survive bumps, but native addons can break on a new major's ABI.
 node = "26"
+# npm-hosted LSPs for non-Nix hosts; kept out of the shared npm manifest.
+"npm:bash-language-server" = "latest"
+"npm:typescript" = "latest"
+"npm:vscode-langservers-extracted" = "latest"
 # OpenCode 2 (npm:@opencode/cli). allow_builds lets its postinstall fetch the
 # platform binary; mise's npm backend skips lifecycle scripts by default.
 opencode = { version = "latest", allow_builds = ["@opencode/cli"] }
-# prettier/shellcheck/stylua are here for editor format-on-save, bashls linting
-# and ad-hoc CLI
-# use. The repo's `make check-*` gate does not use them: it pins its own
-# versions and runs them via uvx/npx (see docs/SETUP.md).
+# Formatters and linters used by editor integrations and `make check-*` on non-Nix hosts.
 prettier = "latest"
 ripgrep = "latest"
-# Python LSPs for nvim (`ruff server`, `ty server`). Like prettier above, the
-# gate runs its own pinned copies via uvx.
+# Python LSPs and linters (`ruff server`, `ty server`, `make check-python`).
 ruff = "latest"
 rust = "latest"
 rust-analyzer = "latest"
 shellcheck = "latest"
 stylua = "latest"
-# TOML LSP for nvim.
 taplo = "latest"
 tokei = "latest"
 tree-sitter = "latest"
-ty = "latest"
+# Pinned to match nixos-26.11 until nixpkgs updates to ty 1.0 (ty.toml rules).
+ty = "0.0.99"
 uv = "latest"
 vale = "latest"
 yazi = "latest"

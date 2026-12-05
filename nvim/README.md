@@ -79,13 +79,16 @@ after/ftplugin/
 
 ## Setup
 
-First launch clones all plugins via `vim.pack`. The CLI tools and most LSP
-servers (fzf, ripgrep, fd, tree-sitter, zoxide, tmux, lua-language-server,
-typos-lsp, rust-analyzer, mdroots, taplo, ruff, ty, plus shellcheck for bashls linting)
-come from `nix/modules/cli.nix` (see [`nix/README.md`](../nix/README.md)). The
-JavaScript/CSS/Bash language servers (`bash-language-server`, `typescript`,
-`vscode-langservers-extracted`) live in `npm/globals.txt` and are installed by
-`./dotfiles-sync --apply` / `make npm-sync`. For Go, install `gopls` per-repo or
+First launch clones all plugins via `vim.pack`. On Nix-managed hosts, the
+[system flake](../nix/README.md) provides the shared editor tools (including
+`fzf`, `ripgrep`, `fd`, `tree-sitter`, `zoxide`, LuaLS, and `typos-lsp`). For project-specific servers such as `rust-analyzer`, Ruff, and ty,
+launch Neovim from an environment that provides them. On Nix, the dotfiles dev shell provides the repo-scoped language servers
+(`bash-language-server`, `shellcheck`, `lua-language-server`, `ruff`, `ty`,
+`taplo`, `typescript`, and `vscode-langservers-extracted`). On non-Nix hosts,
+mise installs them (including the npm-backed servers). Other projects can add
+their own LSPs (such as `rust-analyzer` or `pkgs.taplo`) to their dev shells;
+like other missing servers, any absent server triggers a one-time warning when
+you open a matching file. For Go, install `gopls` per-repo or
 into `~/go/bin`:
 
 ```bash

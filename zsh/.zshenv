@@ -2,7 +2,7 @@
 # Keep this file minimal: it runs on every zsh invocation, including scripts.
 
 # Homebrew on macOS (for casks/CLI tools not in Nix); ~/.local/bin added below
-# takes precedence so npm -g installs (murmur, mu, museum, pi-acp) resolve first.
+# takes precedence so npm -g installs (murmur, mu, museum) resolve first.
 if [ -d "/opt/homebrew/bin" ]; then
   case ":$PATH:" in
     *":/opt/homebrew/bin:"*) ;;

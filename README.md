@@ -48,7 +48,8 @@ The shared layer is intentionally the CLI/editor baseline. Desktop behaviour is 
 | Linux gaming layer | [`gaming/`](./gaming) — opt-out (`--skip-gaming`) helpers (`optirun`, `optiscaler-sync`) for the main Linux gaming rig |
 | macOS desktop stack (packages) | [`hammerspoon/`](./hammerspoon), [`ghostty/`](./ghostty) (terminal) |
 | NixOS + macOS OS layer | [`nix/`](./nix) — shared declarative Nix flake (`linuxpc`, `macmini`, `macbookair`) + common CLI/fonts/Homebrew casks |
-| Shared npm globals | [`npm/globals.txt`](./npm/globals.txt) — cross-platform `~/.local` global npm packages checked by `dotfiles-sync` and synced via `make npm-sync` |
+| Dotfiles dev tools | Root [`flake.nix`](./flake.nix) — Nix dev shell for the [local Makefile checks](./docs/SETUP.md#pushing-changes-make-push) |
+| Shared npm globals | [`npm/globals.txt`](./npm/globals.txt) — cross-platform `~/.local` global npm packages checked by `dotfiles-sync` and synced via `./dotfiles-sync --apply` (or `nix develop --command make npm-sync`) |
 | Universal agent sources (packages) | [`skills/`](./skills), [`pi/`](./pi) |
 | Repo control plane | [`dotfiles-sync`](./dotfiles-sync), [`_dotfiles_sync/`](./_dotfiles_sync) |
 | Cross-cutting docs/policy | [`docs/`](./docs) — [`SETUP.md`](./docs/SETUP.md), [`DECISIONS.md`](./docs/DECISIONS.md), [`THEME.md`](./docs/THEME.md), [`LAYOUT.md`](./docs/LAYOUT.md), [`VSCODE.md`](./docs/VSCODE.md) |

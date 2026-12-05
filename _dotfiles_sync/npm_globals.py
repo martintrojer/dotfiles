@@ -88,7 +88,7 @@ def check_npm_globals(
         if name not in installed:
             print_header()
             LOGGER.warning(
-                f"MISSING: {spec} (run 'make npm-sync'; --ignore {issue_id})"
+                f"MISSING: {spec} (run './dotfiles-sync --apply'; --ignore {issue_id})"
             )
             found_issue = True
         elif verbose:

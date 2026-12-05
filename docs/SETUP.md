@@ -246,7 +246,7 @@ cd ~/dotfiles && ./dotfiles-sync --check
 ls -l ~/.config/ghostty/config 2>/dev/null
 ```
 
-CLI tools, fonts, and Homebrew casks now come from the shared `nix/` flake (`nix-darwin`; see [`nix/README.md`](../nix/README.md)). Global npm packages live in `npm/globals.txt` and are installed into `~/.local` by `./dotfiles-sync --apply` / `make npm-sync`.
+CLI tools, fonts, and Homebrew casks now come from the shared `nix/` flake (`nix-darwin`; see [`nix/README.md`](../nix/README.md)). Global npm packages live in `npm/globals.txt` and are installed into `~/.local` by `./dotfiles-sync --apply` (or `nix develop --command make npm-sync`).
 
 If migrating from a previous Alacritty-everywhere setup on this machine:
 
@@ -285,16 +285,16 @@ make push ARGS='-b main'     # extra args go through ARGS
 
 **Why a make target and not a pre-push hook.** jj (0.42) has no hook mechanism — no config key, nothing in `jj util config-schema`, nothing in the CLI — and `jj git push` does not run git's client-side hooks, because it pushes through its own git library rather than shelling out to `git`. Verified empirically against a throwaway colocated repo: a `.git/hooks/pre-push` that exits 1 blocks `git push` and is silently ignored by `jj git push`. Since jj is the primary VCS here, a pre-push hook would present as a gate while the command actually used walked straight past it. If jj ever gains hooks, this target becomes a one-line wrapper around one.
 
-The gate can't leak into other repos: it's this repo's Makefile, with no global git config or `core.hooksPath` involved. `make check-all` needs tmux, zsh, `luacheck`, `uv`, `npm`/`node`, and network on first run (all provided by `nix/modules/cli.nix`). That toolchain requirement is the other half of why this stayed local.
+The gate can't leak into other repos: it's this repo's Makefile, with no global git config or `core.hooksPath` involved. On Nix hosts, `.envrc` (`direnv allow`) loads the repo dev shell automatically in interactive shells, or you can run `nix develop --command make check-all` directly. The repo shell supplies GNU Make, Python, Ruff, ty, ShellCheck, StyLua, Prettier, Luacheck, vtmux as tmux, zsh, Node/npm, and all repo LSPs offline from `flake.lock`.
 
 ### Pinned toolchain
 
-Every checker version lives in the Makefile, not on the machine. `uv` runs the Python side (interpreter, `ruff`, `ty`) and `npx` the rest (`prettier`, `tsc`, `stylua`, plus `shellcheck` via the `shellcheck-py` wheel), so all of them fetch-and-cache the exact pinned version and `make check-all` behaves the same on every host. `make tool-versions` prints the current pins; bumping one is a one-line diff.
+On Nix hosts, the root `flake.nix` / `flake.lock` pins Python, Ruff, ty, ShellCheck, StyLua, Prettier, Luacheck, and all repo LSPs in one dev shell (independent of the system flake). On non-Nix hosts, `mise` supplies those same tools. `make tool-versions` prints the active versions on `PATH`.
 
-Two deliberate exceptions:
+Two details to keep in mind:
 
-- **Luacheck** comes from `nix/modules/cli.nix` (`lua54Packages.luacheck`), falling back to `~/.luarocks/bin/luacheck` on hosts without Nix. It has no usable npm or PyPI distribution; the `luacheck` npm package is unrelated 2015-era bindings.
-- **`target-version` in `ruff.toml` trails `PYTHON_VERSION`.** The checkers run under the pinned interpreter, but the scripts themselves are executed by each host's `#!/usr/bin/env python3`. Keeping the emitted syntax a release behind stops a linter bump from rewriting code into a form (e.g. PEP 758 `except A, B:`) that a not-yet-upgraded machine can't parse.
+- **Luacheck** in the dev shell comes from `lua54Packages.luacheck`; the shell sets `LUACHECK` to that executable. Outside the shell, Make prefers `~/.luarocks/bin/luacheck` if present, then looks on `PATH`.
+- **`target-version` in `ruff.toml` trails the dev shell's Python version.** The checkers run under the pinned interpreter, but the scripts themselves are executed by each host's `#!/usr/bin/env python3`. Keeping the emitted syntax a release behind stops a linter bump from rewriting code into a form (e.g. PEP 758 `except A, B:`) that a not-yet-upgraded machine can't parse.
 
 ## Testing and debugging the bootstrap
 

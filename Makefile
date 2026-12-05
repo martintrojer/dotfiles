@@ -8,29 +8,15 @@ RUFF_CONFIG := ruff.toml
 TY_CONFIG := ty.toml
 PRETTIER_CONFIG := .prettierrc.json
 
-# Toolchain is pinned here, not inherited from whatever each machine happens to
-# have installed: uv/npm are the only assumed binaries and both fetch-and-cache
-# the exact pinned version, so `make check-all` behaves identically on every
-# host and a toolchain bump is a reviewable one-line diff.
-#
-# luacheck stays a Lua rock: it has no usable npm/PyPI distribution (the
-# `luacheck` npm package is unrelated 2015 bindings). mise/setup-mise.sh
-# installs the pinned rock into this standard user-local path.
-PYTHON_VERSION := 3.14
-RUFF_VERSION := 0.16.2
-TY_VERSION := 0.0.70
-SHELLCHECK_VERSION := 0.11.0.1
-STYLUA_VERSION := 2.5.2
-PRETTIER_VERSION := 3.9.6
-LUACHECK_VERSION := 1.2.0-1
-
-PYTHON := uv run --python $(PYTHON_VERSION) --no-project --quiet python
-RUFF := uvx --quiet ruff@$(RUFF_VERSION)
-TY := uvx --quiet ty@$(TY_VERSION)
-SHELLCHECK := uvx --quiet --from shellcheck-py==$(SHELLCHECK_VERSION) shellcheck
-STYLUA := npx -y @johnnymorganz/stylua-bin@$(STYLUA_VERSION)
-PRETTIER := npx -y prettier@$(PRETTIER_VERSION)
-LUACHECK := $(if $(wildcard $(HOME)/.luarocks/bin/luacheck),$(HOME)/.luarocks/bin/luacheck,luacheck)
+# Tools come from the repo dev shell (flake.nix) on Nix hosts, or mise / PATH
+# on non-Nix hosts. Override any tool on the command line (e.g. RUFF=...).
+PYTHON ?= python3
+RUFF ?= ruff
+TY ?= ty
+SHELLCHECK ?= shellcheck
+STYLUA ?= stylua
+PRETTIER ?= prettier
+LUACHECK ?= $(if $(wildcard $(HOME)/.luarocks/bin/luacheck),$(HOME)/.luarocks/bin/luacheck,luacheck)
 PYTHON_PY_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f --extension py --print0 .
 PYTHON_SHEBANG_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude node_modules --type f '^[^.]+$$' . -X bash -lc 'for path in "$$@"; do IFS= read -r first < "$$path" || true; if [[ $$first =~ ^\#!.*python ]]; then printf "%s\\0" "$$path"; fi; done' bash
 PYTHON_FILES_CMD := { $(PYTHON_PY_FILES_CMD); $(PYTHON_SHEBANG_FILES_CMD); }
@@ -75,7 +61,7 @@ help:
 	printf '%s\n' \
 	  'Targets:' \
 	  '  make check-all         # python + shell + zsh + lua + prettier + focused behavior tests' \
-	  '  make tool-versions     # print the pinned toolchain versions' \
+	  '  make tool-versions     # print the active toolchain versions' \
 	  '  make format-all        # python + lua + prettier formatters' \
 	  '  make check-python      # ruff check/format + ty + py_compile on all Python files/scripts' \
 	  '  make format-python     # ruff format + safe autofixes' \
@@ -117,7 +103,7 @@ check-shell:
 
 # zsh has no shellcheck equivalent; `zsh -n` still catches the parse errors that
 # would break a login shell (tools.zsh is machine-edited by render_theme.py).
-# Same .SHELLFLAGS -e dependency as check-fedora-tests below.
+# With .SHELLFLAGS -e, the loop stops at the first syntax error.
 check-zsh:
 	for file in $(ZSH_FILES); do zsh -n "$$file"; done
 
@@ -173,14 +159,13 @@ npm-update:
 	$(PYTHON) -m _dotfiles_sync.npm_globals --update
 
 tool-versions:
-	printf '%s\n' \
-	  'python      $(PYTHON_VERSION) (uv)' \
-	  'ruff        $(RUFF_VERSION) (uvx)' \
-	  'ty          $(TY_VERSION) (uvx)' \
-	  'shellcheck  $(SHELLCHECK_VERSION) (uvx shellcheck-py)' \
-	  'stylua      $(STYLUA_VERSION) (npx)' \
-	  'prettier    $(PRETTIER_VERSION) (npx)' \
-	  'luacheck    $(LUACHECK_VERSION) (LuaRocks, installed by mise/setup-mise.sh)'
+	printf 'python      %s\n' "$$($(PYTHON) --version)"
+	printf 'ruff        %s\n' "$$($(RUFF) --version)"
+	printf 'ty          %s\n' "$$($(TY) --version)"
+	printf 'shellcheck  %s\n' "$$($(SHELLCHECK) --version | awk '/^version:/ {print $$2}')"
+	printf 'stylua      %s\n' "$$($(STYLUA) --version)"
+	printf 'prettier    %s\n' "$$($(PRETTIER) --version)"
+	printf 'luacheck    %s\n' "$$($(LUACHECK) --version | head -n 1)"
 
 # The repo's push gate. This is a make target rather than a pre-push hook
 # because jj (0.42) has no hook point at all and `jj git push` does not run

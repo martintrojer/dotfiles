@@ -18,6 +18,7 @@ RUNTIME = "/run/current-system"
 PROFILE = "/nix/var/nix/profiles/system"
 DEFAULT = "/nix/var/nix/profiles/default"
 DARWIN = "/sw/bin/darwin-rebuild"
+ZSH = shutil.which("zsh")
 
 # A trailing slash creates a directory, "!" leaves a file non-executable,
 # and "missing" makes a dangling link.
@@ -76,8 +77,10 @@ class MiseDetectionTests(unittest.TestCase):
                     self.assertEqual(system.has_nix, not use_mise)
                     self.assertEqual("mise" in active_scopes(system), use_mise)
 
-    @unittest.skipUnless(shutil.which("zsh"), "requires zsh")
+    @unittest.skipUnless(ZSH, "requires zsh")
     def test_zsh_shims_and_activation_follow_host(self) -> None:
+        assert ZSH is not None
+        zsh = str(Path(ZSH).absolute())  # Resolve it before replacing PATH below.
         for name, os_name, markers, use_mise in CASES:
             with self.subTest(host=name), TemporaryDirectory() as tmp:
                 root = Path(tmp)
@@ -104,7 +107,7 @@ class MiseDetectionTests(unittest.TestCase):
                 )
                 result = subprocess.run(
                     [
-                        "zsh",
+                        zsh,
                         "-f",
                         "-c",
                         'OSTYPE="$2"\n' + zshenv + check,

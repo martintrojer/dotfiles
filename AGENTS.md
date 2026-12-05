@@ -17,12 +17,12 @@ Many important paths are hidden, so use hidden-aware search:
 ## Editing Rules
 
 - Keep tool-specific docs next to the tool (for example `tmux/README.md`), not in the root `README.md`.
-- Prefer the repo `Makefile` for validation/formatting: `make check-all`, `make check-python`, `make check-lua`, `make check-prettier`, `make format-all`, etc.
+- Run Make targets from the repo root. On Nix hosts, use `nix develop --command make check-all` (or substitute a focused target such as `check-python` or `check-lua`). Inside the dev shell or on non-Nix hosts with tools installed, run `make <target>` directly. See [local checks and toolchain setup](docs/SETUP.md#pushing-changes-make-push).
 - The repo Makefile runs Prettier on `*.ts`, `*.json`, `*.jsonc`, and `*.css` only. Markdown is not part of `make format-all`. Keep Markdown source readable in raw form (compact tables, no over-wrapping) so ramble and a plain `nvim` view both stay pleasant.
 - Preserve path shapes that mirror `$HOME` (for example `.config/...`, `.ssh/...`); the planner maps them one-to-one.
 - Avoid adding secrets or private keys. `ssh/.ssh/config` must stay non-sensitive.
 - Keep changes minimal and consistent with existing file formats (Lua, Python, shell, TOML, JSON, INI). Lua should stay `stylua`-formatted and `luacheck`-clean.
-- **Run the formatter on the files you touched before running any checks:** `ruff format <paths>` for Python, `stylua <paths>` for Lua, `prettier --write <paths>` for ts/json/jsonc/css. The gate pins its own versions (`make tool-versions`) and runs them via `uvx`/`npx`, so a system binary can disagree with `make check-*`; when it does, format through `make format-python` / `make format-lua` / `make format-prettier`. Don't hand-wrap code guessing at what the formatter wants, and don't let `make check-all` be what discovers it — `check-python` fails on `ruff format --check`, so one unformatted edit costs a full gate cycle. Format first, then check once.
+- **Run the formatter on the files you touched before running any checks:** `ruff format <paths>` for Python, `stylua <paths>` for Lua, `prettier --write <paths>` for ts/json/jsonc/css (or `make format-python` / `make format-lua` / `make format-prettier`). On Nix hosts, run inside `nix develop` so the dev shell supplies the exact formatter versions. Don't hand-wrap code guessing at what the formatter wants, and don't let `make check-all` be what discovers it — `check-python` fails on `ruff format --check`, so one unformatted edit costs a full gate cycle. Format first, then check once.
 - Paths that must never be linked into `$HOME` go in `NAME_PATTERNS` in `_dotfiles_sync/ignore.py` (one rule set, shared by the planner and the backlink audit). A package needing a whole directory linked as one bundle sets `bundle_dirs` in `inventory.py`.
 
 ## Repo Policies
