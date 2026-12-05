@@ -54,38 +54,44 @@ def _apply_pinned_clone(
     verbose: bool,
     print_header: Callable[[], None],
 ) -> None:
-    if dest.exists() and not dest.is_dir():
+    if (dest.exists() or dest.is_symlink()) and not dest.is_dir():
         print_header()
         LOGGER.warning(f"BLOCKED: {dest} exists and is not a directory; leaving alone")
         return
 
-    if not dest.exists():
-        print_header()
-        LOGGER.warning(f"CLONING: {name} @ {ref}")
-        subprocess.run(["git", "clone", "--quiet", url, str(dest)], check=True)
-    else:
-        current_sha = _pinned_clone_head(dest)
-        if current_sha is None:
+    try:
+        if not dest.exists():
             print_header()
-            LOGGER.warning(
-                f"BLOCKED: {dest} exists but is not a git checkout; leaving alone"
-            )
-            return
-        target_sha = _pinned_clone_resolve(dest, ref)
-        if target_sha is None:
-            print_header()
-            LOGGER.warning(f"FETCHING: {name} (ref {ref} not in clone)")
-            subprocess.run(
-                ["git", "-C", str(dest), "fetch", "--tags", "--quiet"],
-                check=True,
-            )
+            LOGGER.warning(f"CLONING: {name} @ {ref}")
+            subprocess.run(["git", "clone", "--quiet", url, str(dest)], check=True)
+        else:
+            current_sha = _pinned_clone_head(dest)
+            if current_sha is None:
+                print_header()
+                LOGGER.warning(
+                    f"BLOCKED: {dest} exists but is not a git checkout; leaving alone"
+                )
+                return
             target_sha = _pinned_clone_resolve(dest, ref)
-        if target_sha is not None and current_sha == target_sha:
-            if verbose:
-                LOGGER.debug(f"OK: {name} @ {ref} ({target_sha[:12]})")
-            return
+            if target_sha is None:
+                print_header()
+                LOGGER.warning(f"FETCHING: {name} (ref {ref} not in clone)")
+                subprocess.run(
+                    ["git", "-C", str(dest), "fetch", "--tags", "--quiet"],
+                    check=True,
+                )
+                target_sha = _pinned_clone_resolve(dest, ref)
+            if target_sha is not None and current_sha == target_sha:
+                if verbose:
+                    LOGGER.debug(f"OK: {name} @ {ref} ({target_sha[:12]})")
+                return
 
-    subprocess.run(["git", "-C", str(dest), "checkout", "--quiet", ref], check=True)
+        subprocess.run(["git", "-C", str(dest), "checkout", "--quiet", ref], check=True)
+    except subprocess.CalledProcessError as exc:
+        print_header()
+        LOGGER.warning(f"FAILED: {name} @ {ref} (git exited {exc.returncode})")
+        return
+
     sha = _pinned_clone_head(dest) or "unknown"
     print_header()
     LOGGER.warning(f"PINNED: {name} @ {ref} ({sha[:12]})")

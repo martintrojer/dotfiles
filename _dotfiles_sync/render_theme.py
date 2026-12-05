@@ -184,7 +184,6 @@ CONSUMERS: tuple[Consumer, ...] = (
 
 AUDIT_ALLOWLIST: dict[str, str] = {
     "docs/palette.toml": "the palette itself",
-    "docs/glyphs.toml": "the glyph vocabulary itself",
     "docs/THEME.md": "human-readable gloss of the palette",
     "swayward/.config/swayward/config.kdl": (
         "hand-maintained Sway migration whose colors track the source config"

@@ -35,9 +35,12 @@ def collect_scan_roots(
     Directories are returned parent-first so the prune step's parent walk still
     sees a containing directory before what it contains.
     """
+    # Scan every known package's mirrored directories (not only active_names)
+    # so check_repo_backlinks catches live INVALID symlinks left behind by
+    # inactive packages in dirs no active package shares (e.g. .config/mise).
+    _ = active_names
     roots: set[Path] = {target}
-    for name in active_names:
-        spec = specs[name]
+    for spec in specs.values():
         if not spec.package_dir.is_dir():
             continue
         for child in spec.package_dir.rglob("*"):

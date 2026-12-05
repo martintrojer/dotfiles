@@ -208,9 +208,10 @@ def check_murmur(target: Path, *, verbose: bool, ignore: set[str]) -> bool:
     leaves the pill empty, while the picker reports that murmur is unavailable
     and the focus hooks safely no-op.
 
-    murmur is an npm package, not a symlink, so `--apply` cannot install it and
-    this check cannot repair anything. It only tells you which of the steps is
-    missing. Its pi extension is murmur's own concern, not this check's.
+    Full `--apply` installs `@mu-crew/murmur` via `npm/globals.txt`, while
+    `murmur init` (wire-up into agent configs) remains a manual step. This check
+    reports whichever pieces are missing. Its pi extension is murmur's own
+    concern, not this check's.
 
     PATH is checked twice on purpose. This process and the tmux server can
     disagree, and it is the server's view that decides whether the hooks work.

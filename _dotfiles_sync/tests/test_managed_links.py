@@ -301,5 +301,27 @@ class LazyHeaderTests(unittest.TestCase):
         )
 
 
+class CheckRepoBacklinksTests(ManagedLinkLayout):
+    """Inactive-package live symlinks must be caught even in inactive-only dirs."""
+
+    def test_live_link_in_inactive_only_dir_is_reported_invalid(self) -> None:
+        inactive_file = self.repo / "mise" / ".config" / "mise" / "config.toml"
+        inactive_file.parent.mkdir(parents=True)
+        inactive_file.write_text("[tools]\n", encoding="utf-8")
+        self.specs["mise"] = PackageSpec(
+            name="mise", parent_dir=self.repo, scope="mise"
+        )
+        self.link(".config/mise/config.toml", inactive_file)
+
+        with self.assertLogs("dotfiles-sync", level="WARNING") as caught:
+            has_issues = managed_links.check_repo_backlinks(
+                self.target, self.specs, self.active, ignore=set()
+            )
+        self.assertTrue(has_issues)
+        self.assertTrue(
+            any("INVALID: .config/mise/config.toml" in line for line in caught.output)
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

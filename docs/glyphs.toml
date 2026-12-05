@@ -90,7 +90,6 @@ power_suspend = "󰤄"  # U+F0904 md-weather-night
 media_play = "󰐊"  # U+F040A md-play
 media_previous = "󰒮"  # U+F04AE md-skip-previous
 media_next = "󰒭"  # U+F04AD md-skip-next
-media_stop = "󰓛"  # U+F04DB md-stop
 media_show = "󰍜"  # U+F035C md-menu
 
 # Chrome: tmux status segments, the shell prompt and file surfaces.
@@ -101,5 +100,4 @@ zoom = "󰍉"  # U+F0349 md-magnify-scan
 caffeinate = "󰅶"  # U+F0176 md-coffee
 notifications_on = "󰂚"  # U+F009A md-bell-outline
 notifications_off = "󰂛"  # U+F009B md-bell-off-outline
-folder = "󰉋"  # U+F024B md-folder-outline
 prompt_error = "󰅚"  # U+F015A md-close-circle

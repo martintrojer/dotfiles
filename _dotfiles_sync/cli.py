@@ -225,7 +225,7 @@ def _build_tasks(
             lambda: apply_rex_settings(verbose=verbose),
         ),
         (
-            TaskPolicy(packages=frozenset({"mise", "mise-macos", "mise-devvm"})),
+            TaskPolicy(packages=frozenset({"mise"})),
             lambda: check_mise_tools(target, verbose=verbose, ignore=ignore),
             None,
         ),

@@ -30,7 +30,6 @@ REPO_WALK_SKIP_DIRS: Final[frozenset[str]] = frozenset(
         "__pycache__",
         "build",
         "dist",
-        "guides/build",
         "node_modules",
     }
 )
