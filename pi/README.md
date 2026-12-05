@@ -49,7 +49,7 @@ murmur + mu + mule).
 The OSC 7577 extension (`pi/osc7577.ts`) and its test live in
 `mu-crew/dotfiles`, cloned by `dotfiles-sync` at the pin in
 `_dotfiles_sync/pins.py`, and enabled in `~/.pi/agent/settings.json` via
-`_dotfiles_sync/pi_settings.py`. When `$OSC7577_TOKEN` is set (vtmux with
+`_dotfiles_sync/json_keys.py` (`PI_SETTINGS`). When `$OSC7577_TOKEN` is set (vtmux with
 `vtmux-program-resume on`), it signs and writes `argv=["pi","--session",<file>]`
 plus the session cwd to `/dev/tty` on `session_start` and `clear=1` on
 `session_shutdown`, so `#{pane_resume_command}` keeps the idle glyph and

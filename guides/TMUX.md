@@ -220,18 +220,18 @@ and uptime.
 - murmur owns agent state across every peered machine;
   [mu-crew/dotfiles](https://github.com/mu-crew/dotfiles) paints and binds it,
   and this config places and themes it
-- `prefix`+`a` opens `murmur pick` (jump list; `ctrl-a` toggles crew)
+- `prefix`+`a` opens the `muster` agents jump view
 - `murmur dash` is the live cards + glance view; `prefix`+`G` goes back to it
 - `prefix`+`C-m` toggles murmur's side panel
-- attention clears when you focus the agent pane (focus hooks call
-  `murmur clear`)
+- `done` / `error` attention clears automatically when you focus the pane
+  (handled in-process by vtmux via OSC 7501)
 
 ```quiz
 [[questions]]
 q = "Which binding opens the agent jump list?"
 options = ["`prefix`+`a`", "`prefix`+`A`", "`prefix`+`!`"]
 answer = 0
-why = "Lowercase `a` runs `murmur pick`."
+why = "Lowercase `a` opens the `muster` agents view."
 
 [[questions]]
 q = "What does a window glyph of `!` mean?"
@@ -241,7 +241,7 @@ options = [
   "An agent in that window is blocked / needs attention",
 ]
 answer = 2
-why = "Window glyphs come from murmur's rendered state on `@murmur_window_state`."
+why = "Window glyphs come from vtmux's native OSC 7501 `#{window_program_state}` format."
 
 [[questions]]
 q = "Which tool owns agent state?"

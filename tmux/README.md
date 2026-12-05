@@ -25,7 +25,7 @@ Two pieces live in their own repos so they can move forward with the tools they 
 
 | Repo | What it gives this config | How it arrives |
 | --- | --- | --- |
-| [mu-crew/dotfiles](https://github.com/mu-crew/dotfiles) | murmur focus hooks; `prefix` + `C-m` / `G` / `u`; pane-border format; agent window, pane and pill formats | cloned by `dotfiles-sync --apply` to `~/.local/share/mu-crew-dotfiles` at the ref in [`_dotfiles_sync/pins.py`](../_dotfiles_sync/pins.py); `.tmux.conf` sources `tmux/mu-crew.conf` from it |
+| [mu-crew/dotfiles](https://github.com/mu-crew/dotfiles) | `prefix` + `C-m` / `G` / `u`; pane-border format; agent window, pane and pill formats (vtmux clears `done`/`error` on focus in-process via OSC 7501) | cloned by `dotfiles-sync --apply` to `~/.local/share/mu-crew-dotfiles` at the ref in [`_dotfiles_sync/pins.py`](../_dotfiles_sync/pins.py); `.tmux.conf` sources `tmux/mu-crew.conf` from it |
 | [@mu-crew/muster](https://github.com/mu-crew/muster) | `muster`: `prefix` + `s` / `a` / `g` / `T` | `npm install -g @mu-crew/muster`; `mu-crew.conf` runs `muster bind`; config in the [`muster/`](../muster) package |
 
 To move forward: bump `MU_CREW_DOTFILES` in `pins.py` and run `./dotfiles-sync --apply tmux`; update muster with `npm update -g @mu-crew/muster`. `.tmux.conf` overrides mu-crew's colours and glyphs after sourcing it, from `docs/palette.toml` and `docs/glyphs.toml` (region `tmux-mu-crew-glyphs`).
@@ -183,9 +183,9 @@ fleet. A blocked agent on another host shows up here.
 | command | what it does |
 | --- | --- |
 | `murmur status` | `<state>\t<count>` lines, most urgent first, then optional `crew\t<count>`. mu-crew's remote poller reads the `--json` form |
-| `murmur pick` | the `prefix + a` popup: type to narrow, enter jumps, `ctrl-a` toggles crew |
+| `muster` (`prefix + a`) | agents jump popup: type to narrow, enter jumps |
 | `murmur dash` | live cards + pane glance; `prefix` + `G` goes back to it |
-| `murmur clear --pane <id>` | clears attention for one pane. What the focus hooks call |
+| `murmur clear --pane <id>` | manually clears attention for one pane (vtmux clears `done`/`error` automatically on focus via OSC 7501) |
 
 Those commands resolve on PATH — the *tmux server's* PATH, which is frozen at
 the moment the server started. Install murmur while a server is running and
@@ -214,8 +214,8 @@ murmur init                         # once per machine
 pi install npm:@mu-crew/murmur      # pi package (replaces murmur link pi)
 ```
 
-`dotfiles-sync --apply` does not install murmur; it is an npm package, not a
-symlink. Harness hooks, peers, and hard ssh cases:
+Full `./dotfiles-sync --apply` installs `@mu-crew/murmur` from `npm/globals.txt`,
+while `murmur init` and `pi install` remain one-time setup steps. Harness hooks, peers, and hard ssh cases:
 [murmur docs/setup.md](https://github.com/mu-crew/murmur/blob/main/docs/setup.md)
 and [SSH.md](https://github.com/mu-crew/murmur/blob/main/SSH.md).
 Older installs that still have a `murmur link pi` shim can run

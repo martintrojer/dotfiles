@@ -5,7 +5,7 @@ Cursor Agent CLI settings and hooks. Nothing in this package is symlinked;
 
 `~/.cursor/cli-config.json` stays the CLI's file. It holds auth, the model
 picker, and caches, so a tracked copy would commit account data and churn on
-every launch. This repo owns keys in `_dotfiles_sync/cursor_settings.py`:
+every launch. This repo owns keys in `_dotfiles_sync/json_keys.py` (`CURSOR_SETTINGS`):
 
 - `approvalMode: "unrestricted"` — Run Everything (same as `--force` / `--yolo`)
 - `attribution.attributeCommitsToAgent` / `attributePRsToAgent`: `false` — no

@@ -147,18 +147,18 @@ cleanup, and tmux attach/create.
 - `y` — launch Yazi, then `cd` to the selected directory on exit using a temp
   cwd file
 - `rmhist <pattern>` — remove matching lines from `$HISTFILE` and reload it
-- `tm` — runs `$HOME/.config/tmux/scripts/tms pick-and-connect`
+- `tm` — runs `muster pick-and-connect` (forwarding an optional `--query`)
 
 ```quiz
 [[questions]]
 q = "What does `tm` run?"
 options = [
   "`tmux attach -t main`",
-  "`$HOME/.config/tmux/scripts/tms pick-and-connect`",
+  "`muster pick-and-connect`",
   "`tmux new -s scratch`",
 ]
 answer = 1
-why = "`tm` is a thin wrapper around the repo's `tms` picker and attach flow."
+why = "`tm` is a thin wrapper around `muster pick-and-connect`."
 
 [[questions]]
 q = "What does `y` do after Yazi exits?"
@@ -178,11 +178,10 @@ tweaks stay in their own files, and plugin updates happen by bumping pinned
 refs rather than using a live plugin manager.
 
 - left prompt — shortened cwd + a yellow chevron
-- right prompt — red error glyph when the last command failed
-- inside a toolbox the prompt adds the toolbox name; over SSH it adds the host
+- right prompt — red error glyph on failure, sky snowflake when `direnv` or
+  `nix develop` is active, and hostname over SSH
 - if outside tmux and the host terminfo is missing, `TERM` falls back to
   `xterm-256color`
-- toolbox containers also force `xterm-256color`
 - `bat` / `batcat` becomes `PAGER` / `MANPAGER` when available
 - history sizes are set to `1,048,576` lines
 - Darwin-specific behavior stays in `homebrew.zsh` and `os-darwin.zsh`
@@ -198,10 +197,10 @@ answer = 1
 why = "`RPROMPT` shows a failure marker instead of hiding the last command state."
 
 [[questions]]
-q = "Which `TERM` value is forced inside toolbox containers?"
-options = ["`screen-256color`", "`alacritty`", "`xterm-256color`"]
-answer = 2
-why = "Toolbox lacks host terminfo entries often enough that the config forces `xterm-256color` there."
+q = "What appears in the right prompt inside an active `direnv` or `nix develop` shell?"
+options = ["The full flake path", "A sky-blue snowflake glyph", "A list of installed packages"]
+answer = 1
+why = "`RPROMPT` checks `DIRENV_DIR` and `IN_NIX_SHELL` and shows the `prompt_direnv` glyph."
 
 [[questions]]
 q = "How do you update the pinned zsh plugins?"

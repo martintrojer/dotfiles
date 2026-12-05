@@ -128,7 +128,7 @@ Layout containers:
 Pickers (all under `fuzzel/.config/fuzzel/scripts/`):
 
 - `mod+space` — fuzzel app launcher (default `--prompt 'Run '`).
-- `mod+v` — `clipboard`, clipman history.
+- `mod+v` — `clipboard`, cliphist history.
 - `mod+e` — `emoji`, bemoji-backed.
 - `mod+\` — `calc`, qalc/bc-backed.
 - `mod+Shift+a` — `wiremix`, centered floating PipeWire mixer for changing
@@ -159,23 +159,19 @@ owns them, and a reload resets every output to scale 1.0. Swayward runs the
 script only at startup. On a cold start kanshi is not listening yet,
 `kanshictl` fails harmlessly, and kanshi applies its own profile when it starts.
 
-`sway-session.target` declares `Wants=` for the desktop daemons, so each one
-gets started exactly once when the session comes up:
+`nix/modules/linux/desktop.nix` wires the desktop daemons into
+`sway-session.target` via `wantedBy`, so each one starts once when the session
+comes up (with no vendor unit masking needed on NixOS):
 
-| Unit                              | Daemon                              |
-| --------------------------------- | ----------------------------------- |
-| `sway-clipman-watcher.service`    | `wl-paste --watch clipman store`    |
-| `sway-kanshi.service`             | `kanshi` (output profiles)          |
-| `sway-mako.service`               | `mako` (notifications)              |
-| `sway-waybar.service`             | `waybar` (status bar)               |
-| `swaybg.service`                  | wallpaper via `session-wallpaper`   |
-| `swayidle.service`                | idle/lock/suspend via `session-swayidle` |
-
-Vendor units that would otherwise be easy to start in parallel with these
-session-owned services are masked by `dotfiles-sync --apply`: `mako.service`,
-`waybar.service`, and `kanshi.service`. That keeps the Sway session uniformly owned by the
-`sway-*` units while still letting `sway-mako.service` use mako's D-Bus-aware
-`Type=dbus`/`BusName=org.freedesktop.Notifications` semantics.
+| Unit                                 | Daemon                                          |
+| ------------------------------------ | ----------------------------------------------- |
+| `sway-cliphist-watcher-text.service` | `wl-paste --type text --watch cliphist store`   |
+| `sway-cliphist-watcher-image.service` | `wl-paste --type image --watch cliphist store`  |
+| `sway-kanshi.service`                | `kanshi` (output profiles)                      |
+| `sway-mako.service`                  | `mako` (notifications, `Type=dbus`)             |
+| `sway-waybar.service`                | `waybar` (status bar)                           |
+| `swaybg.service`                     | wallpaper via `session-wallpaper`               |
+| `swayidle.service`                   | idle/lock/suspend via `session-swayidle`        |
 
 Naming rule: daemons whose binary already starts with `sway` (`swaybg`,
 `swayidle`) keep their bare name; others are prefixed (`sway-kanshi`,

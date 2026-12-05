@@ -12,7 +12,7 @@ The shared file loads `os.ghostty` last (`config-file = ?os.ghostty`), so the OS
 
 ## macOS
 
-The Homebrew cask installs it. Hammerspoon's terminal binds (`Hyper+T`, `Hyper+Return`, `Hyper+PadEnter`) all use `open -na "Ghostty"` to spawn current-Space windows without swooshing macOS to existing windows on other Spaces.
+The Homebrew cask installs it. Hammerspoon binds `Hyper+Return` and `Hyper+PadEnter` to `raiseOrNewGhosttyHere`, which raises/cycles Ghostty on the current Space or triggers `File > New Window` via Accessibility (avoiding `open -na "Ghostty"`). `Hyper+T` focuses Rex.
 
 ## Linux
 

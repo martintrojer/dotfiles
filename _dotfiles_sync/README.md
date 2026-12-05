@@ -11,7 +11,7 @@ The control plane owns:
 - Symlink planning, apply and check
 - OS/distro scope selection
 - Conflict handling and backlink checks
-- Pinned third-party clones (zsh plugins, TPM)
+- Pinned third-party clones (zsh plugins, TPM, `mu-crew/dotfiles`)
 - Per-package link mode (`skills/` links each skill as one bundle; everything else per-leaf)
 
 It does not own:
@@ -32,12 +32,13 @@ It does not own:
 - `repo_checks.py`: package coverage and repo file walk
 - `private_env.py`: accidental secrets and private-endpoint assignments in the repo
 - `managed_links.py`: `$HOME` symlink prune and backlink audit
-- `integration_checks.py`: external drift checks for zsh plugins and TPM (`@plugin` checkouts)
+- `integration_checks.py`: external drift checks for zsh plugins, TPM (`@plugin` checkouts), `mu-crew/dotfiles`, `murmur`, and `mise` tools
 - `npm_globals.py`: offline check and apply for `npm/globals.txt` under `$HOME/.local`
 - `json_keys.py`: check/apply helper plus owned keys for `~/.pi/agent/settings.json` and `~/.cursor/cli-config.json`
 - `osc7501_hooks.py`: temporary `$HOME/.local/share/mu-crew-dotfiles/cursor/osc7501` entries merged into `~/.cursor/hooks.json` (the bridge lives in `mu-crew/dotfiles`; remove once Cursor Agent ships native OSC 7501)
 - `rex_settings.py`: keys and the custom theme this repo owns in Rex's macOS defaults (`com.superlogical.rex`)
-- `external.py`: pinned third-party clone management for zsh plugins and TPM
+- `external.py`: pinned third-party clone management for zsh plugins, TPM, and `mu-crew/dotfiles`
+- `render_theme.py`: renders `docs/palette.toml` and `docs/glyphs.toml` into `THEME BEGIN..END` regions and audits unmanaged hex values
 - `model.py`: typed dataclasses and shared aliases
 
 ## Design rules
@@ -65,4 +66,4 @@ Rule for new checks: add the check to `run_check_tasks` and it runs in both mode
 
 ## Quality bar
 
-From the repo root, `make check-python` runs `ruff`, `ty`, and `py_compile` on every Python file in the repo. Run it before sending a change. The Makefile pins the versions and fetches them through `uv`; see *Pinned toolchain* in [`../docs/SETUP.md`](../docs/SETUP.md).
+From the repo root, `make check-python` runs `ruff`, `ty`, and `py_compile` on every Python file in the repo. Run it before sending a change. On Nix hosts the root `flake.nix` dev shell supplies the pinned toolchain; on non-Nix hosts `mise` supplies it (see *Pinned toolchain* in [`../docs/SETUP.md`](../docs/SETUP.md)).
