@@ -51,6 +51,9 @@ muzzle_queued = ""  # U+F0CA fa-list-ul
 muzzle_slow = ""  # U+F017 fa-clock-o
 muzzle_starved = ""  # U+F253 fa-hourglass-end
 
+# Shell prompt environment indicator (active direnv or nix develop shell).
+prompt_direnv = ""  # U+F2DC fa-snowflake-o
+
 # --- nf-md exceptions -------------------------------------------------
 #
 # Everything above is nf-fa. The groups below keep the nf-md shapes the
