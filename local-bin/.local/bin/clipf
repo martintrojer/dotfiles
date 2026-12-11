@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: clipf <path>
+       clipf -        # copy stdin as text/plain
+
+Copy a file's contents to the system clipboard.
+Offers raster images as PNG on Wayland for browser compatibility.
+Preserves other MIME types where supported.
+EOF
+}
+
+if [[ $# -eq 1 && ( "$1" == "-h" || "$1" == "--help" ) ]]; then
+  usage
+  exit 0
+fi
+
+if [[ $# -ne 1 ]]; then
+  usage >&2
+  exit 2
+fi
+
+path="$1"
+
+if [[ "$path" == "-" ]]; then
+  # stdin is text by construction; no `file` probe, no temp file.
+  if [[ "$OSTYPE" == "darwin"* ]]; then
+    pbcopy
+  elif [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]]; then
+    wl-copy
+  else
+    xclip -selection clipboard
+  fi
+  exit 0
+fi
+
+mime="$(file -bL --mime-type "$path")"
+
+if [[ "$OSTYPE" == "darwin"* ]]; then
+  if [[ "$mime" == image/* || "$mime" == "application/pdf" ]]; then
+    abs_path="$(cd -- "$(dirname -- "$path")" && pwd)/$(basename -- "$path")"
+    osascript -e 'on run argv' \
+      -e 'set the clipboard to (read (POSIX file (item 1 of argv)) as «class furl»)' \
+      -e 'end run' "$abs_path"
+  else
+    pbcopy < "$path"
+  fi
+elif [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]]; then
+  if [[ "$mime" == image/* && "$mime" != "image/png" ]]; then
+    magick "$path" png:- | wl-copy -t image/png
+  else
+    wl-copy -t "$mime" < "$path"
+  fi
+else
+  xclip -selection clipboard -t "$mime" -i "$path"
+fi

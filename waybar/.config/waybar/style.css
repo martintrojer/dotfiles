@@ -1,0 +1,168 @@
+/* Catppuccin Mocha */
+/* THEME BEGIN: waybar-palette */
+@define-color red      #f38ba8;
+@define-color lavender #b4befe;
+@define-color text     #cdd6f4;
+@define-color overlay0 #6c7086;
+@define-color surface2 #585b70;
+@define-color surface1 #45475a;
+@define-color surface0 #313244;
+@define-color base     #1e1e2e;
+/* THEME END: waybar-palette */
+
+/* Reset all styles */
+* {
+	border: none;
+	border-radius: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	box-shadow: none;
+	text-shadow: none;
+}
+
+window#waybar,
+#waybar {
+	border: none;
+	border-bottom: 0 solid transparent;
+	border-top: none;
+	box-shadow: none;
+	outline: none;
+}
+
+@keyframes blink-critical-text {
+	to {
+		color: @red;
+	}
+}
+
+#waybar.first {
+	background: alpha(@base, 0.55);
+	color: @text;
+	font-family: "Inter", "JetBrains Mono Nerd Font";
+	font-size: 10pt;
+	font-weight: 500;
+	border-bottom: none;
+	box-shadow: none;
+}
+
+#waybar.first button {
+	font-family: "JetBrains Mono Nerd Font";
+	font-size: 10pt;
+	font-weight: normal;
+	transition: all 0.15s ease-in-out;
+}
+
+#waybar.first #custom-caffeinate,
+#waybar.first #custom-issues,
+#waybar.first #custom-notifications {
+	font-family: "JetBrains Mono Nerd Font";
+	padding-left: 7pt;
+	padding-right: 7pt;
+	margin-top: 2px;
+	margin-bottom: 0;
+	margin-left: 4px;
+	margin-right: 4px;
+	border-radius: 6px;
+	background: @surface0;
+	color: @text;
+}
+
+#waybar.first #clock,
+#waybar.first #custom-weather {
+	padding-left: 8pt;
+	padding-right: 2pt;
+	margin-top: 1px;
+	margin-bottom: 1px;
+	margin-left: 3px;
+	margin-right: 3px;
+	background: transparent;
+	color: @text;
+}
+
+#waybar.first #custom-caffeinate.off,
+#waybar.first #custom-issues.ok,
+#waybar.first #custom-notifications.empty,
+#waybar.first #custom-weather.empty {
+	padding-left: 0;
+	padding-right: 0;
+	margin-left: 0;
+	margin-right: 0;
+	background: transparent;
+}
+
+/* Caffeinate is a deliberate user choice, not a problem: same lavender
+   emphasis as a warning, no blink. */
+#waybar.first #custom-caffeinate.on,
+#waybar.first #custom-issues.warning,
+#waybar.first #custom-notifications.has-history {
+	color: @lavender;
+	font-weight: bold;
+}
+
+#waybar.first #custom-issues.critical,
+#waybar.first #custom-notifications.active,
+#waybar.first #custom-notifications.dnd {
+	color: @red;
+	font-weight: bold;
+}
+
+#waybar.first #custom-issues.critical {
+	animation-iteration-count: infinite;
+	animation-direction: alternate;
+	animation-name: blink-critical-text;
+	animation-duration: 1s;
+	animation-timing-function: steps(15);
+}
+
+#waybar.first #workspaces {
+	font-family: "Inter", "JetBrains Mono Nerd Font";
+	background: transparent;
+	margin-top: 2px;
+	margin-bottom: 0;
+	margin-left: 4px;
+	margin-right: 2px;
+}
+
+#waybar.first #workspaces button {
+	color: @overlay0;
+	background: transparent;
+	font-size: 10pt;
+	font-weight: 500;
+	padding-left: 7pt;
+	padding-right: 7pt;
+	border-radius: 6px;
+	margin: 0;
+	transition: 0.25s ease;
+}
+
+#waybar.first #workspaces button.visible,
+#waybar.first #workspaces button.active,
+#waybar.first #workspaces button.focused {
+	color: @lavender;
+	background: @surface2;
+	font-weight: 500;
+}
+
+#waybar.first #workspaces button.urgent,
+#waybar.first #workspaces button.special {
+	color: @text;
+	animation-iteration-count: infinite;
+	animation-direction: alternate;
+	animation-name: blink-critical-text;
+	animation-duration: 1s;
+	animation-timing-function: steps(15);
+}
+
+#waybar.first #workspaces button:hover {
+	color: @text;
+}
+
+tooltip {
+	background: @base;
+	border: 3px solid @surface2;
+	border-radius: 8px;
+	font-family: "Inter", "JetBrains Mono Nerd Font";
+	font-size: 11pt;
+	font-weight: 500;
+}

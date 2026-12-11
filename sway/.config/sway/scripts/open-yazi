@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec ghostty --class=ghostty.yazi-float -e zsh -il -c yazi

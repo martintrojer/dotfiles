@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Per-game Steam launch wrapper for titles that use OptiScaler/FSR4.
+#
+# Steam launch options:
+#   optirun %command%
+#
+# This intentionally stays out of steam-session: Steam's CEF/gamepad UI should
+# not inherit Proton/DLL override/GameMode preload tweaks. Apply them only to
+# games that need them.
+#
+# Keep the launch contract fixed: OptiScaler's dxgi proxy, Proton's FSR4
+# upgrade path, and GameMode when installed.
+
+if [[ $# -eq 0 ]]; then
+  echo "optirun: missing command" >&2
+  echo "usage: optirun <command> [args...]" >&2
+  exit 64
+fi
+
+override="dxgi=n,b"
+if [[ -n "${WINEDLLOVERRIDES:-}" ]]; then
+  export WINEDLLOVERRIDES="${WINEDLLOVERRIDES};${override}"
+else
+  export WINEDLLOVERRIDES="$override"
+fi
+export PROTON_FSR4_UPGRADE=1
+
+if command -v gamemoderun >/dev/null 2>&1; then
+  exec gamemoderun "$@"
+fi
+
+exec "$@"

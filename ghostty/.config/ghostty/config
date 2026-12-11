@@ -1,0 +1,9 @@
+# Shared Ghostty config. The OS-specific half links in as os.ghostty from
+# ghostty-linux/ or ghostty-macos/, and is loaded after this file.
+theme = Catppuccin Mocha
+
+font-feature = -liga
+unfocused-split-opacity = 0.75
+clipboard-write = allow
+
+config-file = ?os.ghostty

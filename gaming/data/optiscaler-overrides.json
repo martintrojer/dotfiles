@@ -1,0 +1,14 @@
+{
+	"1649240": {
+		"target": "Returnal/Binaries/Win64"
+	},
+	"1903340": {
+		"target": "Sandfall/Binaries/Win64"
+	},
+	"2677660": {
+		"target": "."
+	},
+	"835960": {
+		"skip": "The Talos Principle 2: target remains ambiguous"
+	}
+}

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+systemctl --user --no-block stop sway-session.target || true
+
+exec swaymsg exit

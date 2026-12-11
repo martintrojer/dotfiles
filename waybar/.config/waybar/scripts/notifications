@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Waybar notification indicator and fuzzel picker for mako history."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+from typing import Any
+
+from _state import demo_enabled, guarded_render, run, set_demo
+
+# What the module degrades to when rendering fails: the quiet shape, so a
+# broken renderer collapses the block instead of blanking the bar.
+EMPTY_PAYLOAD: dict[str, object] = {
+    "text": "",
+    "tooltip": "No notifications",
+    "class": ["empty"],
+}
+
+MAX_LABEL = 140
+MAX_BODY = 400
+
+# Generated from docs/glyphs.toml -- edit there, run `make theme`.
+# THEME BEGIN: waybar-notification-glyphs
+ICON_BELL = "󰂚"
+ICON_BELL_OFF = "󰂛"
+# THEME END: waybar-notification-glyphs
+
+
+def demo_notifications() -> list[dict[str, Any]]:
+    return [
+        {
+            "app_name": "Pi",
+            "summary": "Review ready",
+            "body": "Waybar layout demo notification",
+            "urgency": "normal",
+            "actions": {"default": "Activate"},
+        },
+        {
+            "app_name": "Google Chrome",
+            "summary": "Demo critical stream alert",
+            "body": "Example notification retained in history",
+            "urgency": "critical",
+            "actions": {"default": "Activate", "settings": "Settings"},
+        },
+        {
+            "app_name": "Calendar",
+            "summary": "Standup in 10 minutes",
+            "body": "Layout review",
+            "urgency": "normal",
+            "actions": {},
+        },
+    ]
+
+
+def mako_json(command: str) -> list[dict[str, Any]]:
+    result = run(["makoctl", command, "-j"])
+    if result.returncode != 0:
+        return []
+    try:
+        data = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return []
+    return data if isinstance(data, list) else []
+
+
+def mako_modes() -> set[str]:
+    result = run(["makoctl", "mode"])
+    if result.returncode != 0:
+        return set()
+    return {line.strip() for line in result.stdout.splitlines() if line.strip()}
+
+
+def notification_title(item: dict[str, Any]) -> str:
+    app = str(item.get("app_name") or "Notification")
+    summary = str(item.get("summary") or "")
+    body = str(item.get("body") or "")
+
+    text = f"{app} — {summary}" if summary else app
+    if body:
+        text = f"{text}: {body}"
+    text = " ".join(text.split())
+    if len(text) > MAX_LABEL:
+        text = f"{text[: MAX_LABEL - 1]}…"
+    return text
+
+
+def notification_details(item: dict[str, Any]) -> str:
+    app = str(item.get("app_name") or "Notification")
+    summary = str(item.get("summary") or "")
+    body = str(item.get("body") or "")
+    urgency = str(item.get("urgency") or "")
+    actions = item.get("actions") if isinstance(item.get("actions"), dict) else {}
+
+    parts = [app]
+    if summary:
+        parts.append(summary)
+    if body:
+        parts.append(body[:MAX_BODY])
+    if urgency:
+        parts.append(f"Urgency: {urgency}")
+    if actions:
+        parts.append("Actions: " + ", ".join(str(label) for label in actions.values()))
+    return "\n\n".join(parts)
+
+
+def copy_text(text: str) -> None:
+    # `clipf` is the single clipboard policy for this repo. Never print here:
+    # this script is a "return-type": "json" waybar module, so stray stdout
+    # goes straight into the bar's JSON parser.
+    if not text:
+        return
+    if shutil.which("clipf") is None:
+        run(["notify-send", "Notifications", "clipf not found on PATH"])
+        return
+    if run(["clipf", "-"], input_text=text).returncode != 0:
+        run(["notify-send", "Notifications", "Could not copy to clipboard"])
+
+
+def waybar() -> int:
+    history = demo_notifications() if demo_enabled() else mako_json("history")
+    active = demo_notifications()[:1] if demo_enabled() else mako_json("list")
+    count = len(history)
+    modes = mako_modes()
+    dnd = "do-not-disturb" in modes or demo_enabled()
+
+    if dnd:
+        text = f"{ICON_BELL_OFF} {count}" if count else ICON_BELL_OFF
+    elif count or active:
+        text = f"{ICON_BELL} {count}" if count else ICON_BELL
+    else:
+        text = ""
+
+    tooltip_lines = []
+    if dnd:
+        tooltip_lines.append("Do not disturb enabled")
+    if count:
+        tooltip_lines.append(f"{count} recent notification{'s' if count != 1 else ''}")
+    if active:
+        tooltip_lines.append(f"{len(active)} visible")
+    if history:
+        tooltip_lines.append("")
+        tooltip_lines.extend(notification_title(item) for item in history[:20])
+
+    classes = ["empty"]
+    if count:
+        classes.append("has-history")
+    if active:
+        classes.append("active")
+    if dnd:
+        classes.append("dnd")
+    if count or active or dnd:
+        classes.remove("empty")
+
+    print(
+        json.dumps(
+            {
+                "text": text,
+                "tooltip": "\n".join(tooltip_lines)
+                if tooltip_lines
+                else "No notifications",
+                "class": classes,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+def picker() -> int:
+    history = demo_notifications() if demo_enabled() else mako_json("history")
+    if not history:
+        run(["notify-send", "Notifications", "No recent notifications"])
+        return 0
+
+    rows = [notification_title(item) for item in history]
+    # --index: identify by row position, not truncated label (duplicate
+    # app/summary titles are common for agents and would otherwise collide).
+    selected = run(
+        [
+            "fuzzel",
+            "--dmenu",
+            "--index",
+            "--prompt",
+            "Pick to copy  ",
+            "--width",
+            "100",
+            "--lines",
+            "20",
+            "--layer",
+            "overlay",
+            "--no-exit-on-keyboard-focus-loss",
+        ],
+        input_text="\n".join(rows),
+    )
+    if selected.returncode != 0:
+        return 0
+    try:
+        idx = int(selected.stdout.strip())
+    except ValueError:
+        return 0
+    if idx < 0 or idx >= len(history):
+        return 0
+
+    copy_text(notification_details(history[idx]))
+    return 0
+
+
+def clear() -> int:
+    # mako has no "clear history" command, but `restore` pulls an entry back
+    # out of history and `dismiss --no-history` drops it for good, so pulling
+    # everything back and dismissing once empties both the visible set and the
+    # history — without bouncing the daemon that owns
+    # org.freedesktop.Notifications.
+    for _ in range(len(mako_json("history"))):
+        run(["makoctl", "restore"])
+    run(["makoctl", "dismiss", "--all", "--no-history"])
+    return 0
+
+
+def toggle_dnd() -> int:
+    run(["makoctl", "mode", "-t", "do-not-disturb"])
+    return 0
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "action",
+        nargs="?",
+        default="waybar",
+        choices=("waybar", "picker", "clear", "toggle-dnd", "demo"),
+    )
+    parser.add_argument(
+        "demo_state", nargs="?", choices=("on", "off", "toggle", "status")
+    )
+    return parser.parse_args()
+
+
+def demo(state: str) -> int:
+    if state == "toggle":
+        set_demo(not demo_enabled())
+    elif state == "on":
+        set_demo(True)
+    elif state == "off":
+        set_demo(False)
+    print("on" if demo_enabled() else "off")
+    return 0
+
+
+def main() -> int:
+    args = parse_args()
+    if args.action == "waybar":
+        return guarded_render("notifications", waybar, EMPTY_PAYLOAD)
+    if args.action == "picker":
+        return picker()
+    if args.action == "clear":
+        return clear()
+    if args.action == "toggle-dnd":
+        return toggle_dnd()
+    if args.action == "demo":
+        return demo(args.demo_state or "toggle")
+    raise AssertionError(f"unhandled action: {args.action}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,106 @@
+# Canonical glyph vocabulary.
+#
+# Sibling to `docs/palette.toml`: glyphs are not colors, so they get their
+# own file, but they are managed the same way. Keys name a *meaning*, not
+# a shape, and every surface that draws a glyph renders it from here
+# through `_dotfiles_sync/render_theme.py`, so one edit propagates and
+# `make check-theme` fails on drift.
+#
+# Rules:
+#   - One table, `[glyph]`. Values are single-codepoint strings.
+#   - Prefer Nerd Fonts nf-fa (Font Awesome); it is the widest-covered
+#     family and its shapes stay legible at status-bar size. Exceptions
+#     are grouped and justified below.
+#   - Never inline a glyph in a consumer file. Add a key here instead.
+#   - Codepoints are in comments because the literal is unreadable in a
+#     font without the patched glyph.
+
+[glyph]
+
+# Agent states, ordered by urgency. Drawn by tmux window tabs, pane borders
+# and the agent pill, through mu-crew/dotfiles' @mu_crew_g_* options
+# (region tmux-mu-crew-glyphs in tmux/.tmux.conf).
+agent_crashed = ""  # U+F057 fa-times-circle
+# The last turn failed (provider error, retries exhausted).
+agent_error = ""  # U+F071 fa-exclamation-triangle
+agent_blocked = ""  # U+F075 fa-comment
+agent_done = ""  # U+F058 fa-check-circle
+agent_working = ""  # U+F04B fa-play
+# Stopped, but mu delegates are still out.
+agent_waiting = ""  # U+F252 fa-hourglass-half
+agent_idle = ""  # U+F186 fa-moon-o
+
+# Outcomes and verbs. Reused wherever something passed, failed or is polled.
+ok = ""  # U+F058 fa-check-circle
+fail = ""  # U+F057 fa-times-circle
+refresh = ""  # U+F021 fa-refresh
+watch = ""  # U+F06E fa-eye
+goal = ""  # U+F140 fa-bullseye
+
+# System metrics. CPU is a bar chart because consumers display utilization,
+# and its silhouette stays distinct from both agent-state circles and RAM.
+cpu = ""  # U+F080 fa-bar-chart
+crew = ""  # U+F0C0 fa-users
+
+# muzzle slots (mu-crew's muzzle pill): the pill's mark, then queued jobs,
+# jobs past their usual run time, and jobs queued 30 s or more. Queued is a
+# line of jobs, not a time; the clock means overtime; starved is the empty
+# hourglass (agent_waiting is the half-full one).
+muzzle = ""  # U+F0E4 fa-tachometer
+muzzle_queued = ""  # U+F0CA fa-list-ul
+muzzle_slow = ""  # U+F017 fa-clock-o
+muzzle_starved = ""  # U+F253 fa-hourglass-end
+
+# Shell prompt right-cluster marks. Error and dirty-git stay nf-fa so they
+# match the agent/outcome circle family and remain one terminal cell.
+prompt_error = ""  # U+F057 fa-times-circle
+prompt_direnv = ""  # U+F2DC fa-snowflake-o
+# Staged/unstaged tracked changes vs HEAD (prompt skips untracked for speed).
+prompt_git_dirty = ""  # U+F044 fa-pencil-square-o
+
+# --- nf-md exceptions -------------------------------------------------
+#
+# Everything above is nf-fa. The groups below keep the nf-md shapes the
+# repo already draws, because nf-fa has no equivalent (hardware sensors,
+# power actions) or because the nf-md glyph is simply the better picture
+# at status-bar size.
+
+# Hardware and devices. The Waybar issue icons stay in one family:
+# `temperature` is the nf-md thermometer rather than the nf-fa one for
+# that reason. RAM keeps the literal chip while CPU uses the nf-fa bars
+# above, so the adjacent metrics have different silhouettes.
+ram = "󰍛"  # U+F035B md-memory
+# Not a Nerd Font glyph at all: macOS reports memory *pressure*, a
+# gauge-like score rather than a used/total ratio, and the quarter-filled
+# circle says "reading on a dial" where the memory chip says "how full".
+# Different meaning, so a different key rather than reusing `ram`.
+memory_pressure = "◔"  # U+25D4 circle with upper right quadrant black
+swap = "󰓡"  # U+F04E1 md-swap-horizontal
+temperature = "󰔏"  # U+F050F md-thermometer
+disk = "󰋊"  # U+F02CA md-harddisk
+network = "󰲛"  # U+F0C9B md-network-off
+audio = "󰖁"  # U+F0581 md-volume-off
+microphone = "󰍭"  # U+F036D md-microphone-off
+bluetooth = "󰂯"  # U+F00AF md-bluetooth
+
+# Power menu actions (fuzzel powermenu).
+power_lock = "󰌾"  # U+F033E md-lock
+power_logout = "󰗽"  # U+F05FD md-logout
+power_reboot = "󰜺"  # U+F073A md-restart-off
+power_shutdown = "󰐥"  # U+F0425 md-power
+power_suspend = "󰤄"  # U+F0904 md-weather-night
+
+# Media transport (fuzzel cider menu).
+media_play = "󰐊"  # U+F040A md-play
+media_previous = "󰒮"  # U+F04AE md-skip-previous
+media_next = "󰒭"  # U+F04AD md-skip-next
+media_show = "󰍜"  # U+F035C md-menu
+
+# Chrome: tmux status segments, the shell prompt and file surfaces.
+agent_robot = "󰚩"  # U+F06A9 md-robot
+host = "󰒋"  # U+F048B md-server
+uptime = "󰥔"  # U+F0954 md-clock-outline
+zoom = "󰍉"  # U+F0349 md-magnify-scan
+caffeinate = "󰅶"  # U+F0176 md-coffee
+notifications_on = "󰂚"  # U+F009A md-bell-outline
+notifications_off = "󰂛"  # U+F009B md-bell-off-outline

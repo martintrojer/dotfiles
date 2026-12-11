@@ -1,0 +1,948 @@
+#!/usr/bin/env python3
+"""Safely install or remove official OptiScaler releases for Steam games."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+RELEASE_URL = "https://api.github.com/repos/optiscaler/OptiScaler/releases/latest"
+UPSCALERS = {
+    "nvngx_dlss.dll",
+    "libxess.dll",
+    "amd_fidelityfx_upscaler_dx12.dll",
+}
+DEFAULT_LAUNCH = "optirun %command%"
+STATE_DIR = ".optiscaler-sync"
+MANIFEST = "manifest.json"
+VDF_PATH_RE = re.compile(r'"path"\s*"([^"]+)"')
+VDF_STR_RE = re.compile(r'"([^"]+)"\s*"([^"]*)"')
+LAUNCH_RE = re.compile(r'^(\s*"LaunchOptions"\s*")((?:\\.|[^"\\])*)(".*)$')
+OVERRIDES_FILE = Path(__file__).resolve().parents[2] / "data/optiscaler-overrides.json"
+
+
+@dataclass(frozen=True)
+class SteamApp:
+    appid: str
+    name: str
+    path: Path
+    steam_root: Path
+
+
+@dataclass(frozen=True)
+class Target:
+    app: SteamApp
+    directory: Path
+    proxy: str
+    manifest: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class Release:
+    tag: str
+    url: str
+    digest: str
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def atomic_write(path: Path, data: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, raw = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(raw, path)
+    except BaseException:
+        Path(raw).unlink(missing_ok=True)
+        raise
+
+
+def safe_relative(raw: str) -> Path:
+    if raw == ".":
+        return Path(".")
+    posix = PurePosixPath(raw.replace("\\", "/"))
+    if (
+        not raw
+        or "\0" in raw
+        or posix.is_absolute()
+        or re.match(r"^[A-Za-z]:", posix.as_posix())
+        or any(p in ("", ".", "..") for p in posix.parts)
+    ):
+        raise ValueError(f"unsafe relative path: {raw!r}")
+    return Path(*posix.parts)
+
+
+def child_path(root: Path, relative: str | Path) -> Path:
+    relative = safe_relative(Path(relative).as_posix())
+    path = root / relative
+    if not path.resolve(strict=False).is_relative_to(root.resolve()):
+        raise ValueError(f"path escaped root: {relative}")
+    return path
+
+
+def load_overrides(path: Path = OVERRIDES_FILE) -> dict[str, dict[str, str]]:
+    data = json.loads(path.read_text())
+    if not isinstance(data, dict):
+        raise ValueError("override file must contain an object")
+    checked: dict[str, dict[str, str]] = {}
+    for appid, value in data.items():
+        if (
+            not isinstance(appid, str)
+            or not appid.isdigit()
+            or not isinstance(value, dict)
+        ):
+            raise ValueError("invalid override entry")
+        if set(value) == {"skip"}:
+            reason = value["skip"]
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError(f"invalid skip for AppID {appid}")
+            checked[appid] = {"skip": reason}
+            continue
+        target = value.get("target")
+        if set(value) != {"target"} or not isinstance(target, str):
+            raise ValueError(f"invalid override for AppID {appid}")
+        safe_relative(target)
+        checked[appid] = {"target": target}
+    return checked
+
+
+def steam_roots(home: Path | None = None, data_home: Path | None = None) -> list[Path]:
+    home = home or Path.home()
+    data_home = data_home or Path(
+        os.environ.get("XDG_DATA_HOME") or home / ".local/share"
+    )
+    candidates = [
+        data_home / "Steam",
+        home / ".steam/steam",
+        home / ".var/app/com.valvesoftware.Steam/data/Steam",
+    ]
+    seen: set[Path] = set()
+    roots: list[Path] = []
+    for root in candidates:
+        try:
+            real = root.resolve()
+        except OSError:
+            real = root
+        if real not in seen and (root / "steamapps").is_dir():
+            seen.add(real)
+            roots.append(root)
+    return roots
+
+
+def steam_apps(roots: list[Path]) -> dict[str, SteamApp]:
+    libraries: list[tuple[Path, Path]] = []
+    seen: set[Path] = set()
+    for root in roots:
+        vdf = root / "steamapps/libraryfolders.vdf"
+        paths = (
+            VDF_PATH_RE.findall(vdf.read_text(errors="replace"))
+            if vdf.is_file()
+            else []
+        )
+        for library in [root, *(Path(raw.replace("\\\\", "\\")) for raw in paths)]:
+            if (
+                library.is_absolute()
+                and library not in seen
+                and (library / "steamapps").is_dir()
+            ):
+                seen.add(library)
+                libraries.append((library, root))
+    apps: dict[str, SteamApp] = {}
+    for library, root in libraries:
+        for manifest in sorted((library / "steamapps").glob("appmanifest_*.acf")):
+            fields = dict(VDF_STR_RE.findall(manifest.read_text(errors="replace")))
+            appid = fields.get("appid", manifest.stem.removeprefix("appmanifest_"))
+            install = fields.get("installdir")
+            if appid.isdigit() and install:
+                try:
+                    install_path = safe_relative(install)
+                except ValueError:
+                    continue
+                game = library / "steamapps/common" / install_path
+                if game.resolve().is_relative_to(
+                    (library / "steamapps/common").resolve()
+                ):
+                    apps[appid] = SteamApp(
+                        appid,
+                        fields.get("name", install),
+                        game,
+                        root,
+                    )
+    return apps
+
+
+def read_manifest(path: Path, appid: str | None = None) -> dict[str, Any]:
+    value = json.loads(path.read_text())
+    if (
+        not isinstance(value, dict)
+        or value.get("schema") != 1
+        or not isinstance(value.get("files"), dict)
+        or not isinstance(value.get("backups", {}), dict)
+        or (appid is not None and value.get("appid") != appid)
+    ):
+        raise ValueError(f"invalid manifest: {path}")
+    for relative, digest in value["files"].items():
+        if not isinstance(relative, str) or not isinstance(digest, str):
+            raise ValueError(f"invalid manifest file entry: {path}")
+        file_path = safe_relative(relative)
+        if STATE_DIR in file_path.parts:
+            raise ValueError(f"manifest owns its state directory: {path}")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"invalid manifest digest: {path}")
+    backups = value.get("backups", {})
+    backup_hashes = value.get("backup_hashes", {})
+    if not isinstance(backup_hashes, dict) or set(backup_hashes) != set(backups):
+        raise ValueError(f"invalid manifest backup digests: {path}")
+    for relative, backup in backups.items():
+        digest = backup_hashes.get(relative)
+        if (
+            not isinstance(relative, str)
+            or relative not in value["files"]
+            or not isinstance(backup, str)
+            or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+        ):
+            raise ValueError(f"invalid manifest backup entry: {path}")
+        safe_relative(relative)
+        backup_path = safe_relative(backup)
+        if not backup_path.parts or backup_path.parts[0] != "backups":
+            raise ValueError(f"invalid manifest backup path: {path}")
+    launch_configs = value.get("launch_configs", [])
+    if not isinstance(launch_configs, list) or len(set(launch_configs)) != len(
+        launch_configs
+    ):
+        raise ValueError(f"invalid manifest launch config list: {path}")
+    for config in launch_configs:
+        if not isinstance(config, str) or not re.fullmatch(
+            r"userdata/[0-9]+/config/localconfig\.vdf", config
+        ):
+            raise ValueError(f"invalid manifest launch config: {path}")
+    return value
+
+
+def managed_target(app: SteamApp) -> Target | None:
+    if not app.path.is_dir():
+        return None
+    manifests = list(app.path.rglob(f"{STATE_DIR}/{MANIFEST}"))
+    if len(manifests) > 1:
+        raise ValueError("multiple optiscaler-sync manifests")
+    if not manifests:
+        return None
+    state = manifests[0].parent
+    if manifests[0].is_symlink() or state.is_symlink():
+        raise ValueError("managed state cannot be a symlink")
+    manifest = read_manifest(manifests[0], app.appid)
+    if state.parent.resolve().is_relative_to(app.path.resolve()) is False:
+        raise ValueError("manifest escaped game directory")
+    proxy = manifest.get("proxy")
+    if (
+        not isinstance(proxy, str)
+        or Path(proxy).name != proxy
+        or not re.fullmatch(r"[A-Za-z0-9_.-]+\.dll", proxy, re.IGNORECASE)
+    ):
+        raise ValueError("manifest has invalid proxy")
+    return Target(app, state.parent, proxy, manifest)
+
+
+def detect_target(
+    app: SteamApp, overrides: dict[str, dict[str, str]]
+) -> tuple[Target | None, str | None]:
+    managed = managed_target(app)
+    if managed:
+        return managed, None
+    override = overrides.get(app.appid)
+    if override and "skip" in override:
+        return None, f"tracked skip: {override['skip']}"
+    candidates = sorted(
+        {
+            path.parent
+            for path in app.path.rglob("*")
+            if path.is_file()
+            and path.name.lower() in UPSCALERS
+            and path.parent.resolve().is_relative_to(app.path.resolve())
+        }
+    )
+    if not candidates:
+        return None, "no recognized upscaler DLL"
+    if override:
+        directory = app.path / safe_relative(override["target"])
+        if not directory.is_dir() or not directory.resolve().is_relative_to(
+            app.path.resolve()
+        ):
+            return None, f"override target missing or unsafe: {override['target']}"
+        return Target(app, directory, "dxgi.dll"), None
+    if len(candidates) > 1:
+        return None, "multiple candidate directories"
+    return Target(app, candidates[0], "dxgi.dll"), None
+
+
+def fetch_release(opener: Callable[..., Any] = urllib.request.urlopen) -> Release:
+    request = urllib.request.Request(
+        RELEASE_URL,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "optiscaler-sync",
+        },
+    )
+    with opener(request, timeout=30) as response:
+        data = json.load(response)
+    if not isinstance(data, dict) or data.get("draft") or data.get("prerelease"):
+        raise ValueError("GitHub did not return a stable release")
+    assets = [
+        asset
+        for asset in data.get("assets", [])
+        if isinstance(asset, dict)
+        and str(asset.get("name", "")).lower().endswith(".7z")
+    ]
+    if len(assets) != 1:
+        raise ValueError(f"expected one official .7z asset, found {len(assets)}")
+    asset = assets[0]
+    digest = asset.get("digest")
+    url = asset.get("browser_download_url")
+    tag = data.get("tag_name")
+    if not isinstance(digest, str) or not re.fullmatch(
+        r"sha256:[0-9a-fA-F]{64}", digest
+    ):
+        raise ValueError("release asset has no valid GitHub SHA-256 digest")
+    if not isinstance(url, str) or not url.startswith(
+        "https://github.com/optiscaler/OptiScaler/releases/download/"
+    ):
+        raise ValueError("release asset URL is not official")
+    if not isinstance(tag, str) or not tag:
+        raise ValueError("release has no tag")
+    return Release(tag, url, digest.removeprefix("sha256:").lower())
+
+
+def download_release(
+    release: Release,
+    destination: Path,
+    opener: Callable[..., Any] = urllib.request.urlopen,
+) -> None:
+    request = urllib.request.Request(
+        release.url, headers={"User-Agent": "optiscaler-sync"}
+    )
+    with opener(request, timeout=120) as response, destination.open("wb") as stream:
+        shutil.copyfileobj(response, stream)
+    if sha256(destination) != release.digest:
+        destination.unlink()
+        raise ValueError("download does not match GitHub SHA-256 digest")
+
+
+def archive_entries(output: str) -> list[str]:
+    entries: list[str] = []
+    in_entries = False
+    current: dict[str, str] = {}
+
+    def finish() -> None:
+        if not current:
+            return
+        if current.get("Symbolic Link") or current.get("Hard Link"):
+            raise ValueError("archive contains a link")
+        if "Path" in current:
+            entries.append(current["Path"])
+        current.clear()
+
+    for line in [*output.splitlines(), ""]:
+        if line.startswith("----------"):
+            in_entries = True
+            continue
+        if not in_entries:
+            continue
+        if not line:
+            finish()
+            continue
+        key, separator, value = line.partition(" = ")
+        if separator:
+            current[key] = value
+    return entries
+
+
+def extract_archive(
+    archive: Path,
+    destination: Path,
+    runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+) -> Path:
+    if any(destination.iterdir()):
+        raise ValueError("extraction destination must be empty")
+    listed = runner(
+        ["7z", "l", "-slt", "--", str(archive)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    if listed.stderr.strip():
+        raise ValueError(f"7z reported an archive warning: {listed.stderr.strip()}")
+    entries = archive_entries(listed.stdout)
+    if not entries:
+        raise ValueError("archive is empty")
+    folded: set[str] = set()
+    for entry in entries:
+        relative = safe_relative(entry)
+        key = relative.as_posix().casefold()
+        if key in folded:
+            raise ValueError(f"duplicate archive path: {entry}")
+        folded.add(key)
+    extracted = runner(
+        ["7z", "x", "-y", f"-o{destination}", "--", str(archive)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    if extracted.stderr.strip():
+        raise ValueError(
+            f"7z reported an extraction warning: {extracted.stderr.strip()}"
+        )
+    for path in destination.rglob("*"):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError(f"unsafe extracted file: {path}")
+        if not path.resolve().is_relative_to(destination.resolve()):
+            raise ValueError(f"extracted path escaped destination: {path}")
+    dlls = [path for path in destination.rglob("OptiScaler.dll") if path.is_file()]
+    if len(dlls) != 1 or not (dlls[0].parent / "OptiScaler.ini").is_file():
+        raise ValueError(
+            "archive must contain one OptiScaler.dll beside OptiScaler.ini"
+        )
+    return dlls[0].parent
+
+
+def ignored_payload(path: Path) -> bool:
+    name = path.name.lower()
+    return (
+        "readme" in name or name.startswith("setup_") or name.endswith((".bat", ".cmd"))
+    )
+
+
+def payload_files(root: Path, proxy: str) -> dict[Path, Path]:
+    files: dict[Path, Path] = {}
+    folded: set[str] = set()
+    for source in sorted(path for path in root.rglob("*") if path.is_file()):
+        relative = source.relative_to(root)
+        if ignored_payload(relative) or STATE_DIR in relative.parts:
+            continue
+        destination = (
+            relative.with_name(proxy) if relative.name == "OptiScaler.dll" else relative
+        )
+        key = destination.as_posix().casefold()
+        if key in folded:
+            raise ValueError(f"payload collision: {destination}")
+        folded.add(key)
+        files[destination] = source
+    return files
+
+
+def patch_ini(text: str) -> str:
+    for key, value in (("ShortcutKey", "0x24"), ("Fsr4Update", "auto")):
+        pattern = re.compile(rf"^(\s*{key}\s*=\s*).*$", re.IGNORECASE | re.MULTILINE)
+        text, count = pattern.subn(rf"\g<1>{value}", text)
+        if count == 0:
+            if text and not text.endswith("\n"):
+                text += "\n"
+            text += f"{key}={value}\n"
+    return text
+
+
+class Transaction:
+    def __init__(self, directory: Path | None = None) -> None:
+        self.temp = tempfile.TemporaryDirectory(
+            prefix=".optiscaler-sync-rollback-", dir=directory
+        )
+        self.root = Path(self.temp.name)
+        self.saved: dict[Path, Path | None] = {}
+
+    def capture(self, path: Path) -> None:
+        if path in self.saved:
+            return
+        if path.is_symlink():
+            raise ValueError(f"refusing to mutate symlink: {path}")
+        if path.is_file():
+            saved = self.root / str(len(self.saved))
+            shutil.copy2(path, saved)
+            self.saved[path] = saved
+        elif path.exists():
+            raise ValueError(f"refusing to replace non-file: {path}")
+        else:
+            self.saved[path] = None
+
+    def rollback(self) -> None:
+        errors: list[OSError] = []
+        for path, saved in reversed(self.saved.items()):
+            try:
+                if saved is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(saved, path)
+            except OSError as error:
+                errors.append(error)
+        if errors:
+            raise ExceptionGroup("transaction rollback failed", errors)
+
+    def close(self) -> None:
+        self.temp.cleanup()
+
+
+def localconfigs(root: Path) -> list[Path]:
+    configs: list[Path] = []
+    for path in (root / "userdata").glob("*/config/localconfig.vdf"):
+        if path.is_symlink():
+            raise ValueError(f"Steam config cannot be a symlink: {path}")
+        if path.is_file() and path.resolve().is_relative_to(root.resolve()):
+            configs.append(path)
+    return sorted(configs)
+
+
+def desired_launch(current: str) -> str:
+    current = current.strip()
+    if re.search(r"(?:^|\s)optirun\s+%command%(?:\s|$)", current):
+        return current
+    if "%command%" in current:
+        return current.replace("%command%", DEFAULT_LAUNCH, 1)
+    return f"{DEFAULT_LAUNCH} {current}".strip()
+
+
+def edit_launch(
+    text: str, appid: str, remove: bool = False
+) -> tuple[str, bool, bool, bool]:
+    lines = text.splitlines(keepends=True)
+    stack: list[str] = []
+    pending: str | None = None
+    app_depth: int | None = None
+    insert_at: int | None = None
+    for index, line in enumerate(lines):
+        key = re.match(r'^\s*"([^"]+)"\s*$', line)
+        if key:
+            pending = key.group(1)
+            continue
+        if "{" in line and pending is not None:
+            stack.append(pending)
+            if (
+                pending == appid
+                and len(stack) >= 5
+                and stack[-5:-1] == ["Software", "Valve", "Steam", "apps"]
+            ):
+                app_depth = len(stack)
+            pending = None
+            continue
+        launch = LAUNCH_RE.match(line.rstrip("\n"))
+        if launch and app_depth is not None:
+            if remove:
+                wanted = launch.group(2).replace(DEFAULT_LAUNCH, "%command%", 1)
+            else:
+                wanted = desired_launch(launch.group(2))
+            if wanted == launch.group(2):
+                return text, False, True, False
+            newline = "\n" if line.endswith("\n") else ""
+            lines[index] = f"{launch.group(1)}{wanted}{launch.group(3)}{newline}"
+            removed = remove and DEFAULT_LAUNCH in launch.group(2)
+            return "".join(lines), True, True, removed
+        if "}" in line and stack:
+            if app_depth == len(stack):
+                insert_at = index
+                break
+            stack.pop()
+    if insert_at is not None:
+        indent = lines[insert_at][
+            : len(lines[insert_at]) - len(lines[insert_at].lstrip())
+        ]
+        if remove:
+            return text, False, True, False
+        lines.insert(insert_at, f'{indent}\t"LaunchOptions"\t\t"{DEFAULT_LAUNCH}"\n')
+        return "".join(lines), True, True, False
+    return text, False, False, False
+
+
+def update_launch_option(
+    target: Target,
+    tx: Transaction,
+    remove: bool = False,
+    only: set[str] | None = None,
+) -> tuple[set[str], set[str]]:
+    """Sync launch options; return (changed configs, recorded configs now gone)."""
+    found: set[str] = set()
+    changed_configs: set[str] = set()
+    installed = (
+        set(target.manifest.get("launch_configs", [])) if target.manifest else set()
+    )
+    if not remove and only is None:
+        only = installed or None
+    manually_removed: set[str] = set()
+    for config in localconfigs(target.app.steam_root):
+        relative = config.relative_to(target.app.steam_root).as_posix()
+        if only is not None and relative not in only:
+            continue
+        text = config.read_text(errors="replace")
+        changed, did_change, contains_app, removed = edit_launch(
+            text, target.app.appid, remove=remove
+        )
+        if contains_app:
+            found.add(relative)
+        if remove and relative in installed and contains_app and not removed:
+            manually_removed.add(relative)
+        if did_change:
+            if not remove and relative in installed:
+                raise ValueError(
+                    f"managed Steam launch option was externally modified: {relative}"
+                )
+            tx.capture(config)
+            backup = config.with_suffix(config.suffix + ".optiscaler-sync.bak")
+            if backup.exists() and (backup.is_symlink() or not backup.is_file()):
+                raise ValueError(f"unsafe Steam config backup: {backup}")
+            if not backup.exists():
+                tx.capture(backup)
+                shutil.copy2(config, backup)
+            atomic_write(config, changed)
+            changed_configs.add(relative)
+    missing = (only or set()) - found
+    vanished = {
+        relative
+        for relative in missing
+        if not (target.app.steam_root / relative).exists()
+        and not (target.app.steam_root / relative).is_symlink()
+    }
+    if missing - vanished:
+        raise ValueError(
+            "AppID missing from Steam config: " + ", ".join(sorted(missing - vanished))
+        )
+    if not installed and only is None and not found:
+        raise ValueError("AppID has no Steam localconfig.vdf entry")
+    if manually_removed:
+        raise ValueError(
+            "managed Steam launch option was externally modified: "
+            + ", ".join(sorted(manually_removed))
+        )
+    return changed_configs, vanished
+
+
+def install_game(
+    target: Target, payload: dict[Path, Path], release: Release
+) -> list[str]:
+    state = target.directory / STATE_DIR
+    manifest_path = state / MANIFEST
+    if target.manifest is None and state.exists():
+        raise ValueError(f"unmanaged state directory exists: {state}")
+    # target.manifest is already read_manifest-validated (managed_target is its
+    # only producer), so the maps below are known-good shapes.
+    old = target.manifest or {
+        "files": {},
+        "backups": {},
+        "backup_hashes": {},
+        "launch_configs": [],
+    }
+    old_files = old.get("files", {})
+    backups = dict(old.get("backups", {}))
+    backup_hashes = dict(old.get("backup_hashes", {}))
+    launch_configs = set(old.get("launch_configs", []))
+    if not isinstance(old_files, dict) or not isinstance(backups, dict):
+        raise ValueError("invalid manifest file maps")
+    files = dict(old_files)
+    reports: list[str] = []
+    tx: Transaction | None = None
+    try:
+        tx = Transaction(target.directory)
+        for relative, source in payload.items():
+            relative = safe_relative(relative.as_posix())
+            destination = child_path(target.directory, relative)
+            key = relative.as_posix()
+            previous_hash = old_files.get(key)
+            if previous_hash is not None and not isinstance(previous_hash, str):
+                raise ValueError(f"invalid manifest digest for {key}")
+            if (
+                previous_hash
+                and destination.is_file()
+                and sha256(destination) != previous_hash
+                and relative.name.lower() != "optiscaler.ini"
+            ):
+                reports.append(f"preserved modified {key}")
+                continue
+            tx.capture(destination)
+            backup_path = child_path(state, Path("backups") / relative)
+            if destination.is_file() and key not in backups and previous_hash is None:
+                tx.capture(backup_path)
+                backup_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(destination, backup_path)
+                backups[key] = backup_path.relative_to(state).as_posix()
+                backup_hashes[key] = sha256(backup_path)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            is_ini = relative.name.lower() == "optiscaler.ini"
+            if not (is_ini and destination.is_file()):
+                shutil.copy2(source, destination)
+            if is_ini:
+                atomic_write(
+                    destination, patch_ini(destination.read_text(errors="replace"))
+                )
+            files[key] = sha256(destination)
+
+        payload_names = {path.as_posix() for path in payload}
+        for key, expected in old_files.items():
+            if not isinstance(key, str) or not isinstance(expected, str):
+                raise ValueError("invalid manifest file entry")
+            if key in payload_names:
+                continue
+            path = child_path(target.directory, key)
+            backup_raw = backups.get(key)
+            unchanged = not path.exists() or (
+                path.is_file() and sha256(path) == expected
+            )
+            if unchanged:
+                tx.capture(path)
+                if backup_raw:
+                    backup = child_path(state, backup_raw)
+                    if (
+                        backup.is_symlink()
+                        or not backup.is_file()
+                        or sha256(backup) != backup_hashes.get(key)
+                    ):
+                        raise ValueError(
+                            f"missing or corrupt backup for obsolete {key}"
+                        )
+                    shutil.copy2(backup, path)
+                    tx.capture(backup)
+                    backup.unlink()
+                    backups.pop(key)
+                    backup_hashes.pop(key)
+                else:
+                    path.unlink(missing_ok=True)
+                files.pop(key, None)
+            else:
+                reports.append(f"preserved modified obsolete {key}")
+
+        changed_configs, vanished = update_launch_option(target, tx)
+        launch_configs.difference_update(vanished)
+        launch_configs.update(changed_configs)
+        reports.extend(
+            f"dropped missing Steam config {relative}" for relative in sorted(vanished)
+        )
+        tx.capture(manifest_path)
+        manifest = {
+            "schema": 1,
+            "appid": target.app.appid,
+            "release": release.tag,
+            "proxy": target.proxy,
+            "files": files,
+            "backups": backups,
+            "backup_hashes": backup_hashes,
+            "launch_configs": sorted(launch_configs),
+        }
+        atomic_write(
+            manifest_path, json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        )
+    except BaseException:
+        if tx is not None:
+            tx.rollback()
+        if target.manifest is None and state.exists():
+            for file in (path for path in state.rglob("*") if path.is_file()):
+                file.unlink()
+            for directory in sorted(
+                (path for path in state.rglob("*") if path.is_dir()),
+                key=lambda path: len(path.parts),
+                reverse=True,
+            ):
+                directory.rmdir()
+            state.rmdir()
+        raise
+    finally:
+        if tx is not None:
+            tx.close()
+    return reports
+
+
+def uninstall_game(target: Target, force: bool) -> list[str]:
+    if target.manifest is None:
+        raise ValueError("game is not managed")
+    state = target.directory / STATE_DIR
+    files = target.manifest["files"]
+    backups = target.manifest.get("backups", {})
+    backup_hashes = target.manifest.get("backup_hashes", {})
+    launch_configs = set(target.manifest.get("launch_configs", []))
+    modified = [
+        key
+        for key, expected in files.items()
+        if not child_path(target.directory, key).is_file()
+        or sha256(child_path(target.directory, key)) != expected
+    ]
+    if modified and not force:
+        raise ValueError("modified managed files: " + ", ".join(modified))
+    tx: Transaction | None = None
+    reports: list[str] = []
+    try:
+        tx = Transaction(target.directory)
+        for key in files:
+            destination = child_path(target.directory, key)
+            backup_raw = backups.get(key)
+            tx.capture(destination)
+            if backup_raw:
+                backup = child_path(state, backup_raw)
+                if (
+                    backup.is_symlink()
+                    or not backup.is_file()
+                    or sha256(backup) != backup_hashes.get(key)
+                ):
+                    raise ValueError(f"missing or corrupt backup for {key}")
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(backup, destination)
+            else:
+                destination.unlink(missing_ok=True)
+        if launch_configs:
+            _, vanished = update_launch_option(
+                target, tx, remove=True, only=launch_configs
+            )
+            reports.extend(
+                f"dropped missing Steam config {relative}"
+                for relative in sorted(vanished)
+            )
+        os.replace(state, tx.root / "state")
+    except BaseException:
+        if tx is not None:
+            tx.rollback()
+        raise
+    finally:
+        if tx is not None:
+            tx.close()
+    if modified:
+        reports.append("force replaced modified files: " + ", ".join(modified))
+    return reports
+
+
+def run_bulk(targets: list[Target], operation: Callable[[Target], list[str]]) -> int:
+    failures = 0
+    for target in targets:
+        try:
+            reports = operation(target)
+            print(f"ok       {target.app.appid} {target.app.name}")
+            for report in reports:
+                print(f"  {report}")
+        except Exception as error:
+            failures += 1
+            print(
+                f"failed   {target.app.appid} {target.app.name}: {error}",
+                file=sys.stderr,
+            )
+    return int(bool(failures))
+
+
+def steam_running() -> bool:
+    try:
+        result = subprocess.run(
+            ["pgrep", "-x", "steam"],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "command", nargs="?", choices=("sync", "uninstall"), default="sync"
+    )
+    parser.add_argument(
+        "--apply", action="store_true", help="write changes; default is dry-run"
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="uninstall even when managed files were modified",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    if args.force and args.command != "uninstall":
+        print("--force is only valid with uninstall", file=sys.stderr)
+        return 2
+    if args.apply and steam_running():
+        print(
+            "Steam appears to be running; quit Steam before --apply.", file=sys.stderr
+        )
+        return 2
+    try:
+        apps = steam_apps(steam_roots())
+    except (OSError, ValueError) as error:
+        print(f"discovery failed: {error}", file=sys.stderr)
+        return 1
+    overrides: dict[str, dict[str, str]] = {}
+    if args.command == "sync":
+        try:
+            overrides = load_overrides()
+        except (OSError, ValueError) as error:
+            print(f"discovery failed: {error}", file=sys.stderr)
+            return 1
+    targets: list[Target] = []
+    discovery_failed = False
+    for app in sorted(apps.values(), key=lambda item: int(item.appid)):
+        try:
+            target, reason = detect_target(app, overrides)
+        except Exception as error:
+            discovery_failed = True
+            print(f"failed   {app.appid} {app.name}: {error}", file=sys.stderr)
+            continue
+        if args.command == "uninstall":
+            if target and target.manifest:
+                targets.append(target)
+        elif target:
+            targets.append(target)
+        elif reason != "no recognized upscaler DLL":
+            print(f"skip     {app.appid} {app.name}: {reason}")
+    if not args.apply:
+        action = "uninstall" if args.command == "uninstall" else "install/update"
+        for target in targets:
+            print(
+                f"would {action} {target.app.appid} {target.app.name}: {target.directory} ({target.proxy})"
+            )
+        print(f"dry run: {len(targets)} managed/eligible game(s); use --apply")
+        return int(discovery_failed)
+    if args.command == "uninstall":
+        bulk_failed = run_bulk(
+            targets, lambda target: uninstall_game(target, args.force)
+        )
+        return int(discovery_failed or bulk_failed)
+    if not targets:
+        return int(discovery_failed)
+    try:
+        release = fetch_release()
+        with tempfile.TemporaryDirectory(prefix="optiscaler-sync-release-") as raw:
+            temp = Path(raw)
+            archive = temp / "OptiScaler.7z"
+            extracted = temp / "extracted"
+            extracted.mkdir()
+            download_release(release, archive)
+            root = extract_archive(archive, extracted)
+            bulk_failed = run_bulk(
+                targets,
+                lambda target: install_game(
+                    target, payload_files(root, target.proxy), release
+                ),
+            )
+    except (OSError, ValueError) as error:
+        print(f"release failed: {error}", file=sys.stderr)
+        return 1
+    return int(discovery_failed or bulk_failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,57 @@
+// swaywardgreet config for linuxpc.
+//
+// Preview:
+//   swaywardgreet --preview -c ~/.config/swaywardgreet/config.kdl
+// Check:
+//   swaywardgreet validate -c ~/.config/swaywardgreet/config.kdl
+//
+// The visual layout comes from shared-look.kdl. Install both where the
+// greeter user can read them; this source tree is under a 0700 home.
+
+include "../swayward/shared-look.kdl"
+
+user {
+    default "martintrojer"
+}
+
+session {
+    default "swayward"
+}
+
+power {
+    poweroff { confirm true; }
+}
+
+// Below the ring, side by side, aligned with swaywardlock's footer (y = -584).
+user-selector {
+    position -160 -584
+    font "Sans Medium 28"
+    rounding 24
+    padding 16
+    menu-align "left"
+    // THEME BEGIN: swaywardgreet-pill
+    color "#cdd6f4"
+    background "#11111b70"
+    // THEME END: swaywardgreet-pill
+}
+
+session-selector {
+    position 160 -584
+    font "Sans Medium 28"
+    rounding 24
+    padding 16
+    menu-align "left"
+    // THEME BEGIN: swaywardgreet-pill
+    color "#cdd6f4"
+    background "#11111b70"
+    // THEME END: swaywardgreet-pill
+}
+
+label {
+    text "$PROMPT"
+    font "Sans Medium 28"
+    position 0 -495
+    // THEME BEGIN: swaywardlock-footer
+    color "#cdd6f4ff"
+    // THEME END: swaywardlock-footer
+}

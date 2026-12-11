@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Cider controls through a small fuzzel picker."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from _common import (
+    cli_main,
+    fuzzel_dmenu,
+    notify,
+    picker_cache_path,
+    require_commands,
+    run,
+)
+
+# Generated from docs/glyphs.toml -- edit there, run `make theme`.
+# THEME BEGIN: fuzzel-media-glyphs
+ICON_PLAY = "󰐊"
+ICON_PREVIOUS = "󰒮"
+ICON_NEXT = "󰒭"
+ICON_SHOW = "󰍜"
+# THEME END: fuzzel-media-glyphs
+
+ACTIONS = [
+    (f"{ICON_PLAY} Play / Pause", "play-pause"),
+    (f"{ICON_NEXT} Next", "next"),
+    (f"{ICON_PREVIOUS} Previous", "previous"),
+    (f"{ICON_SHOW} Show Cider", "show"),
+]
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prompt", default="Cider  ")
+    parser.add_argument("--width", type=int, default=36)
+    parser.add_argument("--lines", type=int, default=5)
+    return parser.parse_args()
+
+
+def player_names() -> list[str]:
+    result = run(["playerctl", "--list-all"], check=False)
+    if result.returncode != 0:
+        return []
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def is_cider_player(player: str) -> bool:
+    # Cider runs with sockets=!session-bus, so org.mpris.MediaPlayer2.cider is
+    # owned by xdg-dbus-proxy and no PID/comm check can identify the app. The
+    # bus name itself is the only reliable identity left.
+    if player.split(".instance")[0].lower() == "cider":
+        return True
+
+    desktop = run(
+        ["playerctl", "--player", player, "metadata", "mpris:desktopEntry"], check=False
+    )
+    if desktop.returncode == 0 and desktop.stdout.strip().lower() == "cider":
+        return True
+
+    metadata = run(
+        [
+            "playerctl",
+            "--player",
+            player,
+            "metadata",
+            "--format",
+            "{{mpris:identity}}\t{{xesam:url}}",
+        ],
+        check=False,
+    )
+    if metadata.returncode != 0:
+        return False
+    haystack = metadata.stdout.lower()
+    return "cider" in haystack or "music.apple.com" in haystack
+
+
+def cider_players() -> list[str]:
+    return [player for player in player_names() if is_cider_player(player)]
+
+
+def show_cider() -> None:
+    run([str(Path.home() / ".config/sway/scripts/open-cider")], check=False)
+
+
+def main() -> int:
+    args = parse_args()
+    require_commands(["fuzzel", "playerctl"])
+
+    options = [label for label, _ in ACTIONS]
+
+    selected = fuzzel_dmenu(
+        prompt=args.prompt,
+        width=args.width,
+        lines=args.lines,
+        cache=picker_cache_path("cider"),
+        options=options,
+    )
+    if not selected:
+        return 0
+
+    selected_label = selected
+    action = next((action for label, action in ACTIONS if label == selected_label), "")
+    if not action:
+        return 0
+
+    if action == "show":
+        show_cider()
+        return 0
+
+    players = cider_players()
+    if not players:
+        notify("Cider", "No running Cider MPRIS player found")
+        return 1
+
+    run(
+        ["playerctl", "--player", ",".join(players), action],
+        check=False,
+        capture_output=False,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    cli_main("cider", main)

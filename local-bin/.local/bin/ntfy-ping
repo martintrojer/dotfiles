@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Push a notification to my phone via ntfy.sh.
+#   ntfy-ping "message" [title]
+#   some-cmd; ntfy-ping "some-cmd exit $?"
+# The topic is the only secret (anyone who knows it can read and post), so it
+# lives outside the repo in ~/.config/ntfy-ping/topic or $NTFY_TOPIC.
+set -eo pipefail
+
+# `|| true`: under set -e a failing $(cat) aborts the assignment, so a missing
+# topic file would exit 1 silently instead of reaching the message below.
+topic=${NTFY_TOPIC:-$(cat "$HOME/.config/ntfy-ping/topic" 2>/dev/null || true)}
+[[ -n $topic ]] || {
+  echo "ntfy-ping: no topic; set NTFY_TOPIC or write ~/.config/ntfy-ping/topic" >&2
+  exit 2
+}
+[[ $# -ge 1 ]] || {
+  echo "usage: ntfy-ping MESSAGE [TITLE]" >&2
+  exit 2
+}
+
+exec curl -fsS -o /dev/null -m 10 \
+  -H "Title: ${2:-$(hostname -s)}" \
+  -d "$1" "https://ntfy.sh/$topic"

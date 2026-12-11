@@ -1,0 +1,62 @@
+// Shared swaywardlock / swaywardgreet look for linuxpc.
+//
+// Layout matches ~/.config/swaywardlock/config.kdl, which is sized for DP-1:
+// 3840x2160 at scale 1.5 = 2560x1440 logical.
+//
+// The greeter cannot read the home directory, so the wallpaper is the
+// display render that `wallpaper set/use` already mirrors for the greeter:
+// /var/cache/greeter-wallpaper/current.png
+//
+// swaywardlock's date label uses cmd[...], which the greeter never runs.
+// The date line and the user@host banner are omitted here.
+
+background {
+    // THEME BEGIN: swaywardlock-fallback-color
+    color "#1e1e2e"
+    // THEME END: swaywardlock-fallback-color
+    path "/var/cache/greeter-wallpaper/current.png"
+    fit "cover"
+    blur { passes 1; offset 4; noise 0.008; saturation 1.05; }
+    brightness 0.68
+    vibrancy 0.15
+    vibrancy-darkness 0.05
+}
+
+label {
+    text "$TIME"
+    font "Sans Light 224"
+    position 0 380
+    // THEME BEGIN: swaywardlock-clock
+    color "#cdd6f4ff"
+    text-shadow { passes 2; size 6; color "#11111baa"; boost 1.2; }
+    // THEME END: swaywardlock-clock
+}
+
+ring-indicator {
+    style "swayward"
+    radius 244
+    thickness 24
+    glow 48
+    show-failed-attempts
+    font "Sans Medium"
+    font-size 68
+    position 0 -164
+    // THEME BEGIN: swaywardlock-ring
+    colors {
+        state "input" inside="#11111b70" ring="#b4befeff" line="#00000000" text="#cdd6f4ff"
+        state "clear" inside="#11111b70" ring="#f9e2afff" line="#00000000" text="#cdd6f4ff"
+        state "verifying" inside="#11111b70" ring="#74c7ecff" line="#00000000" text="#cdd6f4ff"
+        state "wrong" inside="#11111b70" ring="#f38ba8ff" line="#00000000" text="#cdd6f4ff"
+        state "caps-lock" inside="#11111b70" ring="#fab387ff" line="#00000000" text="#fab387ff"
+        key-highlight "#a6e3a1ff"
+        bs-highlight "#f38ba8ff"
+        separator "#00000000"
+    }
+    // THEME END: swaywardlock-ring
+}
+
+animations {
+    fade-in { off; }
+    ring-colors { duration-ms 350; curve "ease-out-cubic"; }
+    ring-highlight { duration-ms 350; curve "ease-out-cubic"; }
+}

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Sentinel-guard `brightnessctl -s`: only save the pre-dim value once
+# per idle cycle, cleared on resume. Without it, a brief wake-then-idle
+# overwrites the saved value with the already-dim level.
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sway"
+saved_flag="${state_dir}/brightness-saved-this-cycle"
+mkdir -p "$state_dir"
+rm -f "$saved_flag"  # clear stale flag from crashed/logged-out session
+
+dim_cmd="[ -f \"$saved_flag\" ] || { brightnessctl -s && touch \"$saved_flag\"; }; brightnessctl set 10"
+restore_cmd="brightnessctl -r; rm -f \"$saved_flag\""
+
+# lock-screen is idempotent (it returns at once if a locker already runs)
+# and always daemonizes: it returns only once the session is locked, so
+# `-w before-sleep` holds suspend until the lock is up.
+lock_screen="${HOME}/.config/sway/scripts/lock-screen"
+
+# Caffeinate flag: when present, the suspend timeout below is skipped and
+# nothing else changes -- dim, lock, and display-off still fire on schedule.
+# Toggled by waybar's caffeinate script (powermenu and bar click call it).
+#
+# It lives in $XDG_RUNTIME_DIR, not $XDG_STATE_HOME, because that is a
+# mode=700 tmpfs logind destroys when the last session for the user ends.
+# Reboot, crash, and logout therefore all clear it with no cleanup code --
+# and there is no path where a stale flag silently leaves suspend disabled.
+# A guard inside the timeout is deliberate: `systemd-inhibit --what=sleep`
+# would block every sleep path (lid, logind IdleAction, explicit suspend)
+# and needs a process to hold the lock, where the ask was one timeout.
+caffeinate_flag="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/caffeinate"
+
+exec swayidle -w \
+  before-sleep "\"$lock_screen\"" \
+  timeout 300 "$dim_cmd" \
+  resume "$restore_cmd" \
+  timeout 330 "\"$lock_screen\"" \
+  timeout 350 'swaymsg "output * power off"' \
+  resume 'swaymsg "output * power on"' \
+  timeout 3600 "[ -f '$caffeinate_flag' ] || systemctl suspend"

@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Power menu using fuzzel."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from _common import (
+    caffeinated,
+    cli_main,
+    fuzzel_dmenu,
+    notify,
+    picker_cache_path,
+    require_commands,
+    run,
+)
+
+# Generated from docs/glyphs.toml -- edit there, run `make theme`.
+# THEME BEGIN: fuzzel-power-glyphs
+ICON_LOCK = "󰌾"
+ICON_LOGOUT = "󰗽"
+ICON_REBOOT = "󰜺"
+ICON_SHUTDOWN = "󰐥"
+ICON_SUSPEND = "󰤄"
+ICON_CAFFEINATE = "󰅶"
+# THEME END: fuzzel-power-glyphs
+
+
+def power_options(caffeinate_on: bool) -> list[tuple[str, str]]:
+    """The menu rows, in display order, as (label, action) pairs.
+
+    The caffeinate row reports its own state, so the menu doubles as the
+    place you check whether it is on -- the waybar glyph is the other.
+    """
+    caffeinate_label = f"{ICON_CAFFEINATE} Caffeinate"
+    if caffeinate_on:
+        caffeinate_label += ": on"
+    return [
+        (f"{ICON_LOCK} Lock", "lock"),
+        (f"{ICON_REBOOT} Reboot", "reboot"),
+        (f"{ICON_LOGOUT} Logout", "logout"),
+        (f"{ICON_SHUTDOWN} Shutdown", "shutdown"),
+        (f"{ICON_SUSPEND} Suspend", "suspend"),
+        (caffeinate_label, "caffeinate"),
+    ]
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prompt", default="Power Menu  ")
+    parser.add_argument("--width", type=int, default=25)
+    parser.add_argument("--lines", type=int, default=6)
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    require_commands(["fuzzel"])
+    sway_scripts = Path.home() / ".config/sway/scripts"
+    lock_screen = sway_scripts / "lock-screen"
+    session_quit = sway_scripts / "session-quit"
+
+    cache = picker_cache_path("powermenu")
+    options = power_options(caffeinated())
+    display_options = [label for label, _ in options]
+
+    selected = fuzzel_dmenu(
+        prompt=args.prompt,
+        width=args.width,
+        lines=args.lines,
+        cache=cache,
+        options=display_options,
+    )
+    if not selected:
+        return 0
+
+    action = next((action for label, action in options if label == selected), "")
+
+    if action == "lock":
+        run([str(lock_screen)], check=False)
+    elif action == "suspend":
+        run(["systemctl", "suspend"], check=False)
+    elif action == "shutdown":
+        run(["systemctl", "poweroff"], check=False)
+    elif action == "reboot":
+        run(["systemctl", "reboot"], check=False)
+    elif action == "logout":
+        run([str(session_quit)], check=False)
+    elif action == "caffeinate":
+        return toggle_caffeinate()
+
+    return 0
+
+
+def toggle_caffeinate() -> int:
+    """Ask waybar's caffeinate script to flip the flag, then say which way it went.
+
+    Only the idle *suspend* timeout consults this flag; dim, lock, and
+    display-off are untouched. See session-swayidle.
+    """
+    script = Path.home() / ".config/waybar/scripts/caffeinate"
+    result = run([str(script), "toggle"], check=False)
+    if result.returncode != 0:
+        notify("Caffeinate", "Could not toggle idle-suspend flag")
+        return result.returncode
+    if caffeinated():
+        notify("Caffeinate on", "Idle suspend disabled (screen still locks)")
+    else:
+        notify("Caffeinate off", "Idle suspend re-enabled")
+    return 0
+
+
+if __name__ == "__main__":
+    cli_main("powermenu", main)

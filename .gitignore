@@ -1,0 +1,26 @@
+jj/.config/jj/repos/
+lazy-lock.json
+nvim/.config/nvim/nvim-pack-lock.json
+nvim.log
+.vecgrep/
+guides/build/
+docs/plans/
+docs/specs/
+
+# Local scratch: TODO list.
+/TODO.md
+
+.DS_Store
+__pycache__
+*.pyc
+.ruff_cache
+.pytest_cache
+.mypy_cache
+.tox
+.nox
+.venv
+.direnv
+CACHEDIR.TAG
+
+# Local npm scratch (not a package).
+/node_modules

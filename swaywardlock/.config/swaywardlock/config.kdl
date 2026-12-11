@@ -1,0 +1,36 @@
+// swaywardlock config for linuxpc.
+//
+// Shared background, clock, ring and animations come from
+// ~/.config/swayward/shared-look.kdl (shared with swaywardgreet).
+//
+// Launched by ~/.config/sway/scripts/lock-screen (falls back to swaylock if
+// this locker cannot lock). Iterate with:
+//   swaywardlock --preview        swaywardlock validate
+
+include "../swayward/shared-look.kdl"
+
+general {
+    // Carried over from the old swaylock config (ignore-empty-password).
+    ignore-empty-input
+}
+
+label {
+    // e.g. THURSDAY, 22 OCTOBER
+    text "cmd[update:30000] date '+%^A, %-d %^B'"
+    font "Sans Medium 56"
+    // THEME BEGIN: swaywardlock-date
+    color "#bac2deff"
+    // THEME END: swaywardlock-date
+    position 0 204
+}
+
+label {
+    // user@host. $USER is substituted by the locker; cmd[] with no update
+    // interval runs once at lock time.
+    text "cmd[] echo \"$USER@$(uname -n)\""
+    font "Sans Bold 44"
+    // THEME BEGIN: swaywardlock-footer
+    color "#cdd6f4ff"
+    // THEME END: swaywardlock-footer
+    position 0 -584
+}
