@@ -68,6 +68,14 @@ slots   = 5
 # gates and cargo-test whose scripts may contain it.
 
 [[rule]]
+name    = "nix-build"
+command = ["nixos-rebuild", "nix build", "nix flake check"]
+slots   = 4
+# why: new 2026-12-11. linuxpc moved to NixOS and unclaimed load hit
+# load1 5.1-9.4 (held 0) during dotfiles/system builds; previously only
+# tuicr had a `nix build` rule (4 slots). Tune once 5 clean runs exist.
+
+[[rule]]
 name    = "js-build"
 command = ["npm run build", "npm run typecheck", "npm run lint", "npm ci", "npm install", "npx tsc", "npx tsup", "npx biome"]
 slots   = 2
@@ -142,10 +150,11 @@ slots   = 4
 # a starting guess; tune once report has 5 clean runs.
 [[path."~/hacking/crew/mu".rule]]
 name  = "js-test"
-slots = 2
-# why: 5 -> 2, 2026-11-02: p90 cores 1.3 over 197 clean runs at 5 (p50
-# 1.1); the old 5 came from 8 runs. A 5-slot high waiter at the head of
-# the queue blocked smaller jobs behind it (blocked-idle 22317 slot-s/48 h).
+slots = 4
+# why: 2 -> 4, 2026-12-11: the 84 clean runs at 2 slots hit p90 4.83 cores
+# (overall p90 4.5, suggest 5); 4 gives vitest room without the old 5-slot
+# head-of-line blocking. Earlier 5 -> 2 (2026-11-02) was from 197 runs at 5
+# with p90 1.3 cores.
 
 [path."~/hacking/crew/murmur"]
 [[path."~/hacking/crew/murmur".rule]]
@@ -180,6 +189,15 @@ slots   = 3
 # why: new 2026-10-31. museum 7d: 63 calls, median 39 s, p90 284 s,
 # unclaimed. Plain validate is python checks; `validate reproduce` runs
 # compositors in the oracle container. 3 is a starting guess.
+
+[path."~/hacking/swayward-wm/swaywardgreet"]
+[[path."~/hacking/swayward-wm/swaywardgreet".rule]]
+name    = "greet-gate"
+command = "contrib/gate"
+slots   = 3
+# why: new 2026-12-11. contrib/gate here is cargo fmt/clippy/test/build
+# plus single-process pytest e2e (not swaywardlock's pytest -n auto);
+# previously fell through to global `gate` (6 slots). Tune after 5 runs.
 
 [path."~/hacking/swayward-wm/swaywardlock"]
 # Gate: contrib/gate [--fast|--slow], run inside distrobox swayward-dev (so

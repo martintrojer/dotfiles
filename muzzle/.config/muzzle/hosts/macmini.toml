@@ -10,9 +10,7 @@ slots = 2
 
 [path."~/hacking/vtmux"]
 [[path."~/hacking/vtmux".rule]]
-name  = "vtmux-check"
-slots = 4
-# why: half the budget: two can run, or one plus a harness.
-[[path."~/hacking/vtmux".rule]]
 name  = "cargo-test"
 slots = 3
+# why: vtmux-check override (4) dropped 2026-12-11: config.toml lowered it
+# to 3 on 2026-11-02, so 4 was raising it on the smaller machine.
