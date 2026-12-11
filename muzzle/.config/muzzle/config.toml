@@ -76,6 +76,14 @@ slots   = 4
 # tuicr had a `nix build` rule (4 slots). Tune once 5 clean runs exist.
 
 [[rule]]
+name    = "swift-test"
+command = ["swift test", "swift build"]
+slots   = 4
+# why: new 2026-12-11. SwiftPM builds/tests in ~/hacking/earq fell through
+# grace_s into unmatched-heavy (1 slot): 314 runs (294 clean), run p50/p90
+# 13/46 s, cores p50/p90 1.9/3.9, mem p90 1.1 GB; report suggests 4.
+
+[[rule]]
 name    = "js-build"
 command = ["npm run build", "npm run typecheck", "npm run lint", "npm ci", "npm install", "npx tsc", "npx tsup", "npx biome"]
 slots   = 2
@@ -159,10 +167,17 @@ slots = 4
 [path."~/hacking/crew/murmur"]
 [[path."~/hacking/crew/murmur".rule]]
 name  = "js-test"
-slots = 2
-# why: new 2026-11-03. `npm run check` (typecheck, lint, vitest) took the
-# global 4; report --by repo: p90 1.6 cores over 10 runs (p50 run 28 s).
-# Recheck once report has 5 clean runs.
+slots = 3
+# why: 2 -> 3, 2026-12-11: p90 2.5 cores over 150 clean runs (14d), wait
+# p90 11 s; report suggests 3.
+
+[path."~/hacking/crew/museum"]
+[[path."~/hacking/crew/museum".rule]]
+name    = "museum-check"
+command = "make check"
+slots   = 2
+# why: new 2026-12-11. `make check` fell into unmatched-heavy (21 runs,
+# p50/p90 107/144 s, p90 24 procs/s); 2 slots claims it up front.
 
 [path."~/hacking/swayward-wm"]
 [[path."~/hacking/swayward-wm".rule]]
@@ -282,3 +297,11 @@ slots   = 4
 name  = "tmux-regress"
 match = '(^|[;&|({\n])\s*(sh|bash)\s+\S*regress/'
 slots   = 2
+
+[path."~/dotfiles"]
+[[path."~/dotfiles".rule]]
+name    = "dotfiles-check"
+command = ["make check-*", "nix develop make check-*"]
+slots   = 2
+# why: new 2026-12-11. `make check-all` / `make check-*` fell into
+# unmatched-heavy (32 runs, p50/p90 15/32 s, p90 28 procs/s).
