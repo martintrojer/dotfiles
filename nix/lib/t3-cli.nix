@@ -36,7 +36,7 @@ pkgs.stdenvNoCC.mkDerivation {
   inherit (release) version;
 
   src = pkgs.fetchurl {
-    url = "https://github.com/pingdotgg/t3code/releases/download/v${release.version}/${release.filename}";
+    url = "https://github.com/martintrojer/t3code/releases/download/v${release.version}/${release.filename}";
     inherit (release) sha256;
   };
 

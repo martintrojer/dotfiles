@@ -89,11 +89,11 @@
     # Upstream T3 Code release manifests (version + hashes).
     # `nh os switch -u` / `nix flake update --flake ./nix` bumps both automatically.
     t3code-sums = {
-      url = "file+https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS";
+      url = "file+https://github.com/martintrojer/t3code/releases/latest/download/SHA256SUMS";
       flake = false;
     };
     t3code-release-linux = {
-      url = "file+https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml";
+      url = "file+https://github.com/martintrojer/t3code/releases/latest/download/latest-linux.yml";
       flake = false;
     };
   };

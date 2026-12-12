@@ -32,7 +32,7 @@ let
   pname = "t3code";
 
   src = pkgs.fetchurl {
-    url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-x86_64.AppImage";
+    url = "https://github.com/martintrojer/t3code/releases/download/v${version}/T3-Code-x86_64.AppImage";
     hash = "sha512-${sha512}";
   };
 

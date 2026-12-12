@@ -10,7 +10,6 @@
     "localsend"
     "puremac"
     "rex-app"
-    "t3-code"
     "tailscale-app"
   ];
 }
