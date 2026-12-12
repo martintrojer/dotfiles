@@ -48,11 +48,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796895237,
-        "narHash": "sha256-pLz/8PT3fmZqSB4baDclI/jK3O9yfoGQwPewTQ3DrhQ=",
+        "lastModified": 1797075469,
+        "narHash": "sha256-eu7TtvfmGHzlTVdhCP1Qq+gsNPm9QNj/g77+4V+CAlk=",
         "owner": "mu-crew",
         "repo": "mu",
-        "rev": "725ba1f18fc1cfe5c7ffa4372c1fe29c295f34aa",
+        "rev": "cf886afa27a7dfe32f97018538eeaa084acd905f",
         "type": "github"
       },
       "original": {
@@ -452,25 +452,25 @@
     "t3code-release-linux": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-gr4BdxL5ya6vNW0Fm4D2aSjFAUw9BVcAdO/LUsnu17E=",
+        "narHash": "sha256-9wy12Ep9eHdC2BTiJPF0vKDlEB+YzdkWrsbE2xw+cjs=",
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml"
+        "url": "https://github.com/martintrojer/t3code/releases/latest/download/latest-linux.yml"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml"
+        "url": "https://github.com/martintrojer/t3code/releases/latest/download/latest-linux.yml"
       }
     },
     "t3code-sums": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-0Rce9UfGpEH1ic6h5fqAjBqN4H1HZ5MZeZgSO2aSv2U=",
+        "narHash": "sha256-GnbOvZzzSmsShjyTusnfhT4mBFLgRkd70+WMZOSTGBY=",
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS"
+        "url": "https://github.com/martintrojer/t3code/releases/latest/download/SHA256SUMS"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS"
+        "url": "https://github.com/martintrojer/t3code/releases/latest/download/SHA256SUMS"
       }
     },
     "vtmux": {
