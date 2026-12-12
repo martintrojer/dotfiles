@@ -18,28 +18,7 @@
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs",
-        "vtmux": "vtmux"
-      }
-    },
-    "vtmux": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796208867,
-        "narHash": "sha256-5yHlw7W4xRcFDTVlAvaiac7CMKDEwE11TEAB9jJ8Cx8=",
-        "owner": "martintrojer",
-        "repo": "vtmux",
-        "rev": "436f95fee35f37be0f796f6ab9fe88c51617bf26",
-        "type": "github"
-      },
-      "original": {
-        "owner": "martintrojer",
-        "repo": "vtmux",
-        "type": "github"
+        "nixpkgs": "nixpkgs"
       }
     }
   },
