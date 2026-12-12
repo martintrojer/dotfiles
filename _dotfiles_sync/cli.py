@@ -34,8 +34,8 @@ from .managed_links import (
 from .model import Args, Overwrite, PackageSpec, TaskPolicy
 from .osc7577_hooks import apply_osc7577_hooks, check_osc7577_hooks
 from .private_env import check_private_env_mistakes
-from .repo_checks import check_package_coverage
 from .render_theme import check_greeter_cache, sync_greeter_cache
+from .repo_checks import check_package_coverage
 from .rex_settings import apply_rex_settings, check_rex_settings
 from .sync import run_apply_group, run_check_group
 from .system import active_scopes, detect_system

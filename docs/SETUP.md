@@ -285,7 +285,7 @@ make push ARGS='-b main'     # extra args go through ARGS
 
 **Why a make target and not a pre-push hook.** jj (0.42) has no hook mechanism — no config key, nothing in `jj util config-schema`, nothing in the CLI — and `jj git push` does not run git's client-side hooks, because it pushes through its own git library rather than shelling out to `git`. Verified empirically against a throwaway colocated repo: a `.git/hooks/pre-push` that exits 1 blocks `git push` and is silently ignored by `jj git push`. Since jj is the primary VCS here, a pre-push hook would present as a gate while the command actually used walked straight past it. If jj ever gains hooks, this target becomes a one-line wrapper around one.
 
-The gate can't leak into other repos: it's this repo's Makefile, with no global git config or `core.hooksPath` involved. On Nix hosts, `.envrc` (`direnv allow`) loads the repo dev shell automatically in interactive shells, or you can run `nix develop --command make check-all` directly. The repo shell supplies GNU Make, Python, Ruff, ty, ShellCheck, StyLua, Prettier, Luacheck, vtmux as tmux, zsh, Node/npm, and all repo LSPs offline from `flake.lock`.
+The gate can't leak into other repos: it's this repo's Makefile, with no global git config or `core.hooksPath` involved. On Nix hosts, `.envrc` (`direnv allow`) loads the repo dev shell automatically in interactive shells, or you can run `nix develop --command make check-all` directly. The repo shell supplies GNU Make, Python, Ruff, ty, ShellCheck, StyLua, Prettier, Luacheck, zsh, Node/npm, and all repo LSPs offline from `flake.lock`. `check-tmux-tests` still needs `tmux` on `PATH` (on Nix hosts that is the system `vtmux-as-tmux` from `nix/`, not the root flake).
 
 ### Pinned toolchain
 
