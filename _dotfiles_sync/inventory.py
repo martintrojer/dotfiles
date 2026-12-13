@@ -25,7 +25,6 @@ PACKAGE_GROUPS: Final[tuple[tuple[PackageScope, tuple[str, ...]], ...]] = (
             "grok",
             "jj",
             "local-bin",
-            "murmur",
             "muster",
             "muzzle",
             "nvim",
