@@ -49,11 +49,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797155647,
-        "narHash": "sha256-4Vx4ve0ROsI8kbUszBhE66+1D0gv7JFJ+s4M57eVO3c=",
+        "lastModified": 1797160439,
+        "narHash": "sha256-dxzWps6BLRb6kuvr4jwH1h4kFLKUBPBSmKtpuwYXojI=",
         "owner": "mu-crew",
         "repo": "mu3",
-        "rev": "041773d3f46513707d33b3c5ff6685d098a26c78",
+        "rev": "900ae9543f506e113727fd982f5b5f5d866eb1b0",
         "type": "github"
       },
       "original": {
