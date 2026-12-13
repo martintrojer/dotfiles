@@ -1,7 +1,7 @@
 """Behavior tests for merging osc7577-hook entries into ~/.grok/hooks/hooks.json.
 
 The silent failure: --apply overwriting ~/.grok/hooks/hooks.json and dropping
-mu/muzzle/museum hooks, or duplicating entries on re-run.
+muzzle/museum hooks, or duplicating entries on re-run.
 """
 
 from __future__ import annotations
@@ -27,14 +27,15 @@ class Osc7577HooksTest(unittest.TestCase):
             json.dumps(
                 {
                     "hooks": {
-                        "Stop": [
+                        "PreToolUse": [
                             {
+                                "matcher": "Bash",
                                 "hooks": [
                                     {
                                         "type": "command",
-                                        "command": "mu hook stop grok --timeout 600 || true",
+                                        "command": "muzzle hook grok",
                                     }
-                                ]
+                                ],
                             }
                         ],
                         "SessionStart": [
@@ -63,15 +64,16 @@ class Osc7577HooksTest(unittest.TestCase):
 
         data = json.loads(self.grok_path.read_text(encoding="utf-8"))
         self.assertEqual(
-            data["hooks"]["Stop"],
+            data["hooks"]["PreToolUse"],
             [
                 {
+                    "matcher": "Bash",
                     "hooks": [
                         {
                             "type": "command",
-                            "command": "mu hook stop grok --timeout 600 || true",
+                            "command": "muzzle hook grok",
                         }
-                    ]
+                    ],
                 }
             ],
         )
