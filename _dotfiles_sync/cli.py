@@ -16,6 +16,7 @@ from .external import (
     apply_zsh_plugins,
 )
 from .grok_cli import apply_grok_cli, check_grok_cli
+from .grok_cli_config import apply_grok_cli_config, check_grok_cli_config
 from .grok_config import GROK_CONFIG
 from .integration_checks import (
     check_mu_crew_dotfiles,
@@ -219,6 +220,13 @@ def _build_tasks(
             TaskPolicy(packages=frozenset({"grok"})),
             lambda: GROK_CONFIG.check(target, verbose=verbose, ignore=ignore),
             lambda: GROK_CONFIG.apply(target, verbose=verbose),
+        ),
+        # ~/.cursor/cli-config.json: Grok Build still reads it for approval +
+        # attribution. Not linked (auth/model/caches stay the CLI's).
+        (
+            TaskPolicy(packages=frozenset({"grok"})),
+            lambda: check_grok_cli_config(target, verbose=verbose, ignore=ignore),
+            lambda: apply_grok_cli_config(target, verbose=verbose),
         ),
         (
             TaskPolicy(packages=frozenset({"grok"})),

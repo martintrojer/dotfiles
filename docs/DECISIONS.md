@@ -222,7 +222,7 @@ Used OMZ for years. Audited what it actually did.
 Audited [chezmoi](https://www.chezmoi.io/) against `dotfiles-sync`'s actual responsibilities.
 
 - chezmoi cleanly replaces the boring half (stow driver, conflict UX, OS scoping). `chezmoi diff` is nicer than custom `--check`.
-- chezmoi does **not** solve the hard half: per-skill symlink fan-out into `~/.agents/skills/` doesn't fit the static-target model (drops into `run_onchange_*.sh`, i.e. the same Python under a different roof). Files mutated by other tools don't fit "chezmoi owns the target" either. Today that is `~/.pi/agent/settings.json` and `~/.cursor/cli-config.json`, which `dotfiles-sync` merges key by key (`pi_settings.py`, `cursor_settings.py`); in 2026-04 it was Claude's and Codex's configs.
+- chezmoi does **not** solve the hard half: per-skill symlink fan-out into `~/.agents/skills/` doesn't fit the static-target model (drops into `run_onchange_*.sh`, i.e. the same Python under a different roof). Files mutated by other tools don't fit "chezmoi owns the target" either. Today that is `~/.pi/agent/settings.json` and `~/.cursor/cli-config.json` (Grok Build still reads the latter for approval/attribution), which `dotfiles-sync` merges key by key (`pi_settings.py`, `grok_cli_config.py`); in 2026-04 it was Claude's and Codex's configs.
 - Violates #2 (heavier abstraction), #3 (`dot_`, `executable_`, `symlink_`, `run_onchange_` + Go templates = more concepts), #10 (source tree no longer mirrors `$HOME` shape).
 - Templating, encryption, externals fetcher all unused.
 

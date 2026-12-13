@@ -1,7 +1,8 @@
 # Grok
 
 Grok Build CLI settings and hooks. Nothing in this package is symlinked;
-`dotfiles-sync` manages the two shared files under `~/.grok/`.
+`dotfiles-sync` manages `~/.grok/config.toml`, OSC 7577 hooks, and the agent
+host's `~/.cursor/cli-config.json` keys this repo owns.
 
 ## Binary (unified CLI)
 
@@ -39,6 +40,17 @@ This repo owns keys in `_dotfiles_sync/grok_config.py` (`GROK_CONFIG`):
 `--check` reports drift; `--apply` merges those keys in and leaves the rest
 alone (such as `[models]`). A machine with no `config.toml` yet gets a file
 containing only the owned keys; the CLI fills its defaults on the next launch.
+
+## Agent host (`~/.cursor/cli-config.json`)
+
+Grok Build still reads Cursor's cli-config path for tool approval and git
+attribution. Owned keys in `_dotfiles_sync/grok_cli_config.py`:
+
+- `approvalMode: "unrestricted"` — Run Everything (same as `--force` / `--yolo`)
+- `attribution.attributeCommitsToAgent` / `attributePRsToAgent`: `false` — no
+  Co-authored-by / agent PR attribution injection
+
+`--ignore grok-cli-config` skips the check/apply.
 
 `_dotfiles_sync/osc7577_hooks.py` merges
 `$HOME/.local/share/mu-crew-dotfiles/grok/osc7577` into `~/.grok/hooks/hooks.json`
