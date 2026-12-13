@@ -29,11 +29,11 @@ TPM: Final[tuple[str, str, str]] = (
 )
 TPM_DEST: Final[Path] = Path(".tmux/plugins/tpm")
 
-# mu-crew/dotfiles: the tmux wiring shared by mu, murmur and mule (focus hooks,
-# picker/dash/side-panel/workstream keys, agent glyph and pill formats,
-# @mu_crew_host_color).
-# .tmux.conf sources tmux/mu-crew.conf from this clone. Same model as the zsh
-# plugins: bump the ref and re-run dotfiles-sync --apply.
+# mu-crew/dotfiles: shared tmux/Rex wiring for murmur, muster, and muzzle
+# (focus hooks, session/agent pickers, dash/side-panel, window glyphs,
+# muzzle pill, @mu_crew_host_color). .tmux.conf sources tmux/mu-crew.conf
+# from this clone. Same model as the zsh plugins: bump the ref and re-run
+# dotfiles-sync --apply.
 MU_CREW_DOTFILES: Final[tuple[str, str, str]] = (
     "mu-crew-dotfiles",
     "https://github.com/mu-crew/dotfiles",

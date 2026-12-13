@@ -56,7 +56,7 @@ From your current `tmux/.tmux.conf`:
 - Vim split to tmux pane movement comes from `christoomey/vim-tmux-navigator`.
 - CPU, RAM (a pressure score on macOS) and uptime come from mu-crew's poller: one background loop writes them into tmux options, and the segments are pure formats with warn and high levels.
 - Agent state (`working / waiting / done / blocked / error / crashed / idle`) is owned by [murmur](https://github.com/mu-crew/murmur), an installed tool; mu-crew/dotfiles renders it and this package places it. See [AI Agent Attention](#ai-agent-attention).
-- Window labels use the active pane's `@mu_agent` name, else vtmux's `pane_program_app` (for `pi`, the session name from the pane title `π - <name> - <dir>`, cut to 24 columns), else an editor's command, else a meaningful title (not empty, the hostname, or path-shaped), else the cwd basename for shells or the command otherwise, through the pure tmux format `@win_label`.
+- Window labels use vtmux's `pane_program_app` (for `pi`, the session name from the pane title `π - <name> - <dir>`, cut to 24 columns), else an editor's command, else a meaningful title (not empty, the hostname, or path-shaped), else the cwd basename for shells or the command otherwise, through the pure tmux format `@win_label`.
 - No murmur fleet pill in `status-right`: agent attention lives in T3 Code. The bar keeps PREFIX, the muzzle pill, CPU/RAM/uptime probes, and the hostname.
 
 ## Status bar layout
@@ -196,12 +196,6 @@ so `running`, `done`, and crash detection are real rather than inferred.
 
 Other harnesses can report attention with `murmur notify`; mu-crew/dotfiles
 carries hook snippets for them. This repo wires none.
-
-mu-managed pi panes (`MU_MANAGED_AGENT=1`) clear on `agent_end` rather than
-showing `done`, and murmur records them as `driver = orchestrated` so pick and
-dash hide the crew by default (`ctrl-a` / `--all` reveals them). mu consumes
-those completions itself, so a sticky "finished, unseen" badge is noise nobody
-is expected to acknowledge.
 
 ### Setup
 

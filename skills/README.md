@@ -35,10 +35,10 @@ skill-specific ones, extracted from the calls actually made during the
    Karpathy's *Surgical Changes* became six lines in `ponytail`; `grill-me`'s
    two good habits became two bullets in `brainstorm`.
 6. **Usage is evidence, not ground truth.** Load rates track the model: on the
-   same project and briefs, mu workers on gpt-5.6-sol loaded `ponytail` in 96%
+   same project and briefs, workers on gpt-5.6-sol loaded `ponytail` in 96%
    of sessions and claude-opus-5-5 in 1% (`verification-before-completion`:
    89% vs 0%). Many loads are not a person asking either: 73% of gpt-5.6-sol's
-   direct `ponytail` loads were mu reviewer panes. So split counts by model and
+   direct `ponytail` loads were reviewer panes. So split counts by model and
    by worker/delegate/interactive, and keep a skill for an effect you can see in
    the sessions, not for its load count. The data is the museum archive of every
    pi session (the `museum` skill, from the `npm:@mu-crew/museum` pi package); `usage-audit.py` below counts it.
@@ -152,7 +152,7 @@ skills and the sessions doing the counting.
 
 | Skill | Trigger | Description |
 |-------|---------|-------------|
-| `/skill:brainstorm` | "brainstorm", "design a feature", "think through an idea" | Work a decision tree in dependency-ordered rounds, then write an approved spec at `docs/specs/`. A fresh-delegate builder check reads the spec before handover. Hard gate: no code before the user approves a design. Skip genuine one-liners with no design question. Turns the approved spec into a mu task DAG; carries the planning rules mu 4.2 dropped with `recipes/plan.md` |
+| `/skill:brainstorm` | "brainstorm", "design a feature", "think through an idea" | Work a decision tree in dependency-ordered rounds, then write an approved spec at `docs/specs/`. A fresh-delegate builder check reads the spec before handover. Hard gate: no code before the user approves a design. Skip genuine one-liners with no design question. Long multi-phase work after the spec goes to `mu3` |
 
 ### Version Control
 
@@ -183,7 +183,7 @@ skills and the sessions doing the counting.
 
 | Skill | Trigger | Description |
 |-------|---------|-------------|
-| `/skill:council` | Explicit "council", "debate", "multi-agent debate", "multiple expert perspectives" | Multi-agent collaborative-adversarial debate with visible transcripts. For choosing among many candidates or attacking findings, mu's `tournament` / `refute` recipes fit better |
+| `/skill:council` | Explicit "council", "debate", "multi-agent debate", "multiple expert perspectives" | Multi-agent collaborative-adversarial debate with visible transcripts. For choosing among many candidates or attacking findings, `/mu3-tournament` / `/mu3-review` fit better |
 
 ### Simplicity
 
@@ -196,16 +196,16 @@ skills and the sessions doing the counting.
 ### superpowers — the orchestration half
 
 `obra/superpowers` ships 14 skills. Four are here; the rest are skipped, and
-most of them for one reason: **they are an orchestration stack, and `mu` is the
+most of them for one reason: **they are an orchestration stack, and `mu3` is the
 orchestrator on this machine.**
 
 | Skipped | Why |
 |---------|-----|
-| `subagent-driven-development` (503 lines) | Fresh-subagent-per-task with two-stage review gates. That is exactly `mu`'s `implement → review → address → ship` DAG, but expressed as prose the agent has to hand-execute rather than a tool with a real task graph, workspaces, and cherry-pick flow |
-| `dispatching-parallel-agents` | Parallel fanout over independent tasks — `mu`'s parallel tracks, with automatic diamond-merge |
-| `requesting-code-review` | A reviewer-subagent prompt template. `mu` spawns `reviewer-N` roles directly |
-| `executing-plans` | Superseded by `brainstorm`'s spec-to-DAG handoff to mu. Its own text says to prefer `subagent-driven-development` when subagents exist |
-| `using-git-worktrees` | `mu` manages per-agent workspaces itself; this repo is jj-first, and the skill is git-only |
+| `subagent-driven-development` (503 lines) | Fresh-subagent-per-task with two-stage review gates. That is `mu3`'s implement → review → land flow as prose instead of a unit DAG with gates and landing proof |
+| `dispatching-parallel-agents` | Parallel fanout over independent tasks — `mu3` waves / parallel units |
+| `requesting-code-review` | A reviewer-subagent prompt template. `mu3` / T3 `delegate_task` spawn review runs directly |
+| `executing-plans` | Superseded by `brainstorm`'s handoff toward `mu3` for multi-phase work. Its own text says to prefer `subagent-driven-development` when subagents exist |
+| `using-git-worktrees` | `mu3` / T3 own worktree isolation; this repo is jj-first, and the skill is git-only |
 | `finishing-a-development-branch` | Git-branch-and-PR integration flow. Doesn't fit a jj working-copy model |
 | `using-superpowers` | Bootstrap telling the agent how to find superpowers skills. Pi discovers `~/.agents/skills/` natively |
 | `writing-skills` (679 lines) | Meta-skill for authoring skills. Real, but 679 lines of context for something done a few times a year — read it from `~/hacking/superpowers/` when actually writing one |
@@ -213,8 +213,8 @@ orchestrator on this machine.**
 The kept four (`test-driven-development`, `systematic-debugging`,
 `receiving-code-review`, `verification-before-completion`) share a property: all
 are **single-agent discipline**. They change how one agent behaves in one
-context, need no dispatch primitive, and so compose with `mu` instead of
-competing with it — including inside a `mu` worker pane.
+context, need no dispatch primitive, and so compose with `mu3` instead of
+competing with it — including inside a delegated worker.
 
 ### Surveyed and skipped (2026-08)
 
@@ -276,15 +276,14 @@ Upstream `JuliusBrussee/caveman` also ships `ultracave` (upstream measures 35% f
 
 - **`execute-plan`** (2026-08) — never invoked in any recorded session, and its
   batching section assumed a `Task` subagent tool pi doesn't have. `brainstorm`
-  now turns the approved spec into a mu task DAG.
-- **`tmux`** (2026-08) — driving agents in tmux panes is `mu`'s job now, and the
+  hands long multi-phase work to `mu3`.
+- **`tmux`** (2026-08) — driving agent crews is `mu3`'s job in T3 now, and the
   remaining niche (interactive REPL/debugger scraping) had zero recorded uses.
   Recoverable from git history if the REPL case comes back.
 - **`caveman`** (2026-10) — no real use in the museum archive, and the only
   other user had removed it (panel H3, `~/.local/share/skills-panel-2026-10-07/VERDICTS.md`).
 - **`write-plan`** (2026-10) — never requested by a user; its loads were
-  `brainstorm` handoffs and worker reflex. `brainstorm` now hands off to mu's
-  `recipes/plan.md` (panel H3). mu 4.2 dropped that recipe; its planning rules
-  now live in `brainstorm`'s *Next step*.
+  `brainstorm` handoffs and worker reflex. Planning rules live in
+  `brainstorm`'s *Next step*; long crews go to `mu3`.
 - **`test-reviewer`** (2026-10) — merged into `code-reviewer`'s Tests section;
   the two loaded together in 1761/1813 sessions (panel H3).

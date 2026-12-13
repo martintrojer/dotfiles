@@ -4,7 +4,7 @@ Temporary bridge until Grok Build ships native OSC 7577 support (it already
 emits OSC 7501 natively). The hook itself lives in mu-crew/dotfiles
 (`grok/osc7577`); remove this module once native support lands.
 
-~/.grok/hooks/hooks.json is shared with other tools (mu, muzzle, museum), so it
+~/.grok/hooks/hooks.json is shared with other tools (muzzle, museum), so it
 is not linked. --check reports missing entries and --apply appends missing
 matcher groups, leaving every other event and hook intact.
 """

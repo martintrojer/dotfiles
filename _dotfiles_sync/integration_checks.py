@@ -202,10 +202,10 @@ def _tmux_server_path() -> str | None:
 def check_murmur(target: Path, *, verbose: bool, ignore: set[str]) -> bool:
     """Verify murmur is installed and initialised.
 
-    The tmux package uses it for agent state through mu-crew/dotfiles: murmur
-    publishes the @murmur_* options the glyphs and pill read, `prefix + a` runs
-    `murmur pick`, and three focus hooks call `murmur clear`. A missing binary
-    leaves the pill empty, while the picker reports that murmur is unavailable
+    The tmux package uses it for pane agent state through mu-crew/dotfiles:
+    window/pane glyphs, `prefix + a` / muster agents, and focus hooks that
+    call `murmur clear`. The status-bar fleet pill is gone (T3 owns that). A
+    missing binary leaves glyphs empty; the picker reports murmur unavailable
     and the focus hooks safely no-op.
 
     Nix (`nix/lib/cli-packages.nix`) installs `@mu-crew/murmur`, while
@@ -236,8 +236,8 @@ def check_murmur(target: Path, *, verbose: bool, ignore: set[str]) -> bool:
     if not on_own_path and not reachable_from_tmux:
         print_header()
         LOGGER.warning(
-            f"MISSING: murmur is not on PATH; tmux agent state is dead "
-            f"(npm i -g @mu-crew/murmur, then murmur init) (--ignore {issue_id})"
+            f"MISSING: murmur is not on PATH; tmux pane agent state is dead "
+            f"(nix crew package / crew-init, then murmur init) (--ignore {issue_id})"
         )
         return True
 
@@ -247,7 +247,7 @@ def check_murmur(target: Path, *, verbose: bool, ignore: set[str]) -> bool:
         print_header()
         LOGGER.warning(
             f"UNREACHABLE: murmur is on your PATH but not the tmux server's; "
-            f"status and focus hooks no-op; picker reports it unavailable "
+            f"focus hooks and pane glyphs no-op; picker reports it unavailable "
             f'(tmux kill-server, or tmux setenv -g PATH "$PATH") '
             f"(--ignore {issue_id})"
         )

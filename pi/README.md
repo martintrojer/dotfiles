@@ -34,9 +34,8 @@ ships no pi extension. `crew-init` runs `mu3 init` for skills/prompts.
 - On `agent_end`: clears if the pane is focused, otherwise `done`.
 - On `session_shutdown`: clears, awaited — without it the last stored row is a
   `working` row whose pid is about to die, and a clean exit reads as a crash.
-- Under a managed orchestrator agent (`MU_MANAGED_AGENT=1`) it always clears,
-  and records the agent as `driver = orchestrated` so surfaces can hide the
-  crew by default.
+- Under a managed orchestrator agent it may clear and record
+  `driver = orchestrated` so surfaces can hide the crew by default.
 
 Sets the tmux option first and appends to the log second, so the status bar
 never waits on a fold. No-ops when murmur is absent or uninitialised.
@@ -126,7 +125,7 @@ Extraction prefers a small/fast model, falls back through ranked candidates (inc
 
 Uses a small/fast model to generate a short friendly title for the current session, then persists it with pi's built-in session-name mechanism so `/resume` shows it instead of the first prompt.
 
-Auto-naming runs in the background after a turn settles, so it never slows the turn: an unnamed session is named after its first turn with a reply, which keeps sessions killed by SIGHUP or a crash from coming back nameless. A name the extension set is refreshed as the session grows (at 10 prompts, then 3x the count it was named at: 30, 90, ...), and the model is asked to keep it unless the goal has clearly moved. Each generated name is recorded in a `namesession` custom entry; a name that doesn't match the record came from `/name` or `--name` and is never overwritten. The shutdown path (`/new`, `/resume`, `/fork`, quit; not `/reload`) only names sessions still unnamed. mu workers and delegates (`MU_MANAGED_AGENT=1` without `MU_ORCHESTRATOR=1`) are never named.
+Auto-naming runs in the background after a turn settles, so it never slows the turn: an unnamed session is named after its first turn with a reply, which keeps sessions killed by SIGHUP or a crash from coming back nameless. A name the extension set is refreshed as the session grows (at 10 prompts, then 3x the count it was named at: 30, 90, ...), and the model is asked to keep it unless the goal has clearly moved. Each generated name is recorded in a `namesession` custom entry; a name that doesn't match the record came from `/name` or `--name` and is never overwritten. The shutdown path (`/new`, `/resume`, `/fork`, quit; not `/reload`) only names sessions still unnamed.
 
 - `/namesession` — generate/replace a title from the current transcript (stays auto-refreshable)
 - `/namesession auth cleanup` — optional hint to steer the title

@@ -46,7 +46,7 @@ command = ["npm test", "npm run test*", "npm run check", "vitest", "node node_mo
 slots   = 4
 # why: vitest suites; `npm run check` is murmur's gate (typecheck, lint,
 # test). 5 -> 4 globally, 2026-10-31: p90 3.3 cores over 89 clean runs
-# (7d). mu keeps 5 in its path table below.
+# (7d).
 
 [[rule]]
 name    = "cargo-test"
@@ -89,7 +89,7 @@ command = ["npm run build", "npm run typecheck", "npm run lint", "npm ci", "npm 
 slots   = 2
 # why: new 2026-10-31. tsup/tsc/biome in the crew TS repos ran unclaimed
 # (museum 7d: 168 `npm run build` and 134 `npm run typecheck` calls >30 s,
-# mostly mu workers). tsc is single-threaded plus its watcher; 2 is a
+# mostly agent workers). tsc is single-threaded plus its watcher; 2 is a
 # guess to tune once 5 clean runs exist. After js-test so a chain that
 # also runs tests claims the test weight.
 
@@ -127,42 +127,14 @@ slots = 2
 # why: only the pi extension's node tests; p90 1.3 cores over 35 clean
 # runs (report --by repo 2026-10-31).
 
-[path."~/hacking/crew/mu"]
-[[path."~/hacking/crew/mu".rule]]
-name  = "js-build"
+[path."~/hacking/crew/mu3"]
+[[path."~/hacking/crew/mu3".rule]]
+name  = "cargo-test"
 slots = 4
-# why: 2 -> 4, 2026-11-27: p90 4.0 cores over 213 clean runs (7d).
-[[path."~/hacking/crew/mu".rule]]
-name  = "gate"
-slots = 3
-# why: 6 -> 3, 2026-11-27: p90 2.9 cores over 54 clean runs (7d); at 6 one
-# gate held more than half the 10-slot laptop budget.
-[[path."~/hacking/crew/mu".rule]]
-name    = "mu-eval"
-command = ["npm run eval"]
-slots   = 3
-# 2026-11-09: `node tools/eval/main.ts` dropped. Since crew-hill2 f_eval_muzzle
-# (mu d9acd750) the rig claims per row itself (probe 1, guess 1, aut 2,
-# design 2 slots); an outer claim made those nested and claim nothing.
-# why: new 2026-10-31. The black-box eval rig builds a surface and runs mu
-# with scripted faux pis; museum 7d: 158 calls >30 s, median 240 s, p90
-# 1081 s, all unclaimed. 3 is a starting guess; tune from report.
-# `npm run eval` (the package script) added 2026-11-03: it matched nothing.
-[[path."~/hacking/crew/mu".rule]]
-name    = "mu-smoke-lease"
-command = "scripts/smoke-lease.sh"
-slots   = 4
-# why: new 2026-11-04. The lease smoke builds mule (cargo build --release)
-# and mu (npm run build), then drives a loopback sshd and real mule; it
-# matched nothing, though its cargo build alone takes cargo-test's 3. 4 is
-# a starting guess; tune once report has 5 clean runs.
-[[path."~/hacking/crew/mu".rule]]
-name  = "js-test"
-slots = 4
-# why: 2 -> 4, 2026-12-11: the 84 clean runs at 2 slots hit p90 4.83 cores
-# (overall p90 4.5, suggest 5); 4 gives vitest room without the old 5-slot
-# head-of-line blocking. Earlier 5 -> 2 (2026-11-02) was from 197 runs at 5
-# with p90 1.3 cores.
+# why: starting guess from muzzle/vtmux cargo-test weights; tune from report.
+[[path."~/hacking/crew/mu3".rule]]
+name  = "nix-build"
+slots = 2
 
 [path."~/hacking/crew/murmur"]
 [[path."~/hacking/crew/murmur".rule]]

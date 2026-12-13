@@ -96,13 +96,6 @@ def test_window_label(pane: str) -> None:
     command, host = info("#{pane_current_command}"), info("#{host}")
     path_base = info("#{b:pane_current_path}")
 
-    tmux("set", "-p", "-t", pane, "@mu_agent", "agent task")
-    tmux("select-pane", "-t", pane, "-T", "π - Fix Auth - repo")
-    expect("mu agent name wins over a pi title", label(), "agent task")
-    tmux("set", "-p", "-t", pane, "@mu_agent", "Refactor Auth Middleware Flow")
-    expect("long mu agent name is cut to 24", label(), "Refactor Auth Middleware…")
-    tmux("set", "-pu", "-t", pane, "@mu_agent")
-
     # A named pi session titles its pane `π - <name> - <dir>`; the label strips
     # it from the title alone. An unnamed `π - <dir>` shows plain `pi` only when
     # vtmux's pane_program_app says so, which needs an OSC 7501 emitter, so that

@@ -42,7 +42,7 @@ containing only the owned keys; the CLI fills its defaults on the next launch.
 
 `_dotfiles_sync/osc7577_hooks.py` merges
 `$HOME/.local/share/mu-crew-dotfiles/grok/osc7577` into `~/.grok/hooks/hooks.json`
-without touching hooks registered by `mu`, `muzzle`, or `museum`. The bridge
+without touching hooks registered by `muzzle` or `museum`. The bridge
 itself (and its tests) lives in `mu-crew/dotfiles` (`grok/osc7577`), cloned by
 `dotfiles-sync` at the pin in `_dotfiles_sync/pins.py`. When `$OSC7577_TOKEN` is
 set, it emits signed OSC 7577 resume records on `SessionStart` /

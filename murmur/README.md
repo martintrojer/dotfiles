@@ -1,10 +1,10 @@
 # murmur
 
-Config for [murmur](https://github.com/mu-crew/murmur), the agent-state tool behind the tmux status bar (see [`tmux/README.md`](../tmux/README.md#ai-agent-attention)).
+Config for [murmur](https://github.com/mu-crew/murmur), the agent-state tool for terminal panes (see [`tmux/README.md`](../tmux/README.md#ai-agent-attention)). Daily agent attention lives in T3 Code; murmur still covers pane state, dash, and sounds.
 
 ## Sounds
 
-`.config/murmur/on-attention` is murmur's attention hook. It plays one sound per event instead of a desktop notification; the tmux pill and `murmur dash` already show who needs you. The sound rises with severity:
+`.config/murmur/on-attention` is murmur's attention hook. It plays one sound per event instead of a desktop notification; `murmur dash` shows who needs you. The sound rises with severity:
 
 | Kind | macOS (`afplay`, `/System/Library/Sounds`) | Linux (`pw-play`, sound-theme-freedesktop) |
 |---|---|---|

@@ -254,28 +254,14 @@ to start building.
 
 ## Next step
 
-<!-- local: mu 4.2 dropped recipes/plan.md; its rules that no shipped recipe
-     carries live here. Paths go through the mu skill, not a fixed install dir. -->
+<!-- local: after classic mu, multi-phase work goes through mu3 in T3 Code. -->
 
-Once the spec is approved, turn it into a mu task DAG. Load the `mu` skill and
-write each task note as its `recipes/brief.md`. The DAG is the plan: no
-separate plan file unless the user asks for one.
-
-1. **Gates first.** A new repo gets its `## Gates` before any work task
-   (`recipes/test-health.md`, *Gate contract*).
-2. **Root task.** `task_0` holds the goal, the architecture in two or three
-   sentences, and the spec's global constraints verbatim. Every task is
-   blocked by it; close it at once.
-3. **Size.** A task is the smallest unit that carries its own verification
-   and is worth a review: split only where a reviewer could reject one task
-   and accept its neighbour.
-4. **Interfaces.** Each brief adds `INTERFACES: Consumes / Produces` with the
-   exact names its neighbours use. Workers see only their own task.
-5. **Real edges only.** Block A by B when A consumes what B produces, or both
-   edit the same files. Plan order is not a dependency.
-6. **Review and close.** Each shipping unit gets a review gate
-   (`recipes/adversarial-review.md`); each milestone ends on a test-health
-   task.
+Once the spec is approved, for anything bigger than a one-shot: load the
+`mu3` skill (or `/mu3-ultracode`) and drive a workstream. The unit DAG is
+the plan — no separate plan file unless the user asks for one. Use
+`mu3`'s brief / test-health / adversarial-review recipes for worker
+prompts and gates. Small approved specs can go straight to implementation
+with a single `delegate_task` (or in-context) instead.
 
 Done when every spec requirement maps to a task, no note holds a placeholder
 ("TBD", "similar to task 3"), every claim-making brief has a refuter verdict,

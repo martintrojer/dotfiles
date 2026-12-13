@@ -40,8 +40,6 @@ import {
 const TRANSCRIPT_BUDGET = 12000;
 const AUTO_NAME_TIMEOUT_MS = 15000;
 const SHUTDOWN_REASONS = new Set(["quit", "new", "resume", "fork"]);
-const MU_WORKER = process.env.MU_MANAGED_AGENT === "1" && process.env.MU_ORCHESTRATOR !== "1";
-
 /** Resolve to `job`'s result, or false once `signal` aborts, whichever comes first. */
 function bounded(job: Promise<boolean>, signal: AbortSignal | undefined): Promise<boolean> {
 	if (!signal) return job;
@@ -180,8 +178,6 @@ export default function (pi: ExtensionAPI) {
 			if (!ran && inFlight) ctx.ui.notify("Session naming already in progress.", "info");
 		},
 	});
-
-	if (MU_WORKER) return;
 
 	// Fire and forget: the handler returns at once, failures are swallowed.
 	pi.on("agent_settled", (_event, ctx) => {
