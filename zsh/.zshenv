@@ -50,7 +50,3 @@ if [ -d "$HOME/.local/bin" ]; then
     *) export PATH="$HOME/.local/bin:$PATH" ;;
   esac
 fi
-
-# mu sync folder. zshenv so SSH and other non-interactive zsh see it;
-# an unset MU_SYNC_DIR turns mu sync off.
-export MU_SYNC_DIR="$HOME/.local/share/mu-sync"

@@ -405,7 +405,6 @@ class GeneratedGlyphRegionTests(unittest.TestCase):
         "fuzzel-media-glyphs",
         "fuzzel-power-glyphs",
         "pi-glyphs",
-        "solo-glyphs",
         "tmux-mu-crew-glyphs",
         "waybar-caffeinate-glyph",
         "waybar-issue-glyphs",

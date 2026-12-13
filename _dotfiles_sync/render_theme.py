@@ -177,10 +177,6 @@ CONSUMERS: tuple[Consumer, ...] = (
         repo("pi/.pi/agent/extensions/_lib.ts"),
         ("pi-glyphs",),
     ),
-    Consumer(
-        repo("local-bin/.local/bin/solo"),
-        ("solo-glyphs",),
-    ),
 )
 
 

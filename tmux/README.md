@@ -88,7 +88,6 @@ Repo-defined bindings in the current `tmux/.tmux.conf`:
 - `prefix` + `w`: built-in tmux session-window tree picker; window rows show the status-bar label (`@win_label`, so a named pi session reads its name), as does `prefix` + `S`
 - `prefix` + `a`: `muster` agents view, across every machine murmur peers with;
   enter jumps local or remote. For a live fleet view run `murmur dash` in a pane (see [AI Agent Attention](#ai-agent-attention))
-- `prefix` + `P`: `pi-restore` popup, relaunch a lost or starred pi session (see [pi/README.md](../pi/README.md#restore--bring-back-lost-pi-sessions))
 - `prefix` + `Ctrl-g`: cheatsheet popup
 - mouse click on the left status session block: opens the tmux session picker
 - built-in menus, prompts, and popups use Mocha background/foreground colors with a sky selection highlight

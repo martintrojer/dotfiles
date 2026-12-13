@@ -40,7 +40,6 @@ Ghostty's opacity and blur have no Rex key. The fade modes seen in the app are `
 | `cmd+b` `l` | Previous window in same session (`focus_history.reverse`) | `prefix` + `l` |
 | `cmd+b` `G` | Open `murmur` dash (`mu-crew`) | `prefix` + `G` |
 | `cmd+b` `T` | Rename session from focused pane's cwd (`mu-crew`) | `prefix` + `T` |
-| `cmd+b` `P` | Open `pi-restore` fzf picker in an 80% floating layer | `prefix` + `P` |
 | `cmd+b` `r` | Cycle horizontal split width `1/3 → 1/2 → 2/3` | `prefix` + `r` |
 | `cmd+b` `R` | Reload `~/.config/rex/init.lua` (`server.config_reload`) | `prefix` + `R` |
 | `cmd+b` `z` | Toggle zoom on focused pane (`session.zoom_block`) | `prefix` + `z` |

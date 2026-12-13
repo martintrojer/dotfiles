@@ -42,7 +42,6 @@ local path_dirs = {
 	"/opt/homebrew/bin",
 	"/usr/local/bin",
 }
-local full_path = table.concat(path_dirs, ":") .. ":/usr/bin:/bin:/usr/sbin:/sbin"
 
 -- mu-crew leader (`cmd+b`, mirroring tmux `ctrl+b` while leaving `ctrl+b` free
 -- for nested tmux): binds s (muster sessions), a (muster agents), G (murmur
@@ -55,46 +54,6 @@ if ok then
 	crew.setup({ key = false, path = path_dirs })
 end
 
--- Leader + P (`cmd+b` then `P`): pi-restore fzf picker in an 80% floating
--- layer, matching vtmux's `prefix + P` and mu-crew's `mu_crew_leader`.
--- Checks --rows first so an empty list doesn't flash a layer.
-local pi_restore = home .. "/.local/bin/pi-restore"
-rex.action({
-	name = "pi_restore",
-	title = "Restore Pi Session…",
-	description = "Open the pi-restore fzf picker in a floating layer.",
-	keywords = "pi restore session star picker resume",
-	run = function(ctx)
-		if ctx.server then
-			error("pi-restore is local only", 0)
-		end
-		local r, err = rex.exec({ pi_restore, "--rows" }, { env = { PATH = full_path }, timeout = 5 })
-		if r == nil then
-			error("pi-restore: " .. tostring(err), 0)
-		end
-		if not r.ok then
-			error("pi-restore: " .. (r.stderr or ("exit " .. tostring(r.code))), 0)
-		end
-		if not r.stdout:match("%S") then
-			return
-		end
-		local layer, lerr = rex.call("session.new_layer", {
-			session_id = ctx.session_id,
-			bounds = { 0.1, 0.1, 0.8, 0.8 },
-			focus = true,
-			layout = rex.layout.block({
-				flavor = "com.superlogical.terminal.shell",
-				label = "pi-restore",
-				options = {
-					command = { "/bin/sh", "-c", 'export PATH="$0"; exec "$1"', full_path, pi_restore },
-				},
-			}),
-		})
-		if type(layer) ~= "table" then
-			error("pi-restore layer: " .. tostring(lerr), 0)
-		end
-	end,
-})
 -- Flip back and forth between the two most recently focused locations across
 -- any tab, session, or host (`cmd+g`, and `cmd+b g` via mu_crew_leader).
 -- Rex's `focus_history.reverse` is per-server, so it cannot cross hosts; Rex's
@@ -318,7 +277,6 @@ rex.action({
 })
 
 if ok then
-	rex.bind("mu_crew_leader/shift+p", "pi_restore")
 	rex.bind("mu_crew_leader/g", "last_visited")
 	rex.bind("mu_crew_leader/l", "last_window")
 	rex.bind("mu_crew_leader/r", "cycle_pane_width")

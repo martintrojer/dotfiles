@@ -43,8 +43,6 @@ export HISTSIZE=1048576
 # GPG configuration
 [[ -n "${TTY:-}" ]] && export GPG_TTY="$TTY"
 
-# MU_SYNC_DIR is set in ~/.zshenv so non-interactive zsh (SSH) sees it too.
-
 # Silence direnv's normal load/export chatter (RPROMPT shows the direnv glyph;
 # errors still print).
 export DIRENV_LOG_FORMAT=""

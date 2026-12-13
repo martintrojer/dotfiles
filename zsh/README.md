@@ -35,7 +35,7 @@ Do not add these local files to `.gitignore`; the point is that they live outsid
 ## Layout
 
 ```
-.zshenv                — PATH for every zsh, including SSH; MU_SYNC_DIR
+.zshenv                — PATH for every zsh, including SSH
 .zshrc                 — slim interactive shell config (~110 lines)
 .zsh/
   exports.zsh          — PATH, EDITOR, HISTCONTROL, PAGER/LESS, TERM fallbacks

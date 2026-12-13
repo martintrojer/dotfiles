@@ -96,7 +96,6 @@ Files with `THEME BEGIN ... THEME END` markers, owned by the renderer:
 | `fuzzel/.config/fuzzel/fuzzel.ini` | `fuzzel-colors` |
 | `btop/.config/btop/themes/current.theme` | `btop-colors` |
 | `eza/.config/eza/theme.yml` | `eza-colors` |
-| `local-bin/.local/bin/solo` | `solo-glyphs` |
 | `sway/.config/sway/scripts/lock-screen` | `lock-screen-fallback-color` |
 | `swaywardlock/.config/swaywardlock/config.kdl` | `swaywardlock-fallback-color`, `swaywardlock-clock`, `swaywardlock-date`, `swaywardlock-ring`, `swaywardlock-footer` |
 | `sway/.config/sway/scripts/session-wallpaper` | `session-wallpaper-fallback-color` |

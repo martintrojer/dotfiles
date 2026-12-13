@@ -1,8 +1,4 @@
-"""Non-interactive zsh must export MU_SYNC_DIR.
-
-mu treats an unset MU_SYNC_DIR as sync off. SSH and `zsh -c` load .zshenv
-and skip .zshrc, so the export has to live in .zshenv.
-"""
+"""Non-interactive zsh loads .zshenv (SSH and `zsh -c` skip .zshrc)."""
 
 from __future__ import annotations
 
@@ -19,25 +15,6 @@ NIXOS_SW_BIN = Path("/run/current-system/sw/bin")
 
 
 class ZshenvTests(unittest.TestCase):
-    @unittest.skipUnless(ZSH, "requires zsh")
-    def test_noninteractive_zsh_exports_mu_sync_dir(self) -> None:
-        assert ZSH is not None
-        with TemporaryDirectory() as tmp:
-            home = Path(tmp)
-            (home / ".zshenv").write_text((REPO / "zsh/.zshenv").read_text())
-            result = subprocess.run(
-                [ZSH, "-c", 'print -r -- "$MU_SYNC_DIR"'],
-                env={
-                    "HOME": str(home),
-                    "ZDOTDIR": str(home),
-                    "PATH": "/usr/bin:/bin",
-                },
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-        self.assertEqual(result.stdout.strip(), str(home / ".local/share/mu-sync"))
-
     @unittest.skipUnless(ZSH, "requires zsh")
     @unittest.skipUnless(
         NIXOS_SW_BIN.is_dir(),
