@@ -162,6 +162,11 @@ in
   security.pam.services.swaylock = { };
   security.pam.services.swaywardlock = { };
 
+  # Secret Service backend for Electron safeStorage (e.g. T3 Code desktop paired
+  # environments on Sway/Swayward), auto-unlocked at greetd login.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
   # Audio & desktop portals
   security.rtkit.enable = true;
   services.pipewire = {
