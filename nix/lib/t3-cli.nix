@@ -1,19 +1,20 @@
 { inputs, pkgs }:
 
 let
-  archBySystem = {
-    x86_64-linux = "x64";
-    aarch64-linux = "arm64";
+  targetBySystem = {
+    x86_64-linux = "linux-x64";
+    aarch64-linux = "linux-arm64";
+    aarch64-darwin = "darwin-arm64";
   };
 
   system = pkgs.stdenv.hostPlatform.system;
-  arch = archBySystem.${system} or (throw "t3-cli: unsupported system ${system}");
+  target = targetBySystem.${system} or (throw "t3-cli: unsupported system ${system}");
 
   lines = pkgs.lib.splitString "\n" (builtins.readFile inputs.t3code-sums);
   parseLine =
     line:
     let
-      m = builtins.match "^([0-9a-f]{64})[[:space:]]+\\*?(t3-([0-9][^[:space:]]*)-linux-${arch}\\.tar\\.gz)$" line;
+      m = builtins.match "^([0-9a-f]{64})[[:space:]]+\\*?(t3-([0-9][^[:space:]]*)-${target}\\.tar\\.gz)$" line;
     in
     if m == null then
       null
@@ -29,7 +30,7 @@ let
     if matches != [ ] then
       builtins.head matches
     else
-      throw "t3-cli: no linux-${arch} entry found in t3code-sums";
+      throw "t3-cli: no ${target} entry found in t3code-sums";
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "t3-cli";
@@ -40,10 +41,14 @@ pkgs.stdenvNoCC.mkDerivation {
     inherit (release) sha256;
   };
 
-  nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-  buildInputs = [ pkgs.stdenv.cc.cc.lib ];
+  nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    pkgs.autoPatchelfHook
+  ];
+  buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    pkgs.stdenv.cc.cc.lib
+  ];
   # Optional GPU/musl prebuilds shipped inside node_modules are unused on glibc/headless hosts.
-  autoPatchelfIgnoreMissingDeps = [
+  autoPatchelfIgnoreMissingDeps = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     "libc.musl-x86_64.so.1"
     "libc.musl-aarch64.so.1"
     "libvulkan.so.1"
@@ -65,7 +70,7 @@ pkgs.stdenvNoCC.mkDerivation {
   meta = {
     description = "T3 Code headless server and CLI";
     homepage = "https://t3.codes";
-    platforms = builtins.attrNames archBySystem;
+    platforms = builtins.attrNames targetBySystem;
     mainProgram = "t3";
   };
 }

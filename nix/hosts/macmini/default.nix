@@ -5,6 +5,8 @@
 
   networking.hostName = "macmini";
 
+  t3Server.enable = true;
+
   # Grok Bot weekday blogwatcher cron.
   environment.systemPackages = [
     (pkgs.callPackage ./blogwatcher.nix { })

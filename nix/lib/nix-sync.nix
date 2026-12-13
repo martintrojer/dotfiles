@@ -19,6 +19,24 @@ let
     fi
   '';
 
+  t3CheckBefore = bin: ''
+    before_t3=""
+    if [[ -x "${bin}" ]]; then
+      before_t3="$("${bin}" --version 2>/dev/null | head -n1 || true)"
+    fi
+  '';
+
+  t3CheckAfter = bin: ''
+    if [[ -x "${bin}" ]]; then
+      after_t3="$("${bin}" --version 2>/dev/null | head -n1 || true)"
+      if [[ -n "$before_t3" && "$before_t3" != "$after_t3" ]]; then
+        echo ""
+        echo "note: t3 upgraded ($before_t3 -> $after_t3); restart when ready:"
+        echo "  systemctl --user restart t3code.service"
+      fi
+    fi
+  '';
+
   # Build a scoped nix_config variable (never exported) so the GitHub token is
   # passed only to nh/nix, not to crew-init or pi-llama-swap. Combined with
   # NH_PRESERVE_ENV=0 on nh, the token stays in the unprivileged nix build env
@@ -57,6 +75,7 @@ let
         ${detectDryRun}
         flake="''${NIX_FLAKE:-$HOME/dotfiles/nix}"
         ${rexCheckBefore "/run/current-system/sw/bin/rex"}
+        ${t3CheckBefore "/run/current-system/sw/bin/t3"}
 
         echo "==> nh os switch $flake"
         switch_rc=0
@@ -72,6 +91,7 @@ let
           done
 
           ${rexCheckAfter "/run/current-system/sw/bin/rex"}
+          ${t3CheckAfter "/run/current-system/sw/bin/t3"}
         fi
 
         exit "$switch_rc"
@@ -137,6 +157,7 @@ let
 
         profile_bin="$profile_dir/bin"
         ${rexCheckBefore "$profile_bin/rex"}
+        ${t3CheckBefore "$profile_bin/t3"}
 
         echo "==> nix profile upgrade --all"
         NIX_CONFIG="$nix_config" nix profile upgrade --all "''${upgrade_args[@]}"
@@ -148,7 +169,11 @@ let
           echo "==> pi-llama-swap"
           "$profile_bin/pi-llama-swap"
 
+          echo "==> t3-server-setup"
+          "$profile_bin/t3-server-setup"
+
           ${rexCheckAfter "$profile_bin/rex"}
+          ${t3CheckAfter "$profile_bin/t3"}
         fi
       '';
     };

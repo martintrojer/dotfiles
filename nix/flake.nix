@@ -117,6 +117,7 @@
             ./modules/fonts.nix
             ./modules/darwin/base.nix
             ./modules/darwin/llama-swap.nix
+            ./modules/darwin/t3-server.nix
             ./hosts/${host}
           ];
         };
@@ -165,6 +166,7 @@
           ./modules/linux/gaming.nix
           ./modules/linux/llama-swap.nix
           ./modules/linux/rex-server.nix
+          ./modules/linux/t3-server.nix
           ./hosts/linuxpc
         ];
       };
@@ -203,6 +205,7 @@
             piLlamaSwap.configureScript
             (import ./lib/rex-server.nix { inherit inputs pkgs; })
             (import ./lib/t3-cli.nix { inherit inputs pkgs; })
+            (import ./lib/t3-server-unit.nix { inherit pkgs; })
             nixSync
           ];
       };

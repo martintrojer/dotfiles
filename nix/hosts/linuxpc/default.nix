@@ -30,6 +30,7 @@
 
   users.users.martintrojer = {
     isNormalUser = true;
+    linger = true;
     shell = pkgs.zsh;
     extraGroups = [
       "wheel"

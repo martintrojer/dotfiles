@@ -34,9 +34,9 @@ nix-sync
 nix-sync --dry
 
 # Underlying per-tier commands (what nix-sync runs; also use once to bootstrap nix-sync on existing hosts):
-# - linuxpc:   nh os switch ~/dotfiles/nix  (+ systemd --user crew-init/pi-llama-swap + rex check)
+# - linuxpc:   nh os switch ~/dotfiles/nix  (+ systemd --user crew-init/pi-llama-swap + rex/t3 check)
 # - macs:      nh darwin switch ~/dotfiles/nix + crew-init (+ postActivation pi-llama-swap)
-# - bubba:     nix profile upgrade --all + crew-init + pi-llama-swap (+ rex check; replaces bubba-update)
+# - bubba:     nix profile upgrade --all + crew-init + pi-llama-swap + t3-server-setup (+ rex/t3 check; replaces bubba-update)
 ```
 
 `nix flake update` without `--flake ./nix` from the repo root updates the **developer shell** lockfile instead. Switching alone uses the existing system lockfile.
