@@ -7,7 +7,6 @@
 
   # Machine-specific Homebrew casks (merged with base.nix + personal.nix).
   homebrew.casks = [
-    "obs"
     "zoom"
   ];
 
