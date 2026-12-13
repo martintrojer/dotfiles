@@ -2,12 +2,6 @@
 
 Terminal file manager config lives under `yazi/.config/yazi/`.
 
-## Interactive guide
-
-For a walkthrough with quizzes, see
-[`../guides/YAZI.md`](../guides/YAZI.md). Run `make serve-guides` from the repo
-root to open it in a browser.
-
 ## What it covers
 
 - Basic navigation and help

@@ -30,12 +30,6 @@ Two pieces live in their own repos so they can move forward with the tools they 
 
 To move forward: bump `MU_CREW_DOTFILES` in `pins.py` and run `./dotfiles-sync --apply tmux`; update muster with `npm update -g @mu-crew/muster`. `.tmux.conf` overrides mu-crew's colours and glyphs after sourcing it, from `docs/palette.toml` and `docs/glyphs.toml` (region `tmux-mu-crew-glyphs`).
 
-## Interactive guide
-
-For a walkthrough with quizzes, see
-[`../guides/TMUX.md`](../guides/TMUX.md). Run `make serve-guides` from the repo
-root to open it in a browser.
-
 ## Plugin inventory
 
 This configuration uses TPM to manage navigation, clipboard, picker, and

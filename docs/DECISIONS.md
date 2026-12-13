@@ -42,7 +42,7 @@ By topic. ✓ accepted, ✗ rejected, ↻ superseded. Add new entries here too.
 **Editor, review and notes**
 - ✓ [Consolidate around ramble, debrief and mdroots](#consolidate-the-workflow-around-ramble-debrief-and-mdroots-accepted-2026-10-09)
 - ↻ [nvim format-on-save](#nvim-format-on-save-uses-a-hand-rolled-lsp--cli-fallback-not-conformnvim--none-ls-accepted-2026-05-15-superseded-2026-09-11)
-- ✓ [Per-tool learning guides under `guides/`](#per-tool-learning-guides-authored-as-markdown-under-guides-accepted-2026-05-01)
+- ✗ [Per-tool learning guides under `guides/`](#per-tool-learning-guides-authored-as-markdown-under-guides-removed-2026-12-13)
 
 **Shell, tools and OS**
 - ✓ [Unified NixOS + nix-darwin flake under `nix/`](#unified-nixos--nix-darwin-flake-under-nix-no-home-manager-accepted-2026-12-02)
@@ -738,18 +738,14 @@ Recurring temptation: every modern terminal (Alacritty, Ghostty, foot) has hint/
 
 ---
 
-### Per-tool learning guides, authored as Markdown under `guides/` (accepted 2026-05-01)
+### Per-tool learning guides, authored as Markdown under `guides/` (removed 2026-12-13)
 
-Browser-friendly walkthroughs with quizzes for keyboard-heavy tools where forgetting a binding costs time. Each per-package README links to its matching guide.
+Accepted 2026-05-01 as browser-friendly walkthroughs with quizzes for keyboard-heavy tools. Dropped: the guides weren't earning their keep (renderer, theme consumer, Makefile targets, check gate) relative to the per-package READMEs.
 
-- Originally hand-written HTML with ~85% duplicated boilerplate (~188 KB). Replaced with `guides/*.md` rendered by stdlib-only `guides/build.py` to gitignored `guides/build/*.html`. One CSS, one JS, one wrapper template. `make {build,serve,check}-guides`.
-- **Why Markdown + tiny Python over Hugo/mdBook:** Hugo would add a binary dep for a 5-page site whose features (tabs, quizzes, scoreboard) Hugo doesn't model anyway. Python is already required by `_dotfiles_sync`. Pillars #2, #3, #5.
-- **Why a Markdown subset:** the format needed is tiny (headings, bullets, inline code/bold/links, ```` ```quiz ```` blocks with TOML). Constrained format → ~80-line renderer, zero third-party dep.
-- **Why `guides/` not `docs/`:** source is Markdown, gets committed; HTML is build artifact in gitignored `guides/build/`. Pillar #10 (source next to its build target).
+- Originally hand-written HTML → Markdown + stdlib `guides/build.py` → gitignored HTML. `make {build,serve,check}-guides`.
+- **Why it left:** unused surface area after the mu3/T3 cleanup; per-tool READMEs already cover bindings and setup. Pillars #3, #5.
 
-- **`NVIM.md` dropped 2026-10-19:** nvim is a rarely used hand editor now, and the guide had to be edited in every nvim trim.
-
-**Reconsider only if:** an individual guide stops being opened over 12 months (delete just that one), OR the Markdown subset has to grow far enough that a real library is cheaper than maintaining the renderer.
+**Reconsider only if:** a tool's binding surface grows past what a README can hold AND a quiz/walkthrough format is used regularly.
 
 ---
 

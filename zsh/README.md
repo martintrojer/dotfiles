@@ -4,11 +4,6 @@ This is a small zsh configuration without oh-my-zsh or a plugin manager. It
 uses native completion and keybindings, then sources two third-party plugins
 directly. It follows the same explicit-configuration approach as `nvim/`.
 
-## Interactive guide
-
-For a walkthrough with quizzes, see [`../guides/ZSH.md`](../guides/ZSH.md).
-Run `make serve-guides` from the repo root to open it in a browser.
-
 ## Setup
 
 `./dotfiles-sync --apply` from the repo root does everything:

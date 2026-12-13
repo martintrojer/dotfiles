@@ -190,8 +190,8 @@ class AuditTests(RendererFixture):
         self.assertEqual(self.scan('fill = "#abcdef70"\n'), [(1, "#abcdef70")])
 
     def test_non_palette_hex_is_not_drift(self) -> None:
-        # guides/style.css:55 picks #eef2ff deliberately; it is not
-        # Catppuccin, so the audit must leave it alone.
+        # A hand-picked non-Catppuccin hex is not drift; the audit
+        # only fails on exact palette values outside a region.
         self.assertEqual(self.scan("color: #eef2ff;\n"), [])
 
 

@@ -105,7 +105,6 @@ Files with `THEME BEGIN ... THEME END` markers, owned by the renderer:
 | `fuzzel/.config/fuzzel/scripts/powermenu` | `fuzzel-power-glyphs` |
 | `fuzzel/.config/fuzzel/scripts/cider` | `fuzzel-media-glyphs` |
 | `pi/.pi/agent/extensions/_lib.ts` | `pi-glyphs` |
-| `guides/style.css` | `guides-palette` |
 
 ---
 
@@ -166,7 +165,7 @@ to be silent: the file just drifted. `make check-theme` now also runs
 `python -m _dotfiles_sync.render_theme --audit`, which walks the repo for hex values matching
 `docs/palette.toml` and fails on any hit outside a `THEME BEGIN..END`
 region. Only exact palette values count — a deliberately non-Catppuccin
-color (`guides/style.css` uses `#eef2ff` for headings) is not drift.
+color is not drift.
 
 Files that legitimately hold palette hex outside a region live in
 `AUDIT_ALLOWLIST` in `render_theme.py`, each with its reason. That list

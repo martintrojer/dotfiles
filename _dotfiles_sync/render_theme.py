@@ -152,7 +152,6 @@ CONSUMERS: tuple[Consumer, ...] = (
         repo("sway/.config/sway/scripts/session-wallpaper"),
         ("session-wallpaper-fallback-color",),
     ),
-    Consumer(repo("guides/style.css"), ("guides-palette",)),
     Consumer(
         repo("waybar/.config/waybar/scripts/caffeinate"),
         ("waybar-caffeinate-glyph",),
@@ -411,9 +410,8 @@ def unmanaged_palette_hex(path: Path, known: set[str]) -> list[tuple[int, str]]:
     """Palette hex on lines of `path` that sit outside a marked region.
 
     Only exact palette values count: a hand-picked non-Catppuccin color
-    (guides/style.css's `#eef2ff`) is not drift, so matching all hex
-    would be noise. Marker lines themselves are region boundaries and
-    are never reported.
+    is not drift, so matching all hex would be noise. Marker lines
+    themselves are region boundaries and are never reported.
     """
     try:
         text = path.read_text(encoding="utf-8")

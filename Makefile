@@ -54,10 +54,6 @@ DESKTOP_TEST_DIRS := fuzzel/.config/fuzzel/scripts/tests local-bin/.local/bin/te
 	check-tmux-tests \
 	check-gaming-tests \
 	check-desktop-tests \
-	build-guides \
-	serve-guides \
-	check-guides \
-	clean-guides \
 	theme \
 	check-theme \
 	tool-versions \
@@ -84,13 +80,9 @@ help:
 	  '  make check-desktop-tests # focused fuzzel/sway/waybar script regression tests' \
 	  '  make theme             # render docs/palette.toml into every THEME BEGIN..END region' \
 	  '  make check-theme       # renderer behavior tests + theme regions in sync with docs/palette.toml' \
-	  '  make build-guides      # render guides/*.md → guides/build/*.html' \
-	  '  make serve-guides      # build then http.server in guides/build' \
-	  '  make check-guides      # validate guide sources without writing output' \
-	  '  make clean-guides      # rm -rf guides/build' \
 	  '  make push              # check-all, then jj git push (ARGS=... passed through)'
 
-check-all: check-python check-shell check-zsh check-lua check-prettier check-nix check-tmux-tests check-gaming-tests check-desktop-tests check-guides check-theme
+check-all: check-python check-shell check-zsh check-lua check-prettier check-nix check-tmux-tests check-gaming-tests check-desktop-tests check-theme
 
 format-all: format-python format-lua format-prettier format-nix
 
@@ -153,19 +145,6 @@ check-gaming-tests:
 # Same .SHELLFLAGS -e dependency as check-gaming-tests above.
 check-desktop-tests:
 	for dir in $(DESKTOP_TEST_DIRS); do $(PYTHON) -m unittest discover -s "$$dir" -p 'test_*.py'; done
-
-build-guides:
-	$(PYTHON) guides/build.py
-
-serve-guides: build-guides
-	$(PYTHON) -m http.server --directory guides/build 8000
-
-check-guides:
-	$(PYTHON) guides/build.py --check
-	$(PYTHON) -m unittest discover -s guides -p 'test_*.py'
-
-clean-guides:
-	rm -rf guides/build
 
 theme:
 	$(PYTHON) -m _dotfiles_sync.render_theme --write

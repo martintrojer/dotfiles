@@ -2,12 +2,6 @@
 
 macOS window/app automation lives in `hammerspoon/.hammerspoon/init.lua`.
 
-## Interactive guide
-
-For a walkthrough with quizzes, see
-[`../guides/HAMMERSPOON.md`](../guides/HAMMERSPOON.md). Run `make serve-guides`
-from the repo root to open it in a browser.
-
 ## What it covers
 
 - Hyper-key window size cycles centered on `Q/R/W` (with `E/X` for top/bottom)

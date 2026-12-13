@@ -80,7 +80,6 @@ IGNORED_TOPLEVEL_DIRS: Final[set[str]] = {
     "__pycache__",
     "_dotfiles_sync",
     "docs",  # cross-cutting documentation hosted at repo root
-    "guides",  # interactive learning guides, rendered by guides/build.py
     "nix",  # NixOS + nix-darwin + standalone CLI flake & modules (not stowed into $HOME)
     "node_modules",  # local npm scratch; never a stow package
 }

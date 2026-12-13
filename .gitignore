@@ -3,7 +3,6 @@ lazy-lock.json
 nvim/.config/nvim/nvim-pack-lock.json
 nvim.log
 .vecgrep/
-guides/build/
 docs/plans/
 docs/specs/
 
