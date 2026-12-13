@@ -37,7 +37,7 @@ Members use domain knowledge to challenge specific claims from earlier rounds.
 
 ## Timing
 
-With delegates (`mu_delegate`):
+With delegates (harness subagents):
 
 | Phase | Duration | Parallelism |
 |-------|----------|-------------|

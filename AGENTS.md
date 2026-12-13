@@ -26,6 +26,6 @@ Important paths are hidden; use hidden-aware search:
 
 - `docs/SETUP.md` — install, update, and local toolchain gates.
 - `docs/THEME.md` — shared Catppuccin Mocha palette and glyph tokens.
-- `skills/README.md` — read *Zen Of These Skills* and *Sync procedure* before adding/removing a skill (`mu` owns multi-agent orchestration).
+- `skills/README.md` — read *Zen Of These Skills* and *Sync procedure* before adding/removing a skill (`mu3` owns multi-agent orchestration in T3 Code).
 - Package docs: `tmux/README.md`, `sway/README.md`, `fuzzel/README.md`, `pi/README.md`, `nix/README.md`.
 - Sway window ops use `swaymsg`. All test suites run under `make check-all`.

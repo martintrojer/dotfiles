@@ -22,9 +22,9 @@ skill-specific ones, extracted from the calls actually made during the
 2. **Every skill must be runnable here.** Prose describing a tool the harness
    doesn't have is worse than nothing: it burns context, then dead-ends.
    `council` sat broken for months calling a `Task` tool pi has never had
-   (it now runs its members through `mu_delegate`).
+   (it now runs its members through harness subagents / `delegate_task`).
    Check the primitives before vendoring, not after.
-3. **Orchestration belongs to `mu`.** See below. Skills that bundle their own
+3. **Orchestration belongs to `mu3`.** See below. Skills that bundle their own
    fan-out reimplement it in prose and lose the task graph.
 4. **Trigger overlap is the real cost, not disk.** Two skills answering
    "review this" means neither reliably wins. Prefer one good skill plus a
@@ -59,7 +59,7 @@ skill-specific ones, extracted from the calls actually made during the
     subject-line style the repo doesn't use). Match the target's real
     conventions — read `git log` before writing a commit skill.
 
-## Delegation is `mu`'s job
+## Delegation is `mu3`'s job
 
 Skills here provide **single-agent discipline** — how one agent behaves in one
 context. Multi-agent work is a separate layer, and this machine has a
@@ -67,14 +67,14 @@ preference order:
 
 | Need | Use |
 |------|-----|
-| Long-lived crew, multi-phase or review-gated work, parallel tracks, anything that must survive compaction | [`mu`](https://github.com/martintrojer/mu) — the default |
-| A helper you'll keep talking to, no DAG | `mu`'s reserved `scratch` workstream |
-| A multi-agent *pattern*: refute, review panel, tournament, loop-until-done, ultrathink | `mu`'s prompts (`/mu-refute`, `/mu-review`, `/mu-tournament`, `/mu-until`, `/ultrathink`) and the recipes of its skill — skills here link to them, never copy them |
+| Long-lived crew, multi-phase or review-gated work, parallel tracks, anything that must survive compaction | [`mu3`](https://github.com/mu-crew/mu3) — the default in T3 Code |
+| A one-shot helper, no DAG | T3 `delegate_task` (or the harness's native subagent tool) |
+| A multi-agent *pattern*: refute, review panel, tournament, loop-until-done, ultracode | `mu3`'s prompts (`/mu3-review`, `/mu3-tournament`, `/mu3-until`, `/mu3-ultracode`, …) and the recipes of its skill — skills here link to them, never copy them |
 
-`mu` ships its skill and prompts in its own pi package (`npm:@mu-crew/mu` in
-pi's `settings.json`), not vendored here. **Skills that bundle their own orchestration are not vendored** — they
-duplicate `mu` in prose and lose the task graph, workspaces, and cherry-pick
-flow. See *Deliberately not vendored* below.
+`mu3` ships its skill and `/mu3-*` prompts via `mu3 init` (installed by
+`crew-init`), not vendored here. **Skills that bundle their own orchestration are not vendored** — they
+duplicate `mu3` in prose and lose the unit DAG, review gates, and landing proof.
+See *Deliberately not vendored* below.
 
 ## Skills
 
@@ -140,7 +140,7 @@ skills and the sessions doing the counting.
 |-------|----------|-------|
 | `unslop` | [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing) (MIT) v3.38.0 @ `209815c` + [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT) `unslop` @ `d0ef80d` | Local synthesis, not byte-comparable to either source; carries `version:` (0.2.0). 2026-10 (panel H1): no longer always-on. The description fires only on explicit cleanup requests; the always-on opener, *Pick the branch*, and the Ambient branch are gone, so explicit cleanup is the only mode, and *Ambient rules* is now *Rewrite rules*. The catalog and zero-dependency detector/validator load as part of that cleanup. The merged license retains both upstream notices. `patterns.js` remains a library called through `node -e`. 2026-10 re-sync: catalog body, severity tiers, `CATEGORIES.md`, and detector JS taken verbatim; pstack's *mannered prose* and *over-compression* rules backported as two bullets in `SKILL.md`. 2026-10-27 re-sync to v3.38.0: `patterns.js` and `CATEGORIES.md` verbatim (backtracking fix, fewer false positives, smart punctuation now a P3 style check); catalog body diff applied, including the editorial decision cards; `detector/README.md` hand-ported minus the gate-calibration link (eval not vendored); detect mode gained upstream's catalog-severity and no-sub-threshold-findings rule |
 | `technical-writing` | [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT) @ `d0ef80d` | Upstream `skills/technical-writing`. Keeps upstream's `disable-model-invocation: true`, so it is user-invoked (`/skill:technical-writing`): a 2026-10 restore (panel H3), after auto-loaded workers pushed the swayward docs voice formal. Local: commit messages stay with `commit`; marked `## Related` rows route agent-facing documents to `writing-for-agents` and commits to `commit` |
-| `council` | [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS) `LifeOS/install/skills/Council` | Upstream v1.1.20 @ `47df8ee` (unchanged at `5e2f2e8`, re-checked 2026-10-27). **De-Clauded**: dropped the voice-notification curl, the `~/.claude/LIFEOS/` customization path, the execution-log JSONL, and the RedTeam cross-references; `name` lowercased to match the directory. Upstream's `subagent_type: general-purpose` calls became the *Running the members* section: one `mu_delegate` call per member per round, in-context when that tool is absent. Also fixed upstream's bare `CouncilMembers.md` / `SKILL.md` references inside `Workflows/` to `../`; Integration points at mu's `tournament` / `refute` recipes. 2026-10 (panel H3): description cut to explicit council/debate requests; "weigh options", "deliberate", "pros and cons" and "what would experts say" stole ordinary trade-off questions |
+| `council` | [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS) `LifeOS/install/skills/Council` | Upstream v1.1.20 @ `47df8ee` (unchanged at `5e2f2e8`, re-checked 2026-10-27). **De-Clauded**: dropped the voice-notification curl, the `~/.claude/LIFEOS/` customization path, the execution-log JSONL, and the RedTeam cross-references; `name` lowercased to match the directory. Upstream's `subagent_type: general-purpose` calls became the *Running the members* section: harness subagents (`delegate_task` / native Agent) per member per round, in-context when absent; long crews via `mu3`. Also fixed upstream's bare `CouncilMembers.md` / `SKILL.md` references inside `Workflows/` to `../`; Integration points at mu3's `/mu3-tournament` / `/mu3-review`. 2026-10 (panel H3): description cut to explicit council/debate requests; "weigh options", "deliberate", "pros and cons" and "what would experts say" stole ordinary trade-off questions |
 | `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) | Synced @ `09c434a` (Ponytail 5: rebuilt rules, ~1200 → ~600 words, adds *Before you write* scope listing). One local addition: a trimmed *Touch only what you must* section adapted from [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) (MIT) — upstream's "keep the structure" covers architecture, not the lines next to your change. 2026-10 (panel H1): description narrowed to explicit triggers (upstream says "Use on ANY coding task"); active for the task it was invoked on, not every response; switch is `/skill:ponytail lite\|full\|ultra`; the "ONE runnable check" mandate defers to `test-driven-development`'s selection gate and the repo's test policy; "pair with Caveman" dropped. Upstream also ships five sibling skills (`-review`, `-audit`, `-debt`, `-gain`, `-help`), deliberately not vendored — see below |
 | `writing-for-agents` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) `skills/productivity/writing-for-agents` @ `6fd9479` | Plus `SKILL-MECHANICS.md`. Local: dropped the `CLAUDE.md` mentions, added the pstack enforcement ladder, and routes human-facing prose to `technical-writing`, cleanup to `unslop`, and mu worker briefs to mu's `recipes/brief.md`. The marked `## Related` table was updated in 2026-10: `unslop` is the cleanup pass when asked, `technical-writing` is user-invoked. Upstream's `agents/openai.yaml` is Codex-plugin metadata, not vendored |
 | `receiving-code-review` | [obra/superpowers](https://github.com/obra/superpowers) (MIT) @ `2ce8aa1` | Local: "your human partner" → "the user"; two quoted-maxim attributions rewritten as standalone rules |

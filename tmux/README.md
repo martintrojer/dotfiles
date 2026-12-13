@@ -57,7 +57,7 @@ From your current `tmux/.tmux.conf`:
 - CPU, RAM (a pressure score on macOS) and uptime come from mu-crew's poller: one background loop writes them into tmux options, and the segments are pure formats with warn and high levels.
 - Agent state (`working / waiting / done / blocked / error / crashed / idle`) is owned by [murmur](https://github.com/mu-crew/murmur), an installed tool; mu-crew/dotfiles renders it and this package places it. See [AI Agent Attention](#ai-agent-attention).
 - Window labels use the active pane's `@mu_agent` name, else vtmux's `pane_program_app` (for `pi`, the session name from the pane title `π - <name> - <dir>`, cut to 24 columns), else an editor's command, else a meaningful title (not empty, the hostname, or path-shaped), else the cwd basename for shells or the command otherwise, through the pure tmux format `@win_label`.
-- The agent pill in `status-right` is mu-crew's `@mu_crew_pill`: a robot icon, then one coloured `<count><glyph>` run per state, most urgent first, then a dim crew total. It is pure tmux format over murmur's `@murmur_count_*` options (this host) and mu-crew's poller for remote peers, so no process runs on a redraw. `.tmux.conf` supplies the box background and hides the box when no agents exist.
+- No murmur fleet pill in `status-right`: agent attention lives in T3 Code. The bar keeps PREFIX, the muzzle pill, CPU/RAM/uptime probes, and the hostname.
 
 ## Status bar layout
 
@@ -171,14 +171,11 @@ Agent state is owned by [murmur](https://github.com/mu-crew/murmur), an
 installed tool rather than a script in this package, so it can answer "is
 anything blocked on me right now" across every machine.
 
-The tmux side of it is [mu-crew/dotfiles](https://github.com/mu-crew/dotfiles): the `prefix` + `C-m` / `G` / `u` keys, the window and pane-border formats that read vtmux's native OSC 7501 `#{window_program_state}` / `#{pane_program_state}` formats (with focus clearing handled in-process by vtmux), and the global pill format that reads murmur's `@murmur_count_*` options. This package sources it, places the formats in the status bar, and overrides its colours and glyphs from `docs/palette.toml` and `docs/glyphs.toml`, so agent state looks the same here as in waybar and zsh.
+The tmux side of it is [mu-crew/dotfiles](https://github.com/mu-crew/dotfiles): the `prefix` + `C-m` / `G` / `u` keys, and the window and pane-border formats that read vtmux's native OSC 7501 `#{window_program_state}` / `#{pane_program_state}` formats (with focus clearing handled in-process by vtmux). This package sources it and overrides its colours and glyphs from `docs/palette.toml` and `docs/glyphs.toml`. The status bar no longer shows a murmur fleet pill (`@mu_crew_probes` is `memory cpu uptime muzzle` only); daily agent attention lives in T3 Code.
 
-What murmur owns is multi-machine behaviour: reading local vtmux/Rex 7501+7577 panes, peer collect over ssh, crash detection, `status` / `dash` / `sidepanel` / `jump`. The boundary is *tools own behaviour; mu-crew/dotfiles owns the shared tmux wiring; this repo owns placement and theme*. Why vtmux + OSC 7501/7577 + murmur + mu + mule (and not herdr or workmux) is in [`docs/DECISIONS.md`](../docs/DECISIONS.md) § Agent state awareness.
+What murmur owns is multi-machine behaviour: reading local vtmux/Rex 7501+7577 panes, peer collect over ssh, crash detection, `status` / `dash` / `sidepanel` / `jump`. The boundary is *tools own behaviour; mu-crew/dotfiles owns the shared tmux wiring; this repo owns placement and theme*. Why vtmux + OSC 7501/7577 + murmur + mu3 + mule (and not herdr or workmux) is in [`docs/DECISIONS.md`](../docs/DECISIONS.md).
 
-Window, pane, and session glyphs come directly from vtmux's `#{window_program_state}`, `#{pane_program_state}`, and `#{session_program_state}` (used by `muster`); murmur 3.0 publishes only the global `@murmur_count_<state>` options for the fleet pill.
-
-Because murmur aggregates across machines, the status bar paints the whole
-fleet. A blocked agent on another host shows up here.
+Window, pane, and session glyphs come directly from vtmux's `#{window_program_state}`, `#{pane_program_state}`, and `#{session_program_state}` (used by `muster`).
 
 | command | what it does |
 | --- | --- |

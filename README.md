@@ -68,5 +68,6 @@ See [`docs/SETUP.md`](./docs/SETUP.md) for the install + update flow.
 ## Decisions and rejected alternatives
 
 [`docs/DECISIONS.md`](./docs/DECISIONS.md) records past audits — chezmoi,
-oh-my-zsh, niri→sway, TPM vendoring, and the agent stack (tmux + murmur + mu +
-mule; why not herdr or workmux). Read it before reopening those decisions.
+oh-my-zsh, niri→sway, TPM vendoring, and the agent stack (T3 Code + mu3 for
+agent flows; tmux + murmur + mule underneath; why not herdr or workmux). Read
+it before reopening those decisions.

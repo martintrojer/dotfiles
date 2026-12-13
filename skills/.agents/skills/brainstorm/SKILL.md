@@ -192,7 +192,8 @@ Fix inline. Don't re-review.
 
 <!-- local addition: builder check, adapted from superpowers brainstorming @ 2ce8aa1 -->
 **Builder check** (not for a small change). Hand the spec to a fresh
-`mu_delegate`; without one, read it as that builder yourself:
+subagent (`delegate_task` / native Agent); without one, read it as that
+builder yourself:
 
 > You've been handed the design document at `<path>` and asked to plan building
 > what it describes. You cannot talk to its author. Report only the questions

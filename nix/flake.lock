@@ -41,39 +41,24 @@
         "type": "github"
       }
     },
-    "mu": {
+    "mu3": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
-        ]
+        ],
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796895237,
-        "narHash": "sha256-pLz/8PT3fmZqSB4baDclI/jK3O9yfoGQwPewTQ3DrhQ=",
+        "lastModified": 1797155647,
+        "narHash": "sha256-4Vx4ve0ROsI8kbUszBhE66+1D0gv7JFJ+s4M57eVO3c=",
         "owner": "mu-crew",
-        "repo": "mu",
-        "rev": "725ba1f18fc1cfe5c7ffa4372c1fe29c295f34aa",
+        "repo": "mu3",
+        "rev": "041773d3f46513707d33b3c5ff6685d098a26c78",
         "type": "github"
       },
       "original": {
         "owner": "mu-crew",
-        "repo": "mu",
-        "type": "github"
-      }
-    },
-    "mu-crew-dotfiles": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796727911,
-        "narHash": "sha256-gNaKBsQzF+J0QhWADlZ/rNNKdta2n4r0hMPWZz5s0oE=",
-        "owner": "mu-crew",
-        "repo": "dotfiles",
-        "rev": "b4225bd004ecf47c0f5760fe7fd080463e51c76f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mu-crew",
-        "repo": "dotfiles",
+        "repo": "mu3",
         "type": "github"
       }
     },
@@ -82,39 +67,19 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1796984958,
-        "narHash": "sha256-XYEAAYNpagVRekKmWmu88Ln9iHJXz3rwCTUvcGP/f/o=",
+        "lastModified": 1797146526,
+        "narHash": "sha256-G9ukbZwMv7aqSibv1HjpWYySE13rA//8HnbUVeGV4+E=",
         "owner": "mu-crew",
         "repo": "mule",
-        "rev": "3673171fef2b40422e363c94db959bc3b785a20a",
+        "rev": "556c60a3e4640f4afbc62b51a69d70b96e71be46",
         "type": "github"
       },
       "original": {
         "owner": "mu-crew",
         "repo": "mule",
-        "type": "github"
-      }
-    },
-    "mural": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796837575,
-        "narHash": "sha256-RapGjDtX+9OsTJm19+CCV+eLUesZG3BbIIX0gD+eSl8=",
-        "owner": "mu-crew",
-        "repo": "mural",
-        "rev": "c2e4e4cceaaacc783463a397236016a88cd6899b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mu-crew",
-        "repo": "mural",
         "type": "github"
       }
     },
@@ -221,11 +186,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797017673,
-        "narHash": "sha256-iymC29jMV29VhmTBraYRszDg0RDEN/sXHIOt4IYfLHE=",
+        "lastModified": 1797089183,
+        "narHash": "sha256-8pBgmprtVWV3hA7J31K7NwHl9W8G9B27mjrBEAHa/yM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "66c57d8321982360dbdfea29dc7815778ae28b97",
+        "rev": "ff8c1669a92f2e940794464130164ea73ed8c9a6",
         "type": "github"
       },
       "original": {
@@ -303,10 +268,8 @@
       "inputs": {
         "debrief": "debrief",
         "mdroots": "mdroots",
-        "mu": "mu",
-        "mu-crew-dotfiles": "mu-crew-dotfiles",
+        "mu3": "mu3",
         "mule": "mule",
-        "mural": "mural",
         "murmur": "murmur",
         "museum": "museum",
         "muster": "muster",
@@ -349,7 +312,7 @@
     "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
-          "mule",
+          "mu3",
           "nixpkgs"
         ]
       },
@@ -368,6 +331,27 @@
       }
     },
     "rust-overlay_3": {
+      "inputs": {
+        "nixpkgs": [
+          "mule",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796551691,
+        "narHash": "sha256-6bXEjVZ9ZLtXiCQEyTBYIllCpCq3DokJT1bHLCYoWbw=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "3634862b2b099c01fad1fad1be7896458f22a279",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_4": {
       "inputs": {
         "nixpkgs": [
           "swayward",
@@ -393,7 +377,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_3"
+        "rust-overlay": "rust-overlay_4"
       },
       "locked": {
         "lastModified": 1796981635,
@@ -452,7 +436,7 @@
     "t3code-release-linux": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-gr4BdxL5ya6vNW0Fm4D2aSjFAUw9BVcAdO/LUsnu17E=",
+        "narHash": "sha256-5iv8UHJk1ndH4NP/ryg+qnlBGjykmj5YKLfa8nS5AwU=",
         "type": "file",
         "url": "https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml"
       },
@@ -464,7 +448,7 @@
     "t3code-sums": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-0Rce9UfGpEH1ic6h5fqAjBqN4H1HZ5MZeZgSO2aSv2U=",
+        "narHash": "sha256-KsWvsbQdlGLEYLfA5f0CWiK4REliU5GNOa4NE29VaB8=",
         "type": "file",
         "url": "https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS"
       },

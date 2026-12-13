@@ -25,24 +25,25 @@ aggregates across machines. Its pi extension is murmur's to install, not this
 package's to link or check; `dotfiles-sync` only verifies the murmur binary and
 init.
 
-The `mu` pi extension (control socket for `mu` panes, plus the `mu_delegate`
-tool in unmanaged pi) is installed by `mu link pi`; `dotfiles-sync` does not
-link or check it, and `mu doctor` covers it.
+Orchestration is [`mu3`](https://github.com/mu-crew/mu3) (T3 Code + CLI); it
+ships no pi extension. `crew-init` runs `mu3 init` for skills/prompts.
+`dotfiles-sync` does not install or check it — `mu3 doctor` covers that.
 
 - On `agent_start`: marks the window `working` and records the pid, which is
   what makes crash detection possible.
 - On `agent_end`: clears if the pane is focused, otherwise `done`.
 - On `session_shutdown`: clears, awaited — without it the last stored row is a
   `working` row whose pid is about to die, and a clean exit reads as a crash.
-- Under `mu` (`MU_MANAGED_AGENT=1`) it always clears, and records the agent as
-  `driver = orchestrated` so surfaces can hide the crew by default.
+- Under a managed orchestrator agent (`MU_MANAGED_AGENT=1`) it always clears,
+  and records the agent as `driver = orchestrated` so surfaces can hide the
+  crew by default.
 
 Sets the tmux option first and appends to the log second, so the status bar
 never waits on a fold. No-ops when murmur is absent or uninitialised.
 
 See [`tmux/README.md` § AI Agent Attention](../tmux/README.md#ai-agent-attention)
 and [`docs/DECISIONS.md`](../docs/DECISIONS.md) § Agent state awareness (tmux +
-murmur + mu + mule).
+murmur + mu3 + mule).
 
 ### `osc7577` — program resume record (in `mu-crew/dotfiles`)
 

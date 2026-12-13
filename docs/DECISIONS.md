@@ -33,9 +33,10 @@ By topic. ✓ accepted, ✗ rejected, ↻ superseded. Add new entries here too.
 - ✓ [Switch to `tmux-fingers-rs`](#switch-to-martintrojertmux-fingers-rs-accepted-2026-04-27)
 
 **Agents and orchestration**
+- ✓ [Agent flows live in T3 Code; terminal is substrate](#agent-flows-live-in-t3-code-the-terminal-is-substrate-not-the-cockpit-accepted-2026-12-13)
 - ✓ [Agent tooling is composable layers, not a kitchen sink](#agent-tooling-is-composable-layers-not-a-kitchen-sink-accepted-2026-11-11)
-- ✓ [Skills are single-agent; orchestration is `mu`'s](#skills-are-single-agent-discipline-orchestration-is-mus-accepted-2026-08-04)
-- ✗ [T3 Code as the agent cockpit](#t3-code-as-the-agent-cockpit-tried-2026-09-25-retried-2026-10-22-rejected)
+- ✓ [Skills are single-agent; orchestration is `mu3`'s](#skills-are-single-agent-discipline-orchestration-is-mus-accepted-2026-08-04)
+- ↻ [T3 Code as the agent cockpit](#t3-code-as-the-agent-cockpit-tried-2026-09-25-retried-2026-10-22-rejected) (superseded 2026-12-13)
 - ✓ [Drop the Claude Code plugin](#drop-the-claude-code-plugin-make-skills-and-pi-plain-stow-packages-accepted-2026-07-12)
 
 **Editor, review and notes**
@@ -334,6 +335,8 @@ Even if you never re-enable SwayFX, these bit on first setup:
 
 ### T3 Code as the agent cockpit (tried 2026-09-25, retried 2026-10-22, rejected)
 
+**Superseded 2026-12-13** by [Agent flows live in T3 Code](#agent-flows-live-in-t3-code-the-terminal-is-substrate-not-the-cockpit-accepted-2026-12-13). Kept as the record of why the 2026-09 / 2026-10 trials failed, and what had to change before the flip.
+
 [T3 Code](https://github.com/pingdotgg/t3code) is an open-source GUI for coding agents: one server per machine wraps agent CLIs, and desktop, web, and mobile clients connect to those servers. The September trial used pi through a Grok/ACP shim. Retried T3 0.1.1 with its native pi RPC provider in October, locally and on a remote host. It is much more viable now, but the retry confirms the rejection as my daily cockpit.
 
 - Pi's prompts and skills work, along with many extensions, though not all. Native RPC support removes the ACP shim. Its documentation describes native sessions, forks, and tool approvals; those were not exercised in this retrial. The September ACP limitations should not be carried over as claims about RPC.
@@ -377,6 +380,23 @@ The Rex support already merged in mu, murmur, muzzle, debrief and ramble stays, 
 
 ---
 
+### Agent flows live in T3 Code; the terminal is substrate, not the cockpit (accepted 2026-12-13)
+
+Daily agent work — chats, one-shot helpers, multi-model crews, review gates, and landing — runs in [T3 Code](https://github.com/pingdotgg/t3code). Orchestration state is [`mu3`](https://github.com/mu-crew/mu3). The terminal stack (Ghostty + vtmux + murmur + the status line) stays for shells, editing, SSH, and long-running non-agent jobs; it is no longer where agent crews are driven.
+
+This supersedes [T3 Code as the agent cockpit](#t3-code-as-the-agent-cockpit-tried-2026-09-25-retried-2026-10-22-rejected). The earlier rejection was right for the product and the stack of late 2026-10: classic `mu` needed attachable tmux panes, T3's embedded terminal was unusable as a daily shell, and giving up pane-level control bought too little. What moved:
+
+- **Stock T3 is good enough as the agent surface.** Rendering, copy/paste, image drop, thread/worktree tools, Linked Environments, and `delegate_task` cover the cockpit job. The embedded terminal does not need to replace Ghostty + tmux for everything else.
+- **Orchestration no longer requires tmux panes.** `mu3` is a durable unit DAG and landing verifier for T3; it never spawns panes and forbids classic `mu_delegate`. Visibility of each run is the T3 thread plus `mu3 status` / inline boards, not `tmux attach`.
+- **Less terminal-focused is the point, not a side effect.** Agent attention used to live in murmur glyphs and pane hunting. With flows in T3, that HUD is optional for agent work. murmur and the status bar remain useful for the terminal world; they are not the daily agent cockpit.
+- **The nix install matches the flip.** Flake input is `mu3`; `crew-init` runs `mu3 init` and no longer installs `@mu-crew/mu`. Skills point at `delegate_task` / `/mu3-*`, not `mu_delegate`.
+
+What this is *not*: deleting tmux, murmur, muzzle, or mule. Remotes, build admission, session archives, and plain shells keep their owners. The layering rule in [Agent tooling is composable layers](#agent-tooling-is-composable-layers-not-a-kitchen-sink-accepted-2026-11-11) still holds — T3 + `mu3` own the agent view and orchestration layers; the terminal stack stays swappable underneath for non-agent work.
+
+**Reconsider if:** T3 regresses enough that daily agent work is worse than pane-driven `mu` again; or a thinner view layer can steer `mu3` (or a successor) without owning process hosting, and that split is clearly better than today's bundle.
+
+---
+
 ### Agent tooling is composable layers, not a kitchen sink (accepted 2026-11-11)
 
 This is the principle behind the herdr, Rex and T3 Code verdicts. Agent tooling splits into four layers. Each layer is owned by a separate tool that talks to its neighbours through open interfaces, so any one tool can be swapped without touching the rest.
@@ -407,6 +427,8 @@ Applied:
 - **vtmux** gets most of Rex's rendering win with the layers kept apart and the view layer left open.
 
 **Reconsider if:** a bundled tool exposes each of its layers separately, for example a T3 view that can show and steer agents that mu runs in tmux. Then judge it layer by layer.
+
+**Amended 2026-12-13: agent view + orchestration accepted as a T3 + `mu3` bundle.** Daily agent flows moved into T3 Code with `mu3` as the durable coordination layer; see [Agent flows live in T3 Code](#agent-flows-live-in-t3-code-the-terminal-is-substrate-not-the-cockpit-accepted-2026-12-13). The kitchen-sink objection still applies to tools that *also* swallow the terminal substrate or lock presentation with no open seam — not to choosing T3 as the agent surface while Ghostty + vtmux keep non-agent sessions. The table's "Mine" column for Views / Orchestration is now T3 + `mu3` for agent work; murmur + tmux status remain for the terminal world.
 
 ---
 
@@ -467,6 +489,15 @@ The operational form of this, plus nine other rules extracted from the same audi
 - The rule above still holds: a skill describes one agent's behaviour, and `council` only names the tool. Multi-step coordination with review gates stays a `mu` DAG.
 
 **Reconsider if:** `mu` stops being the daily driver, or `mu_delegate` proves too coarse for skills that need it (e.g. they want results structured rather than as follow-up text).
+
+**Amended 2026-12-13: daily driver is `mu3`.** Classic `mu` (tmux panes +
+`mu_delegate` + pi package) is replaced by [`mu3`](https://github.com/mu-crew/mu3)
+for T3 Code: unit DAG, review gates, landing proof, `/mu3-*` prompts, installed
+by `mu3 init` via `crew-init`. One-shot helpers use T3 `delegate_task` (or the
+harness native subagent); multi-step crews stay a `mu3` workstream. The nix
+flake input is `mu3`; crew-init no longer calls `mu init` or registers
+`@mu-crew/mu` as a pi extension. Historical sections above keep the `mu` names
+they had when written.
 
 ---
 

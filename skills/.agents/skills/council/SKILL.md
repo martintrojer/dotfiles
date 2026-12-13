@@ -9,7 +9,8 @@ description: "Multi-agent debate with round-by-round transcripts: topic-briefed 
 > `install/skills/Council` (upstream v1.1.20). De-Clauded for this machine: no
 > voice-notification curl, no `~/.claude/` customization path, no execution-log
 > JSONL, no RedTeam cross-references. See **Running the members** below — members
-> run as `mu_delegate` panes, or in-context when that tool is absent.
+> run as harness subagents (`delegate_task` / native Agent), or in-context
+> when those tools are absent.
 
 <!-- local: description narrowed to explicit council/debate requests; "weigh options", "deliberate", "pros and cons" and "what would experts say" stole ordinary trade-off questions -->
 
@@ -33,18 +34,16 @@ See `CouncilMembers.md` for the slot guidance and an example brief.
 
 ## Running the members
 
-Upstream assumes a `Task`/`Agent` tool with `subagent_type`. Pi has no such
-built-in; in pi the members run as `mu` delegates when the `mu_delegate` tool
-is available, and in-context otherwise:
+Upstream assumes a `Task`/`Agent` tool with `subagent_type`. Members run as
+harness subagents when available, and in-context otherwise:
 
 | Mode | When | How |
 |------|------|-----|
-| **Delegates (default when available)** | `mu_delegate` is in your tool list (an unmanaged pi with `mu link pi`; it is absent inside `mu` panes) | One `mu_delegate` call per member per round: `brief` = the member brief, `task` = round instructions + full topic context + the transcript so far (a delegate starts with no context). Members within a round run in parallel as visible `scratch` panes the user can attach to and steer. Each answer arrives as a follow-up message; do not poll. Rounds stay sequential: wait for all members' follow-ups before sending the next round |
-| **In-context (fallback)** | No `mu_delegate` | You play every member yourself, one section at a time. Write the brief, then answer *as* that member before moving to the next. Do not peek ahead — draft each member's Round-N text in full before starting the next member's |
-| **mu crew** | Long debate you want to interrogate between rounds | Drive it with the `mu` skill, one long-lived agent per member |
+| **Delegates (default when available)** | T3 `delegate_task`, or the harness's native `Agent`/`Task`/`spawn_agent` | One call per member per round: brief = the member brief; task = round instructions + full topic context + the transcript so far (a delegate starts with no context). Members within a round run in parallel. Do not poll. Rounds stay sequential: wait for all members before the next round |
+| **In-context (fallback)** | No subagent tool | You play every member yourself, one section at a time. Write the brief, then answer *as* that member before moving to the next. Do not peek ahead — draft each member's Round-N text in full before starting the next member's |
+| **mu3 crew** | Long debate you want durable history / gates between rounds | Drive it with the `mu3` skill (`/mu3-ultracode` or a workstream), one run per member |
 
-Other harnesses (Claude Code, Codex) can use their native task tool in the
-delegate slot; those are hidden subagents, with no pane to watch or steer.
+Do not use classic `mu_delegate` — that path is gone with `mu`.
 
 In-context loses true independence — you know what the other members will say.
 Compensate by committing to each brief's stance hard, and by writing the
@@ -108,7 +107,7 @@ bending a debate into a teardown.
 
 **Works well with:**
 - **`brainstorm`** - Council to pick between approaches, then brainstorm the winner into a spec
-- **`mu`** - Supplies `mu_delegate` for the members; drive a crew directly when you want long-lived members you can interrogate. To pick one winner from many candidates rather than debate, use mu's `/mu-tournament` prompt; to attack a plan or finding, `/mu-refute` <!-- local: mu 4.2 turned these recipes into prompts -->
+- **`mu3`** - Durable crews and gates in T3 Code. To pick one winner from many candidates rather than debate, `/mu3-tournament`; to attack a plan or finding, `/mu3-review` <!-- local: switched from mu / mu_delegate 2026-12-13 -->
 
 ## Practices
 

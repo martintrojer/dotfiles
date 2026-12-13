@@ -10,9 +10,8 @@ let
   crewPackages = map (input: input.packages.${system}.default) (
     with inputs;
     [
-      mu
+      mu3
       mule
-      mural
       murmur
       museum
       muster
@@ -27,14 +26,28 @@ let
       ++ [
         pkgs-unstable.pi-coding-agent
         pkgs.coreutils
-        pkgs.gnugrep
       ]
       ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.systemd ];
-    # Upstream crew-init negates the command before capturing $?, so failures
-    # always log exit 0. Preserve the real exit status.
-    text = builtins.replaceStrings [ ''if ! "$@"; then'' ] [ ''if "$@"; then return 0; else'' ] (
-      builtins.readFile "${inputs.mu-crew-dotfiles}/scripts/crew-init"
-    );
+    text = ''
+      failed=0
+      step() { "$@" || { echo "crew-init: warning: $* failed ($?)" >&2; failed=1; }; }
+
+      step murmur init
+      step mu3 init
+      step muzzle init
+      [ -f "$HOME/.config/museum/config.toml" ] && step museum init --no-sync
+      step mule init
+
+      share=/run/current-system/sw/share/pi
+      [ -d "$share" ] || share="$HOME/.nix-profile/share/pi"
+      if [ -d "$share" ] && command -v pi >/dev/null; then
+        for tool in mule muzzle museum; do
+          [ -d "$share/$tool" ] && step pi install "$share/$tool"
+        done
+      fi
+
+      exit "$failed"
+    '';
   };
 in
 {

@@ -46,16 +46,12 @@
     };
 
     # mu-crew CLI flakes (cross-platform: x86_64-linux + aarch64-linux + aarch64-darwin)
-    mu = {
-      url = "github:mu-crew/mu";
+    mu3 = {
+      url = "github:mu-crew/mu3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mule = {
       url = "github:mu-crew/mule";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    mural = {
-      url = "github:mu-crew/mural";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     murmur = {
@@ -74,11 +70,6 @@
       url = "github:mu-crew/muzzle";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mu-crew-dotfiles = {
-      url = "github:mu-crew/dotfiles";
-      flake = false;
-    };
-
     # Upstream Rex stable release manifest (version + downloadUrl + sha256).
     # `nh os switch -u` / `nix flake update` bumps rex-server automatically.
     rex-release = {
