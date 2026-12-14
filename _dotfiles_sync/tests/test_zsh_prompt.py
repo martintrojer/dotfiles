@@ -19,8 +19,8 @@ DIRTY_GLYPH = "\uf044"
 
 def _rprompt(cwd: Path) -> str:
     assert ZSH is not None
-    # Empty right cluster ends with a failed `(( ${#parts[@]} ))`, so exit 1
-    # is the clean/no-marker case — only treat crashes as failures.
+    # Hostname is always present, so a clean prompt still exits 0; treat only
+    # crashes (non-0/1 or stderr) as failures.
     result = subprocess.run(
         [
             ZSH,

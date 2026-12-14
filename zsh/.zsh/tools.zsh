@@ -15,17 +15,13 @@ prompt_error_glyph=""
 prompt_git_dirty_glyph=""
 prompt_direnv_glyph=""
 # THEME END: zsh-prompt-glyphs
-prompt_context=""
+prompt_context="${prompt_muted_color}%m${prompt_reset}"
 
 # OSC 133 A marker for tmux previous-prompt/next-prompt. Embedded in PROMPT
 # (zero-width via %{..%}) rather than emitted from precmd: zsh's prompt-redraw
 # sequences stomp a precmd-emitted mark before tmux records it.
 prompt_osc133_a=$'%{\e]133;A\a%}'
 PROMPT="${prompt_osc133_a}${prompt_dir_color}%3~${prompt_reset} ${prompt_accent_color}❯${prompt_reset} "
-# Right-aligned prompt: show a failure marker plus subtle environment context.
-if [[ -n "${SSH_CONNECTION:-}" ]]; then
-  prompt_context="${prompt_context:+${prompt_context} }${prompt_muted_color}%m${prompt_reset}"
-fi
 
 # True when staged or unstaged tracked files differ from HEAD.
 # Pure's fast path: exit-code only, no porcelain, skips untracked (expensive).
@@ -37,7 +33,7 @@ _prompt_git_dirty() {
 
 # Evaluated at prompt-render time (after direnv's precmd hook) via prompt_subst.
 # Right cluster, left→right (closer to the prompt first): last-command error,
-# dirty git, direnv/nix shell, then ssh host.
+# dirty git, direnv/nix shell, then host.
 _prompt_rprompt() {
   local rc=$1
   local -a parts=()
@@ -48,8 +44,8 @@ _prompt_rprompt() {
   if [[ -n "${DIRENV_DIR:-}" || -n "${IN_NIX_SHELL:-}" ]]; then
     parts+=("${prompt_direnv_color}${prompt_direnv_glyph}${prompt_reset}")
   fi
-  [[ -n "${prompt_context}" ]] && parts+=("${prompt_context}")
-  (( ${#parts[@]} )) && printf '%s' "${(j: :)parts}"
+  parts+=("${prompt_context}")
+  printf '%s' "${(j: :)parts}"
 }
 RPROMPT='$(_prompt_rprompt $?)'
 
