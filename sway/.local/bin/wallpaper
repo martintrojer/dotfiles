@@ -55,6 +55,14 @@ DISPLAY_RENDER_TIMEOUT = 90
 # terminal scales them into the fzf pane, so one size serves every pane.
 PREVIEW_MAX_EDGE = 1280
 
+# Intro sidecars live beside their archived wallpaper as `<stem>.intro.<ext>`.
+INTRO_EXTENSIONS = (".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi")
+INTRO_DEFAULT_LAYER = "bottom"
+INTRO_MPV_OPTIONS = "no-audio panscan=1.0 keep-open=no hwdec=auto-safe"
+# THEME BEGIN: wallpaper-intro-glyph
+INTRO_PICKER_GLYPH = "▸"
+# THEME END: wallpaper-intro-glyph
+
 
 # ----------------------------------------------------------------------
 # Helpers
@@ -520,6 +528,181 @@ def activate(archive_path: Path) -> None:
     if display is not None and display.is_file():
         _sync_greeter_wallpaper(display)
     restart_swaybg()
+    play_intro(archive_path, detached=True)
+
+
+# ----------------------------------------------------------------------
+# Intro sidecars (`<stem>.intro.<ext>` played once via mpvpaper)
+# ----------------------------------------------------------------------
+
+
+def _is_intro_sidecar(path: Path) -> bool:
+    """True if `path` is a `<stem>.intro.<video-ext>` sidecar file."""
+    return path.suffix.lower() in INTRO_EXTENSIONS and path.stem.endswith(".intro")
+
+
+def _intro_sidecars(wallpaper: Path) -> list[Path]:
+    """Return existing intro sidecars for `wallpaper`, in extension priority order."""
+    parent = wallpaper.parent
+    stem = wallpaper.stem
+    found: list[Path] = []
+    for ext in INTRO_EXTENSIONS:
+        candidate = parent / f"{stem}.intro{ext}"
+        if candidate.is_file():
+            found.append(candidate)
+    return found
+
+
+def resolve_intro(wallpaper: Path | None = None) -> Path | None:
+    """Resolve the intro video sidecar for `wallpaper` (default: current)."""
+    target = wallpaper if wallpaper is not None else _resolve_current()
+    if target is None or not target.is_file():
+        return None
+    sidecars = _intro_sidecars(target)
+    return sidecars[0] if sidecars else None
+
+
+def _resolve_target_wallpaper(raw: str | None) -> Path:
+    """Resolve an optional wallpaper argument, defaulting to the current one."""
+    if raw is None:
+        current = _resolve_current()
+        if current is None:
+            die("no current wallpaper")
+        return current
+    candidate = Path(raw)
+    if candidate.is_file():
+        return candidate.resolve()
+    archived = ARCHIVE_DIR / raw
+    if archived.is_file():
+        return archived.resolve()
+    die(f"wallpaper not found: {raw}")
+
+
+def _set_intro_sidecar(wallpaper: Path, video_src: Path) -> Path:
+    """Attach `video_src` as the intro sidecar for `wallpaper`."""
+    if not video_src.is_file():
+        die(f"intro video not found: {video_src}")
+    ext = video_src.suffix.lower()
+    if ext not in INTRO_EXTENSIONS:
+        die(
+            f"unsupported intro video extension {ext or '(none)'} "
+            f"(expected one of {', '.join(INTRO_EXTENSIONS)})"
+        )
+    dst = wallpaper.parent / f"{wallpaper.stem}.intro{ext}"
+    fd, tmp_str = tempfile.mkstemp(
+        dir=str(wallpaper.parent), prefix=".intro.", suffix=ext
+    )
+    os.close(fd)
+    tmp_path = Path(tmp_str)
+    try:
+        shutil.copy2(video_src, tmp_path)
+        for old in _intro_sidecars(wallpaper):
+            if old != dst:
+                with contextlib.suppress(OSError):
+                    old.unlink()
+        os.replace(tmp_path, dst)
+    except OSError as exc:
+        with contextlib.suppress(OSError):
+            tmp_path.unlink()
+        die(f"failed to install intro sidecar: {exc}")
+    return dst
+
+
+def _clear_intro_sidecar(wallpaper: Path) -> list[Path]:
+    """Remove any intro sidecar attached to `wallpaper`."""
+    removed: list[Path] = []
+    for sidecar in _intro_sidecars(wallpaper):
+        sidecar.unlink()
+        removed.append(sidecar)
+    return removed
+
+
+def _session_marker_path() -> Path:
+    runtime_dir = os.environ.get("XDG_RUNTIME_DIR")
+    base = Path(runtime_dir) if runtime_dir else CACHE_DIR
+    return base / "wallpaper-intro.session"
+
+
+def _current_session_id() -> str | None:
+    return os.environ.get("SWAYSOCK") or os.environ.get("WAYLAND_DISPLAY") or None
+
+
+def _consume_session_once() -> bool:
+    """Return True once per compositor session, recording the session marker."""
+    session_id = _current_session_id()
+    if not session_id:
+        return True
+    marker = _session_marker_path()
+    try:
+        if marker.is_file() and marker.read_text().strip() == session_id:
+            return False
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        tmp = marker.with_suffix(".session.tmp")
+        tmp.write_text(session_id + "\n")
+        os.replace(tmp, marker)
+    except OSError:
+        return True
+    return True
+
+
+def play_intro(
+    wallpaper: Path | None = None,
+    *,
+    session_once: bool = False,
+    layer: str = INTRO_DEFAULT_LAYER,
+    detached: bool = False,
+) -> int:
+    """Play the wallpaper's intro sidecar once on a layer-shell surface via mpvpaper."""
+    intro = resolve_intro(wallpaper)
+    if intro is None:
+        return 0
+    if session_once and not _consume_session_once():
+        return 0
+    if shutil.which("mpvpaper") is None:
+        if session_once or detached:
+            return 0
+        die("mpvpaper is required for intro playback")
+
+    cmd = ["mpvpaper", "-l", layer, "-o", INTRO_MPV_OPTIONS, "*", str(intro)]
+    if detached:
+        subprocess.Popen(
+            cmd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        return 0
+    return subprocess.run(cmd).returncode
+
+
+def cmd_intro(args: argparse.Namespace) -> int:
+    action = args.intro_cmd
+    if action == "path":
+        intro = resolve_intro(
+            _resolve_target_wallpaper(args.wallpaper) if args.wallpaper else None
+        )
+        if intro is None:
+            return 1
+        print(intro)
+        return 0
+    if action == "set":
+        target = _resolve_target_wallpaper(args.wallpaper)
+        dst = _set_intro_sidecar(target, Path(args.video))
+        print(f"Set intro to {dst}")
+        return 0
+    if action == "clear":
+        target = _resolve_target_wallpaper(args.wallpaper)
+        removed = _clear_intro_sidecar(target)
+        if not removed:
+            print(f"No intro set for {target.name}")
+        else:
+            for path in removed:
+                print(f"Removed intro {path}")
+        return 0
+    if action == "play":
+        return play_intro(session_once=args.session_once, layer=args.layer)
+    die(f"unknown intro action: {action}")
 
 
 # ----------------------------------------------------------------------
@@ -529,6 +712,16 @@ def activate(archive_path: Path) -> None:
 
 def cmd_set(args: argparse.Namespace) -> int:
     src: str = args.source
+    intro_arg: str | None = getattr(args, "intro", None)
+    if intro_arg is not None:
+        intro_path = Path(intro_arg)
+        if not intro_path.is_file():
+            die(f"intro video not found: {intro_path}")
+        if intro_path.suffix.lower() not in INTRO_EXTENSIONS:
+            die(
+                f"unsupported intro video extension {intro_path.suffix or '(none)'} "
+                f"(expected one of {', '.join(INTRO_EXTENSIONS)})"
+            )
     ensure_dirs()
 
     source_name = basename_from_url_or_path(src)
@@ -560,6 +753,9 @@ def cmd_set(args: argparse.Namespace) -> int:
         if incoming_path is not None and incoming_path.exists():
             with contextlib.suppress(OSError):
                 incoming_path.unlink()
+
+    if intro_arg is not None:
+        _set_intro_sidecar(install_path, Path(intro_arg))
 
     activate(install_path)
     print(f"Set wallpaper to {install_path}")
@@ -673,9 +869,10 @@ def _kitty_image(path: Path, cols: int, lines: int) -> bytes:
 
 
 def cmd_preview(args: argparse.Namespace) -> int:
-    candidate = Path(args.archive_file)
+    name = _strip_picker_mark(args.archive_file)
+    candidate = Path(name)
     if not candidate.is_file():
-        candidate = ARCHIVE_DIR / args.archive_file
+        candidate = ARCHIVE_DIR / name
         if not candidate.is_file():
             return 0
 
@@ -706,21 +903,44 @@ def cmd_preview(args: argparse.Namespace) -> int:
 
 
 def _list_archive_basenames() -> list[str]:
-    """Sorted (newest first) basenames of every archive entry."""
+    """Sorted (newest first) basenames of every archived wallpaper (excluding intro sidecars)."""
     if not ARCHIVE_DIR.is_dir():
         return []
     return sorted(
-        (p.name for p in ARCHIVE_DIR.iterdir() if p.is_file()),
+        (
+            p.name
+            for p in ARCHIVE_DIR.iterdir()
+            if p.is_file() and not _is_intro_sidecar(p)
+        ),
         reverse=True,
     )
+
+
+def _format_picker_line(basename: str) -> str:
+    """Format one fzf picker line with a 1-char intro indicator column."""
+    mark = INTRO_PICKER_GLYPH if _intro_sidecars(ARCHIVE_DIR / basename) else " "
+    return f"{mark} {basename}"
+
+
+def _strip_picker_mark(raw: str) -> str:
+    """Strip the leading `<glyph|space> ` column from an fzf picker line."""
+    if raw.startswith(f"{INTRO_PICKER_GLYPH} "):
+        return raw[len(INTRO_PICKER_GLYPH) + 1 :]
+    if raw.startswith("  "):
+        return raw[2:]
+    return raw.strip()
+
+
+def _list_picker_lines() -> list[str]:
+    return [_format_picker_line(name) for name in _list_archive_basenames()]
 
 
 def pick_with_fzf() -> Path | None:
     if shutil.which("fzf") is None:
         die("fzf is required for interactive selection")
 
-    entries = _list_archive_basenames()
-    if not entries:
+    lines = _list_picker_lines()
+    if not lines:
         return None
 
     self_path = Path(__file__).resolve()
@@ -728,7 +948,7 @@ def pick_with_fzf() -> Path | None:
     # ctrl-d, which is "delete char"). Status file + transform-header so a
     # refuse/error is visible; execute-silent would hide it.
     delete_status = CACHE_DIR / "fzf-delete-status"
-    header = "enter: use   ctrl-x: delete   esc: cancel"
+    header = f"enter: use   ctrl-x: delete   esc: cancel   {INTRO_PICKER_GLYPH}: intro"
     cache_dir_q = shlex.quote(str(CACHE_DIR))
     status_q = shlex.quote(str(delete_status))
     self_q = shlex.quote(str(self_path))
@@ -753,13 +973,13 @@ def pick_with_fzf() -> Path | None:
                 f"cat {status_q} 2>/dev/null; echo; echo {header_q})"
             ),
         ],
-        input="\n".join(entries),
+        input="\n".join(lines),
         text=True,
         capture_output=True,
     )
     if fzf.returncode != 0:
         return None
-    choice = fzf.stdout.strip()
+    choice = _strip_picker_mark(fzf.stdout.rstrip("\r\n"))
     if not choice:
         return None
     return ARCHIVE_DIR / choice
@@ -771,14 +991,14 @@ def pick_with_fzf() -> Path | None:
 
 
 def cmd__list_archive(_args: argparse.Namespace) -> int:
-    """Print archive entries (basenames, newest first), one per line.
+    """Print picker-formatted archive entries (newest first), one per line.
 
     Used as both the initial input and the reload source for the fzf
     picker. Lives as a subcommand rather than inline shell so the
     picker stays declarative.
     """
-    for name in _list_archive_basenames():
-        print(name)
+    for line in _list_picker_lines():
+        print(line)
     return 0
 
 
@@ -789,7 +1009,7 @@ def cmd__delete_archive(args: argparse.Namespace) -> int:
     dangling `current` symlink). Failures return 1 and print to
     stderr; the fzf bind captures that into the picker header.
     """
-    name = args.basename
+    name = _strip_picker_mark(args.basename)
     target = ARCHIVE_DIR / name
     if not target.is_file():
         print(f"wallpaper: not in archive: {name}", file=sys.stderr)
@@ -819,6 +1039,9 @@ def cmd__delete_archive(args: argparse.Namespace) -> int:
         for cache_file in CACHE_DIR.glob(f"{key}.*"):
             with contextlib.suppress(OSError):
                 cache_file.unlink()
+    for sidecar in _intro_sidecars(target):
+        with contextlib.suppress(OSError):
+            sidecar.unlink()
     print(f"wallpaper: deleted {name}", file=sys.stderr)
     return 0
 
@@ -837,10 +1060,54 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_set = sub.add_parser("set", help="download or copy a wallpaper, then activate")
     p_set.add_argument("source", help="URL or local file path")
+    p_set.add_argument(
+        "--intro",
+        help="optional intro video file to attach as a sidecar",
+    )
     p_set.set_defaults(func=cmd_set)
 
     p_use = sub.add_parser("use", help="pick and activate an archived wallpaper")
     p_use.set_defaults(func=cmd_use)
+
+    p_intro = sub.add_parser(
+        "intro", help="manage and play per-wallpaper intro videos (mpvpaper)"
+    )
+    intro_sub = p_intro.add_subparsers(dest="intro_cmd", required=True)
+
+    p_intro_path = intro_sub.add_parser(
+        "path", help="print the intro video path for a wallpaper (default: current)"
+    )
+    p_intro_path.add_argument("wallpaper", nargs="?")
+    p_intro_path.set_defaults(func=cmd_intro)
+
+    p_intro_set = intro_sub.add_parser(
+        "set", help="attach an intro video to a wallpaper (default: current)"
+    )
+    p_intro_set.add_argument("video", help="path to intro video file")
+    p_intro_set.add_argument("wallpaper", nargs="?")
+    p_intro_set.set_defaults(func=cmd_intro)
+
+    p_intro_clear = intro_sub.add_parser(
+        "clear", help="remove the intro video for a wallpaper (default: current)"
+    )
+    p_intro_clear.add_argument("wallpaper", nargs="?")
+    p_intro_clear.set_defaults(func=cmd_intro)
+
+    p_intro_play = intro_sub.add_parser(
+        "play", help="play the current wallpaper's intro once via mpvpaper"
+    )
+    p_intro_play.add_argument(
+        "--session-once",
+        action="store_true",
+        help="skip playback if already played in this compositor session",
+    )
+    p_intro_play.add_argument(
+        "--layer",
+        choices=("bottom", "background"),
+        default=INTRO_DEFAULT_LAYER,
+        help=f"wlr-layer-shell layer for mpvpaper (default: {INTRO_DEFAULT_LAYER})",
+    )
+    p_intro_play.set_defaults(func=cmd_intro)
 
     p_current = sub.add_parser("current", help="print the active wallpaper path")
     p_current.set_defaults(func=cmd_current)

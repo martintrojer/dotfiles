@@ -335,6 +335,144 @@ class WallpaperTests(unittest.TestCase):
             self.assertTrue(bind.startswith("ctrl-x:"), bind)
             self.assertIn("transform-header", bind)
 
+    def test_intro_sidecar_lifecycle_and_archive_filtering(self) -> None:
+        with tempfile.TemporaryDirectory() as raw_tmp:
+            root = Path(raw_tmp).resolve()
+            wallpaper = self.wallpaper_env(root)
+            active = wallpaper.ARCHIVE_DIR / "20261214-eyes.abc123.webp"
+            stale = wallpaper.ARCHIVE_DIR / "20261213-road.def456.webp"
+            active.write_bytes(b"webp")
+            stale.write_bytes(b"webp")
+            wallpaper.CURRENT_LINK.symlink_to(active)
+
+            video = root / "eyes.mp4"
+            video.write_bytes(b"mp4-bytes")
+
+            dst = wallpaper._set_intro_sidecar(active, video)
+            self.assertEqual(dst.name, "20261214-eyes.abc123.intro.mp4")
+            self.assertEqual(wallpaper.resolve_intro(), dst)
+            self.assertEqual(
+                wallpaper._list_archive_basenames(),
+                ["20261214-eyes.abc123.webp", "20261213-road.def456.webp"],
+            )
+
+            stale_intro = wallpaper._set_intro_sidecar(stale, video)
+            self.assertTrue(stale_intro.is_file())
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(
+                    wallpaper.cmd__delete_archive(
+                        argparse.Namespace(basename=stale.name)
+                    ),
+                    0,
+                )
+            self.assertFalse(stale_intro.exists())
+
+            removed = wallpaper._clear_intro_sidecar(active)
+            self.assertEqual(removed, [dst])
+            self.assertIsNone(wallpaper.resolve_intro())
+
+    def test_play_intro_runs_mpvpaper_on_layer_shell_and_respects_session_once(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as raw_tmp:
+            root = Path(raw_tmp).resolve()
+            wallpaper = self.wallpaper_env(root)
+            active = wallpaper.ARCHIVE_DIR / "20261214-eyes.abc123.webp"
+            active.write_bytes(b"webp")
+            wallpaper.CURRENT_LINK.symlink_to(active)
+            intro = wallpaper.ARCHIVE_DIR / "20261214-eyes.abc123.intro.mp4"
+            intro.write_bytes(b"mp4")
+
+            run = mock.Mock(return_value=subprocess.CompletedProcess([], 0, "", ""))
+            env = {
+                "XDG_RUNTIME_DIR": str(root / "run"),
+                "SWAYSOCK": "/run/user/1000/sway-ipc.1.sock",
+            }
+            with (
+                mock.patch.dict(os.environ, env, clear=False),
+                mock.patch.object(
+                    wallpaper.shutil, "which", return_value="/usr/bin/mpvpaper"
+                ),
+                mock.patch.object(wallpaper.subprocess, "run", run),
+            ):
+                self.assertEqual(wallpaper.play_intro(session_once=True), 0)
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(
+                    run.call_args.args[0],
+                    [
+                        "mpvpaper",
+                        "-l",
+                        "bottom",
+                        "-o",
+                        wallpaper.INTRO_MPV_OPTIONS,
+                        "*",
+                        str(intro),
+                    ],
+                )
+                # Second call in same session is a no-op.
+                self.assertEqual(wallpaper.play_intro(session_once=True), 0)
+                self.assertEqual(run.call_count, 1)
+
+            # New SWAYSOCK replays the intro.
+            env2 = {
+                "XDG_RUNTIME_DIR": str(root / "run"),
+                "SWAYSOCK": "/run/user/1000/sway-ipc.2.sock",
+            }
+            with (
+                mock.patch.dict(os.environ, env2, clear=False),
+                mock.patch.object(
+                    wallpaper.shutil, "which", return_value="/usr/bin/mpvpaper"
+                ),
+                mock.patch.object(wallpaper.subprocess, "run", run),
+            ):
+                self.assertEqual(wallpaper.play_intro(session_once=True), 0)
+                self.assertEqual(run.call_count, 2)
+
+    def test_picker_marks_intro_entries_and_strips_prefix_on_select_and_delete(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as raw_tmp:
+            root = Path(raw_tmp).resolve()
+            wallpaper = self.wallpaper_env(root)
+            with_intro = wallpaper.ARCHIVE_DIR / "20261214-eyes.webp"
+            plain = wallpaper.ARCHIVE_DIR / "20261213-road.webp"
+            with_intro.write_bytes(b"webp")
+            plain.write_bytes(b"webp")
+            (wallpaper.ARCHIVE_DIR / "20261214-eyes.intro.mp4").write_bytes(b"mp4")
+
+            glyph = wallpaper.INTRO_PICKER_GLYPH
+            self.assertEqual(
+                wallpaper._list_picker_lines(),
+                [f"{glyph} 20261214-eyes.webp", "  20261213-road.webp"],
+            )
+
+            run = mock.Mock(
+                return_value=subprocess.CompletedProcess(
+                    [], 0, f"{glyph} 20261214-eyes.webp\n", ""
+                )
+            )
+            with (
+                mock.patch.object(
+                    wallpaper.shutil, "which", return_value="/usr/bin/fzf"
+                ),
+                mock.patch.object(wallpaper.subprocess, "run", run),
+            ):
+                picked = wallpaper.pick_with_fzf()
+
+            self.assertEqual(picked, with_intro)
+            self.assertEqual(
+                run.call_args.kwargs["input"],
+                f"{glyph} 20261214-eyes.webp\n  20261213-road.webp",
+            )
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(
+                    wallpaper.cmd__delete_archive(
+                        argparse.Namespace(basename="  20261213-road.webp")
+                    ),
+                    0,
+                )
+            self.assertFalse(plain.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

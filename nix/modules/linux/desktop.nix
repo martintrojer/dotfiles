@@ -200,6 +200,7 @@ in
     pkgs.adwaita-icon-theme
     swaylock
     swaybg
+    mpvpaper
     swayidle
     kanshi
     waybar
@@ -257,6 +258,21 @@ in
       description = "Swaybg Wallpaper Daemon (Sway)";
       withUserPath = true;
       serviceConfig.ExecStart = "%h/.config/sway/scripts/session-wallpaper";
+    };
+
+    wallpaper-intro = {
+      description = "Play Wallpaper Intro Video Once Per Session";
+      partOf = [ "sway-session.target" ];
+      after = [
+        "sway-session.target"
+        "swaybg.service"
+      ];
+      wantedBy = [ "sway-session.target" ];
+      environment.PATH = userPath;
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "%h/.local/bin/wallpaper intro play --session-once";
+      };
     };
 
     swayidle = mkSwayService {

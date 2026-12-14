@@ -153,6 +153,10 @@ CONSUMERS: tuple[Consumer, ...] = (
         ("session-wallpaper-fallback-color",),
     ),
     Consumer(
+        repo("sway/.local/bin/wallpaper"),
+        ("wallpaper-intro-glyph",),
+    ),
+    Consumer(
         repo("waybar/.config/waybar/scripts/caffeinate"),
         ("waybar-caffeinate-glyph",),
     ),

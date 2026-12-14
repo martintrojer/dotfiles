@@ -104,3 +104,7 @@ zoom = "󰍉"  # U+F0349 md-magnify-scan
 caffeinate = "󰅶"  # U+F0176 md-coffee
 notifications_on = "󰂚"  # U+F009A md-bell-outline
 notifications_off = "󰂛"  # U+F009B md-bell-off-outline
+
+# Wallpaper picker indicator for entries with an intro video sidecar.
+# Geometric triangle rather than Nerd Font so it stays one narrow cell in fzf.
+wallpaper_intro = "▸"  # U+25B8 black right-pointing small triangle
