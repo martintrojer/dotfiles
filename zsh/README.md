@@ -35,7 +35,7 @@ Do not add these local files to `.gitignore`; the point is that they live outsid
 .zsh/
   exports.zsh          — PATH, EDITOR, HISTCONTROL, PAGER/LESS, TERM fallbacks
   tools.zsh            — hand-rolled prompt (Catppuccin)
-  aliases.zsh          — eza-backed ls/tree families (ls, la, ll, lla, lt, llt, lt5, llt5, l), global pipes (F, H, T, G, L), td, ff, m, d
+  aliases.zsh          — eza-backed ls/tree families (ls, la, ll, lla, lt, llt, lt5, llt5, l), global pipes (,f, ,h, ,t, ,g, ,j, ,l, ,ll, ,ne, ,nul), td, ff, m, d
   git-aliases.zsh      — 13 cherry-picked git aliases (g, ga, gst, glg, gp, …)
   jj-aliases.zsh       — 15 cherry-picked jj aliases (jjla, jjst, jjgp, jjsq, …)
   functions.zsh        — y, rmhist, tm

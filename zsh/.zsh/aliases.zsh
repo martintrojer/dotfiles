@@ -20,15 +20,17 @@ alias l='eza -lahG --icons=auto --no-permissions --no-user'
 # Syntax-coloured file viewing (less has no lesspipe/colorizer here).
 alias b='bat'
 
-# General aliases
-alias -g F='| fzf'
-alias -g H='| head'
-alias -g T='| tail'
-alias -g G='| grep'
-alias -g L='| less'
-alias -g LL='2>&1 | less'
-alias -g NE='2> /dev/null'
-alias -g NUL='> /dev/null 2>&1'
+# Global pipe/redirect aliases (comma-prefixed so bare letters like L/F/G
+# never expand mid-command as arguments).
+alias -g ,f='| fzf'
+alias -g ,h='| head'
+alias -g ,t='| tail'
+alias -g ,g='| grep --color=auto'
+alias -g ,j='| jq -C . | less -R'
+alias -g ,l='| less -R'
+alias -g ,ll='2>&1 | less -R'
+alias -g ,ne='2> /dev/null'
+alias -g ,nul='> /dev/null 2>&1'
 alias td='cd "$(trash path)"'
 
 # fd-backed recursive find helper from the old OMZ setup.
