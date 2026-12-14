@@ -20,15 +20,30 @@ alias l='eza -lahG --icons=auto --no-permissions --no-user'
 # Syntax-coloured file viewing (less has no lesspipe/colorizer here).
 alias b='bat'
 
+# Buffer jq output before starting less so upstream CLIs (e.g. Node wrappers)
+# finish any /dev/tty termios teardown before less enters raw/no-echo mode.
+_jq_less() {
+  local tmp
+  tmp=$(mktemp) || return
+  {
+    jq -C . > "$tmp" || return
+    if [[ -s "$tmp" ]]; then
+      less -RF "$tmp"
+    fi
+  } always {
+    rm -f "$tmp"
+  }
+}
+
 # Global pipe/redirect aliases (comma-prefixed so bare letters like L/F/G
 # never expand mid-command as arguments).
 alias -g ,f='| fzf'
 alias -g ,h='| head'
 alias -g ,t='| tail'
 alias -g ,g='| grep --color=auto'
-alias -g ,j='| jq -C . | less -R'
-alias -g ,l='| less -R'
-alias -g ,ll='2>&1 | less -R'
+alias -g ,j='| _jq_less'
+alias -g ,l='| less -RF'
+alias -g ,ll='2>&1 | less -RF'
 alias -g ,ne='2> /dev/null'
 alias -g ,nul='> /dev/null 2>&1'
 alias td='cd "$(trash path)"'
