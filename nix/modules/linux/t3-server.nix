@@ -15,7 +15,7 @@
       WorkingDirectory = "%h";
       Environment = [ "T3CODE_HOME=%h/.t3" ];
       EnvironmentFile = "-%h/.t3/service.env";
-      ExecStart = "/run/current-system/sw/bin/t3 serve";
+      ExecStart = "/run/current-system/sw/bin/t3 serve --tailscale-serve";
       KillMode = "mixed";
       OOMPolicy = "continue";
       Restart = "always";

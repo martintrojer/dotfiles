@@ -30,6 +30,7 @@ in
         ProgramArguments = [
           "${t3Cli}/bin/t3"
           "serve"
+          "--tailscale-serve"
         ];
         WorkingDirectory = homeDir;
         EnvironmentVariables = {

@@ -11,7 +11,7 @@ let
     Environment="PATH=%h/.local/bin:%h/.nix-profile/bin:/usr/local/bin:/usr/bin:/bin"
     Environment="T3CODE_HOME=%h/.t3"
     EnvironmentFile=-%h/.t3/service.env
-    ExecStart=%h/.nix-profile/bin/t3 serve
+    ExecStart=%h/.nix-profile/bin/t3 serve --tailscale-serve
     KillMode=mixed
     OOMPolicy=continue
     Restart=always
