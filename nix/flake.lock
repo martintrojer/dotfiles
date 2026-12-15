@@ -49,11 +49,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797160439,
-        "narHash": "sha256-dxzWps6BLRb6kuvr4jwH1h4kFLKUBPBSmKtpuwYXojI=",
+        "lastModified": 1797259216,
+        "narHash": "sha256-cJccn/olhKBKkMeAlOp3LkZc7sR7MUvsk9a1UV0tdqc=",
         "owner": "mu-crew",
         "repo": "mu3",
-        "rev": "900ae9543f506e113727fd982f5b5f5d866eb1b0",
+        "rev": "ce8a26185365f16ba7aaa9bf5db59c3309210369",
         "type": "github"
       },
       "original": {
@@ -170,11 +170,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796951616,
-        "narHash": "sha256-ZhNMA0s3tq73tuDASYMTegvYR+zJB1pEtjI2YOn+t1Y=",
+        "lastModified": 1797297802,
+        "narHash": "sha256-Kk6j555cr76dbVRIRdRYcKkTnH5orhqD5E0QyCmSTmA=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "90450f8d2603387ac9b59e1c967ff6074d42a087",
+        "rev": "4748a9b01d0df23ea74e42fe300c51a1900a5c20",
         "type": "github"
       },
       "original": {
@@ -186,11 +186,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797089183,
-        "narHash": "sha256-8pBgmprtVWV3hA7J31K7NwHl9W8G9B27mjrBEAHa/yM=",
+        "lastModified": 1797243615,
+        "narHash": "sha256-cYyke1a3amlesLdu33moyhg7741pkxk5mSHfta6kYyo=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ff8c1669a92f2e940794464130164ea73ed8c9a6",
+        "rev": "58ac2f0e900fb9d4929b18f4e4c5864aeabeb978",
         "type": "github"
       },
       "original": {
@@ -380,11 +380,11 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1796981635,
-        "narHash": "sha256-DqBmr7u+YQNrY0aVoyq0e7z00NJ8hSHW78bz5XuIrwk=",
+        "lastModified": 1797269597,
+        "narHash": "sha256-kFx6xArtUe2XpjiNVML1brKM65I8BLd14mFU7pBm3Ao=",
         "owner": "swayward-wm",
         "repo": "swayward",
-        "rev": "cb7c3f1febe0c51fdc18e935c28702a3ba281973",
+        "rev": "c3e5df0c730042463161cf79f7c872d8c6e6fe37",
         "type": "github"
       },
       "original": {
@@ -400,11 +400,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796895469,
-        "narHash": "sha256-/zMIgIyUbAbsMV5IDaDEMHMwcR+8yLZNSkeewVnmQbE=",
+        "lastModified": 1797261771,
+        "narHash": "sha256-Zr3x3f1p5F38D3UzRcD7M72Qg6vgQncxjX3QYD6+ZBw=",
         "owner": "swayward-wm",
         "repo": "swaywardgreet",
-        "rev": "693f1e0221e769f2def5c884ac944550c5d1ac14",
+        "rev": "f65cec25d1da7b5d18b02a69cfcac2eef856e092",
         "type": "github"
       },
       "original": {
