@@ -202,6 +202,7 @@
           [
             pkgs.direnv
             pkgs.nix-direnv
+            pkgs.tailscale
             piLlamaSwap.configureScript
             (import ./lib/rex-server.nix { inherit inputs pkgs; })
             (import ./lib/t3-cli.nix { inherit inputs pkgs; })
