@@ -4,16 +4,25 @@ Rex (`/Applications/Rex.app`) settings, mirrored from `ghostty/`. The `rex-app` 
 
 Rex keeps its settings in macOS user defaults (`com.superlogical.rex`), next to window frames, session state and update timestamps, so a tracked plist would churn. `_dotfiles_sync/rex_settings.py` owns a few keys. `--check` reports drift and `--apply` writes those keys. Everything else is left alone.
 
-| Setting | Value | Ghostty equivalent |
+| Setting | Value | Notes / Ghostty equivalent |
 |---|---|---|
 | `Workspace.terminalFontName` | `GeistMono Nerd Font Mono` | `font-family` |
 | `Workspace.terminalFontPointSize` | `16` | `font-size` |
 | `Workspace.terminalAllowsLigatures` | `false` | `font-feature = -liga` |
 | `Workspace.terminalFontSmoothing` | `true` | `font-thicken = true` (macOS) |
+| `Workspace.terminalSmoothScrolling` | `true` | smooth terminal scrolling |
 | `Workspace.inactivePaneFadeMode` | `text` | dims inactive pane text (`content` in Settings/actions; closest to vtmux `vtmux-pane-inactive-blend 'fg=bg/20'`; no fade strength or active-pane lift) |
 | `Workspace.terminalCursorBlinkIntervalMilliseconds` | `0` | steady cursor (Ghostty default; Rex's `Off` preset) |
 | `Workspace.terminalCursorBlinkUsesCustomInterval` | `false` | paired with interval `0` for Rex's `Off` preset |
+| `Workspace.appearance` | `dark` | force dark appearance so `Workspace.darkThemeID` stays active |
+| `Workspace.interfaceStyle` | `blendTheme` | blend window chrome with the terminal theme |
+| `Workspace.paneDensity` | `comfortable` | pane padding/density |
+| `Workspace.paneHeaderVisibility` | `never` | hide pane headers |
+| `Workspace.showsPaneHeaders` | `false` | paired boolean for hiding pane headers |
+| `Workspace.toolbarBehavior` | `onHover` | auto-hide toolbar until hover |
 | `Workspace.darkThemeID` | the theme below | `theme` |
+| `rex.client.remoteControl` | `true` | enable `rex` CLI remote control (`nvim` edge handoff / `mu-crew`) |
+| `rex.agents.names-sessions` | `false` | disable Rex's agent auto-renamer so `mu-crew` / `muster` owns session names |
 
 `catppuccin-mocha.rex-theme.json` is the entry Rex wrote to `Workspace.customThemes` after importing Ghostty's `Catppuccin Mocha` (Settings → Appearance, or `client.theme.import`). `--apply` adds it or replaces it by `id`, and any other custom themes stay. To re-export it after re-importing in the app:
 
