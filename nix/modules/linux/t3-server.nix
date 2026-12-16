@@ -1,6 +1,12 @@
 { lib, ... }:
 
 {
+  # Allow the non-root t3code user service to manage `tailscale serve`.
+  # Upstream only sets wantedBy = [ "tailscaled.service" ], which doesn't run on
+  # switch when tailscaled itself didn't restart; adding multi-user.target runs it on switch.
+  services.tailscale.extraSetFlags = [ "--operator=martintrojer" ];
+  systemd.services.tailscaled-set.wantedBy = [ "multi-user.target" ];
+
   # Intentionally omits restartTriggers and sets restartIfChanged=false:
   # upgrading t3 must not interrupt live agent sessions. Restart manually
   # (`systemctl --user restart t3code.service`) or on reboot to pick up a new version.
