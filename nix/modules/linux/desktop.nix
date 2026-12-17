@@ -9,6 +9,7 @@
 
 let
   system = pkgs.stdenv.hostPlatform.system;
+  localPkgs = import ../../pkgs { inherit inputs pkgs; };
   swaywardPkg = inputs.swayward.packages.${system}.default;
   swaywardlockPkg = inputs.swaywardlock.packages.${system}.default;
   swaywardgreetPkg = inputs.swaywardgreet.packages.${system}.default;
@@ -223,7 +224,7 @@ in
     pkgs-unstable.ghostty
     google-chrome
     cider-2
-    (import ../../lib/t3code-desktop.nix { inherit inputs pkgs; })
+    localPkgs.t3code-desktop
   ];
 
   # Session units wired into programs.sway's sway-session.target via wantedBy.

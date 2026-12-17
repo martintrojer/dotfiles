@@ -23,19 +23,11 @@
   services.fstrim.enable = true;
   zramSwap.enable = true;
   environment.systemPackages = [
-    (import ../../lib/nix-sync.nix {
+    (import ../../pkgs/nix-sync.nix {
       inherit pkgs;
       mode = "nixos";
     })
-    (pkgs.writeShellApplication {
-      name = "root-drift";
-      runtimeInputs = with pkgs; [
-        btrfs-progs
-        rsync
-        util-linux
-      ];
-      text = builtins.readFile ../../scripts/root-drift.sh;
-    })
+    (import ../../pkgs/root-drift.nix { inherit pkgs; })
   ];
 
   # Flakes, store optimisation & GC

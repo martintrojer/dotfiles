@@ -213,7 +213,7 @@ let
     );
   };
 
-  piLlamaSwap = import ../lib/pi-llama-swap.nix {
+  piLlamaSwap = (import ../lib/pi-llama-swap.nix).mkPiLlamaSwap {
     inherit pkgs;
     endpoints = [
       {

@@ -1,6 +1,16 @@
-{ lib, ... }:
-
 {
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  localPkgs = import ../../pkgs { inherit inputs pkgs; };
+in
+{
+  environment.systemPackages = [ localPkgs.t3-cli ];
+
   # Allow the non-root t3code user service to manage `tailscale serve`.
   # Upstream only sets wantedBy = [ "tailscaled.service" ], which doesn't run on
   # switch when tailscaled itself didn't restart; adding multi-user.target runs it on switch.

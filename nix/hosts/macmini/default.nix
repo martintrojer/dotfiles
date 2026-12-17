@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
   imports = [ ../../modules/darwin/personal.nix ];
@@ -6,11 +6,6 @@
   networking.hostName = "macmini";
 
   t3Server.enable = true;
-
-  # Grok Bot weekday blogwatcher cron.
-  environment.systemPackages = [
-    (pkgs.callPackage ./blogwatcher.nix { })
-  ];
 
   # Machine-specific Homebrew casks (merged with base.nix + personal.nix).
   homebrew.casks = [

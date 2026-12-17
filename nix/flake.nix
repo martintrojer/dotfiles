@@ -1,5 +1,5 @@
 {
-  description = "Declarative NixOS + nix-darwin configurations (linuxpc, macmini, macbookair)";
+  description = "Declarative NixOS, nix-darwin, and standalone Nix profile configurations (linuxpc, macmini, macbookair, bubba)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -104,6 +104,27 @@
           config.allowUnfree = true;
         };
 
+      mkNixos =
+        {
+          host,
+          system ? "x86_64-linux",
+        }:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = {
+            inherit inputs;
+            pkgs-unstable = mkUnstable system;
+          };
+          modules = [
+            ./modules/cli.nix
+            ./modules/fonts.nix
+            ./modules/linux/base.nix
+            ./modules/linux/crew.nix
+            ./modules/linux/llama-swap.nix
+            ./hosts/${host}
+          ];
+        };
+
       mkDarwin =
         host:
         nix-darwin.lib.darwinSystem {
@@ -122,11 +143,11 @@
           ];
         };
 
-      mkCli =
+      mkProfile =
         {
           name,
           system,
-          extraPackages ? (_pkgs: [ ]),
+          hostModule,
         }:
         let
           pkgs = import nixpkgs {
@@ -141,7 +162,9 @@
             import ./lib/cli-packages.nix {
               inherit inputs pkgs pkgs-unstable;
             }
-            ++ extraPackages pkgs;
+            ++ hostModule {
+              inherit inputs pkgs pkgs-unstable;
+            };
           pathsToLink = [
             "/bin"
             "/share"
@@ -151,25 +174,7 @@
         };
     in
     {
-      nixosConfigurations.linuxpc = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = {
-          inherit inputs;
-          pkgs-unstable = mkUnstable "x86_64-linux";
-        };
-        modules = [
-          ./modules/cli.nix
-          ./modules/fonts.nix
-          ./modules/linux/base.nix
-          ./modules/linux/crew.nix
-          ./modules/linux/desktop.nix
-          ./modules/linux/gaming.nix
-          ./modules/linux/llama-swap.nix
-          ./modules/linux/rex-server.nix
-          ./modules/linux/t3-server.nix
-          ./hosts/linuxpc
-        ];
-      };
+      nixosConfigurations.linuxpc = mkNixos { host = "linuxpc"; };
 
       darwinConfigurations = {
         macmini = mkDarwin "macmini";
@@ -177,38 +182,10 @@
       };
 
       # Standalone CLI environments for non-NixOS hosts.
-      packages.aarch64-linux.bubba = mkCli {
+      packages.aarch64-linux.bubba = mkProfile {
         name = "bubba";
         system = "aarch64-linux";
-        extraPackages =
-          pkgs:
-          let
-            piLlamaSwap = import ./lib/pi-llama-swap.nix {
-              inherit pkgs;
-              endpoints = [
-                {
-                  provider = "llama-swap-linuxpc";
-                  baseUrl = "http://linuxpc:11435/v1";
-                  uiUrl = "http://linuxpc:11435/ui/";
-                  label = "linuxpc";
-                }
-              ];
-            };
-            nixSync = import ./lib/nix-sync.nix {
-              inherit pkgs;
-              mode = "profile";
-            };
-          in
-          [
-            pkgs.direnv
-            pkgs.nix-direnv
-            pkgs.tailscale
-            piLlamaSwap.configureScript
-            (import ./lib/rex-server.nix { inherit inputs pkgs; })
-            (import ./lib/t3-cli.nix { inherit inputs pkgs; })
-            (import ./lib/t3-server-unit.nix { inherit pkgs; })
-            nixSync
-          ];
+        hostModule = import ./hosts/bubba;
       };
     };
 }

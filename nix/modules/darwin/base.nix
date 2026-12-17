@@ -26,7 +26,7 @@
   };
 
   environment.systemPackages = [
-    (import ../../lib/nix-sync.nix {
+    (import ../../pkgs/nix-sync.nix {
       inherit pkgs;
       mode = "darwin";
     })

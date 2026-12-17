@@ -6,10 +6,10 @@
 }:
 
 let
-  rexServer = import ../../lib/rex-server.nix { inherit inputs pkgs; };
+  localPkgs = import ../../pkgs { inherit inputs pkgs; };
 in
 {
-  environment.systemPackages = [ rexServer ];
+  environment.systemPackages = [ localPkgs.rex-server ];
 
   systemd.user.sockets.rex = {
     description = "Rex Personal Server Socket";
