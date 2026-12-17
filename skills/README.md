@@ -82,9 +82,8 @@ See *Deliberately not vendored* below.
 
 Locally authored skills carry a `version:` field in their frontmatter; vendored
 skills do not. From the repo root,
-`grep -L '^version:' skills/.agents/skills/*/SKILL.md` lists the vendored set,
-with one exception: `unslop` is a local synthesis of two upstreams and carries
-`version:`. The vendoring table below is the authoritative list.
+`grep -L '^version:' skills/.agents/skills/*/SKILL.md` lists the vendored set.
+The vendoring table below is the authoritative list.
 
 ### Sync procedure
 
@@ -95,10 +94,10 @@ under `~/hacking/<name>/` — diff against those, not the network.
 |-------|-------|-------|
 | `~/hacking/mattpocock-skills` | `skills/` | `writing-for-agents`; backports into `brainstorm`, `systematic-debugging`, `test-driven-development`, `code-reviewer`, `wait-what` |
 | `~/hacking/superpowers` | `skills/` | `receiving-code-review`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`; backports into `brainstorm` |
-| `~/hacking/cursor-plugins` | `pstack/skills/` | `technical-writing`, half of `unslop`; backports into `brainstorm`, `code-reviewer`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `writing-for-agents`. Huge (~60 skills, mostly app code): diff `git log --stat <pin>..HEAD -- pstack/skills`, and list new skill dirs, before reading anything |
-| `~/hacking/avoid-ai-writing` | repo root | the other half of `unslop` |
+| `~/hacking/cursor-plugins` | `pstack/skills/` | `technical-writing`; backports into `brainstorm`, `code-reviewer`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `writing-for-agents`. Huge (~60 skills, mostly app code): diff `git log --stat <pin>..HEAD -- pstack/skills`, and list new skill dirs, before reading anything |
 | `~/hacking/LifeOS` | `LifeOS/install/skills/Council` | `council` |
 | `~/hacking/ponytail` | `skills/ponytail` | `ponytail` |
+| `~/hacking/tstack` | `skills/` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (MIT) @ `b4260d8` — surveyed 2026-12-17. Overlaps `mu3` hard; useful bits landed in mu3 recipes + one skill backport. **Keep watching** for future additions (mu3 recipes or skill backports). See *tstack* below |
 
 ```bash
 cd ~/hacking/<upstream> && git pull && git log --oneline -1   # pin the commit
@@ -138,11 +137,10 @@ skills and the sessions doing the counting.
 
 | Skill | Upstream | Notes |
 |-------|----------|-------|
-| `unslop` | [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing) (MIT) v3.38.0 @ `209815c` + [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT) `unslop` @ `d0ef80d` | Local synthesis, not byte-comparable to either source; carries `version:` (0.2.0). 2026-10 (panel H1): no longer always-on. The description fires only on explicit cleanup requests; the always-on opener, *Pick the branch*, and the Ambient branch are gone, so explicit cleanup is the only mode, and *Ambient rules* is now *Rewrite rules*. The catalog and zero-dependency detector/validator load as part of that cleanup. The merged license retains both upstream notices. `patterns.js` remains a library called through `node -e`. 2026-10 re-sync: catalog body, severity tiers, `CATEGORIES.md`, and detector JS taken verbatim; pstack's *mannered prose* and *over-compression* rules backported as two bullets in `SKILL.md`. 2026-10-27 re-sync to v3.38.0: `patterns.js` and `CATEGORIES.md` verbatim (backtracking fix, fewer false positives, smart punctuation now a P3 style check); catalog body diff applied, including the editorial decision cards; `detector/README.md` hand-ported minus the gate-calibration link (eval not vendored); detect mode gained upstream's catalog-severity and no-sub-threshold-findings rule |
-| `technical-writing` | [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT) @ `d0ef80d` | Upstream `skills/technical-writing`. Keeps upstream's `disable-model-invocation: true`, so it is user-invoked (`/skill:technical-writing`): a 2026-10 restore (panel H3), after auto-loaded workers pushed the swayward docs voice formal. Local: commit messages stay with `commit`; marked `## Related` rows route agent-facing documents to `writing-for-agents` and commits to `commit` |
+| `technical-writing` | [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT) @ `d0ef80d` | Upstream `skills/technical-writing`. Keeps upstream's `disable-model-invocation: true`, so it is user-invoked (`/skill:technical-writing`): a 2026-10 restore (panel H3), after auto-loaded workers pushed the swayward docs voice formal. Local: commit messages stay with `commit`; marked `## Related` rows route agent-facing documents to `writing-for-agents` and commits to `commit`. **2026-12-17 HOLD** at `d0ef80d` (HEAD `21fd23b` cuts 1636→747 words and drops examples). Local: `file-pr` opener anti-example (problem first, not deleted-symbol inventory) from tstack @ `b4260d8` |
 | `council` | [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS) `LifeOS/install/skills/Council` | Upstream v1.1.20 @ `47df8ee` (unchanged at `5e2f2e8`, re-checked 2026-10-27). **De-Clauded**: dropped the voice-notification curl, the `~/.claude/LIFEOS/` customization path, the execution-log JSONL, and the RedTeam cross-references; `name` lowercased to match the directory. Upstream's `subagent_type: general-purpose` calls became the *Running the members* section: harness subagents (`delegate_task` / native Agent) per member per round, in-context when absent; long crews via `mu3`. Also fixed upstream's bare `CouncilMembers.md` / `SKILL.md` references inside `Workflows/` to `../`; Integration points at mu3's `/mu3-tournament` / `/mu3-review`. 2026-10 (panel H3): description cut to explicit council/debate requests; "weigh options", "deliberate", "pros and cons" and "what would experts say" stole ordinary trade-off questions |
 | `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) | Synced @ `09c434a` (Ponytail 5: rebuilt rules, ~1200 → ~600 words, adds *Before you write* scope listing). One local addition: a trimmed *Touch only what you must* section adapted from [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) (MIT) — upstream's "keep the structure" covers architecture, not the lines next to your change. 2026-10 (panel H1): description narrowed to explicit triggers (upstream says "Use on ANY coding task"); active for the task it was invoked on, not every response; switch is `/skill:ponytail lite\|full\|ultra`; the "ONE runnable check" mandate defers to `test-driven-development`'s selection gate and the repo's test policy; "pair with Caveman" dropped. Upstream also ships five sibling skills (`-review`, `-audit`, `-debt`, `-gain`, `-help`), deliberately not vendored — see below |
-| `writing-for-agents` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) `skills/productivity/writing-for-agents` @ `6fd9479` | Plus `SKILL-MECHANICS.md`. Local: dropped the `CLAUDE.md` mentions, added the pstack enforcement ladder, and routes human-facing prose to `technical-writing`, cleanup to `unslop`, and mu worker briefs to mu's `recipes/brief.md`. The marked `## Related` table was updated in 2026-10: `unslop` is the cleanup pass when asked, `technical-writing` is user-invoked. Upstream's `agents/openai.yaml` is Codex-plugin metadata, not vendored |
+| `writing-for-agents` | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) `skills/productivity/writing-for-agents` @ `6fd9479` | Plus `SKILL-MECHANICS.md`. Local: dropped the `CLAUDE.md` mentions, added the pstack enforcement ladder, and routes human-facing prose to `technical-writing` and mu worker briefs to mu's `recipes/brief.md`. Related: `technical-writing` is user-invoked. Upstream's `agents/openai.yaml` is Codex-plugin metadata, not vendored |
 | `receiving-code-review` | [obra/superpowers](https://github.com/obra/superpowers) (MIT) @ `2ce8aa1` | Local: "your human partner" → "the user"; two quoted-maxim attributions rewritten as standalone rules |
 | `systematic-debugging` | [obra/superpowers](https://github.com/obra/superpowers) (MIT) @ `2ce8aa1` | Plus `root-cause-tracing.md`, `condition-based-waiting.md` + example, `find-polluter.sh`. Local fork, every change marked. Backported from mattpocock `diagnosing-bugs`: the tight-feedback-loop Phase 1 (formerly an Iron Law addition) and ranked falsifiable hypotheses. 2026-10 (panel H2, ~2000 → ~1050 words): cut Iron Law, When to Use, Phase 2 (its diff-against-a-working-example became a Phase 1 bullet), Red Flags, user Signals, Rationalizations, Quick Reference, "No Root Cause", the three-fixes rule (now one line: repeated failed fixes mean the root-cause model is wrong), and `defense-in-depth.md`. The loop-first rule is now "strongest practical reproduction or evidence loop; if none, say so and work from logs and traces". Phases renumbered 1-3; the Phase 3 check is a test when cheap, else the closest executable check |
 | `test-driven-development` | [obra/superpowers](https://github.com/obra/superpowers) (MIT) @ `2ce8aa1` | Plus `writing-good-tests.md` and earlier retargeting. Local fork, every change marked. Selection gate adapted from pstack `tdd` @ `60c641e`, which rewrites upstream's always-TDD stance: require red-first for requested TDD or cheap bug tests, otherwise use the closest meaningful executable check. Seams, vertical slices and horizontal slicing from mattpocock `tdd`. 2026-10 (panel H2, ~2000 → ~1100 words): cut Iron Law (one sentence in the Overview), "delete means delete", dot graph, Rationalizations, Red Flags, Bug Fix example, Verification Checklist, When Stuck, Final Rule; code pairs and the quality table condensed to prose. Kept the gate, seams, Verify RED/GREEN, and the project's-suite rule. Related points at `code-reviewer`'s Tests section |
@@ -164,7 +162,6 @@ skills and the sessions doing the counting.
 
 | Skill | Trigger | Description |
 |-------|---------|-------------|
-| `/skill:unslop` | "unslop", "remove AI-isms", or a request to detect, audit, rewrite, edit, or verify prose | Prose cleanup that keeps meaning, facts, code, and the author's voice. Detailed catalog, detect/rewrite/edit modes, and a deterministic detector/validator |
 | `/skill:technical-writing` | **User-invoked: `/skill:technical-writing`**, for human-facing docs, RFCs, READMEs, or PR descriptions | Diátaxis, Google developer style, Simplified Technical English, and Global English for tutorials, how-tos, reference, explanations, RFCs, READMEs, and PR descriptions |
 | `/skill:wait-what` | You stopped following a reply. **User-invoked only** — type it | Re-pitch the last message: add the skipped premise, flatten the structure, keep every path/command/number verbatim. Simpler, not shorter |
 | `/skill:writing-for-agents` | Creating or editing a skill, or modifying `AGENTS.md` | Prose agents read: context pointers, progressive disclosure, completion criteria, the no-op hunt, and an enforcement ladder that moves recurring constraints out of prose when code can own them |
@@ -255,6 +252,39 @@ worth vendoring — the result is the distilled local `wait-what` above (zen #5)
 | [`DreambigOu/ELI5`](https://github.com/dreambigou/eli5) | Skipped. Retargets an explanation at a chosen audience (kid, manager, engineer) — capability, not discipline (zen #1), and re-aiming is *re-answering*, which is the one thing this genre must not do |
 | `/eli5`, `/tldr`, `/no-fluff`, `/talk-normal` as prompt macros | Skipped, and they are the anti-pattern. All name the **output**, so the model over-corrects into a caveman register: shorter and no clearer. Deliberate compression had its own skill, `caveman`, until it was removed in 2026-10 (see *Removed*) |
 
+### tstack (t3dotgg/tstack) — surveyed 2026-12-17 @ `b4260d8`
+
+Ten T3-aware PR/crew skills. Closer overlap with `mu3` than pstack or
+superpowers: same harness shape (unattended PR crews, review loops, catch-up
+after a break). **Nothing vendored here** as competing skills (zen #3/#4) —
+the good ideas landed in `mu3` recipes (and one prose backport), which is where
+orchestration belongs. Keep watching `~/hacking/tstack` on re-syncs: new skills
+are more likely to feed mu3 recipes (or a small skill backport) than to get
+vendored here.
+
+**Into mu3** (`~/hacking/crew/mu3`, provenance in its CHANGELOG):
+
+| tstack skill | Where it landed |
+|--------------|-----------------|
+| `catch-up` | new `recipes/catch-up.md` + `/mu3-catch-up` — DROP/CONTINUE + ELI5; course-correct on CONTINUE, cleanup handles on DROP |
+| `modernize` | `recipes/course-correct.md` — four conceptual-conflict questions + MODERNIZE/REWORK/CLOSE (git rebase/`--force-with-lease` half skipped: jj-first, zen #2) |
+| `sol-loop` | `recipes/adversarial-review.md` — nit triage + stop if review grows the diff |
+| recorded handles (cleanup side of catch-up / close) | `recipes/cleanup.md` |
+
+**Into this repo:** `file-pr` opener → `technical-writing` (problem-first PR body).
+
+**Skipped** (already `mu3`/T3, or not a gate): `full-send`, `full-stop`,
+`takeover`, `babysit-pr` (zen #3); `council` (name clash + `/mu3-review` /
+`/mu3-tournament`); `leaving-pr-comments` (zen #1).
+
+### pstack — re-surveyed 2026-12-17 @ `21fd23b`
+
+Pin `d0ef80d` for `technical-writing` **held**. HEAD compresses hard (examples
+and reasons gone; zen #10). Nine skill dirs since the pin (including
+post-`519d36a` adds `no-prose`, `reframe`, and Lean-backed `statechart`) all
+**SKIP**. Local `unslop` (pstack + avoid-ai-writing synthesis) was **removed**
+2026-12-17 — see *Removed*.
+
 ### ponytail — the sibling skills
 
 Upstream `ponytail` ships six skills. Only the mode skill itself is here:
@@ -287,3 +317,7 @@ Upstream `JuliusBrussee/caveman` also ships `ultracave` (upstream measures 35% f
   `brainstorm`'s *Next step*; long crews go to `mu3`.
 - **`test-reviewer`** (2026-10) — merged into `code-reviewer`'s Tests section;
   the two loaded together in 1761/1813 sessions (panel H3).
+- **`unslop`** (2026-12-17) — largest on-disk footprint (~488 KiB detector) for
+  a skill only used on explicit cleanup; catalog + always-on tax not worth it.
+  Plain-language cuts stay as a short bullet in `technical-writing`. Recoverable
+  from git history. Stopped watching [avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing); pstack still watched for `technical-writing` only.

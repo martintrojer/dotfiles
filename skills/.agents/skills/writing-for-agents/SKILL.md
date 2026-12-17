@@ -104,7 +104,6 @@ worse than one weak one.
 
 | Skill | When |
 |-------|------|
-| `unslop` | Cleanup pass for prose you author, when asked |
 | `technical-writing` | The document is for a human reader: docs, RFCs, READMEs, PR descriptions. User-invoked: `/skill:technical-writing` |
 | `ponytail` | A document is code too — the no-op hunt is its ladder pointed at prose |
 | `mu3` | The reader is a delegated worker: apply `mu3`'s brief recipe (`~/.agents/skills/mu3/recipes/brief.md`) |
