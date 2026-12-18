@@ -1,10 +1,10 @@
-# Ensure common Homebrew locations are on PATH before OMZ plugins load.
-# Use a cheap direct PATH prepend instead of `brew shellenv` during startup.
+# Append Homebrew locations after Nix and ~/.local/bin so Nix tools take precedence.
+# Use a cheap direct path append instead of `brew shellenv` during startup.
 
 if [[ "$OSTYPE" == darwin* ]]; then
   if [ -d "/opt/homebrew/bin" ]; then
-    path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
+    path+=(/opt/homebrew/bin /opt/homebrew/sbin)
   elif [ -d "/usr/local/bin" ]; then
-    path=(/usr/local/bin /usr/local/sbin $path)
+    path+=(/usr/local/bin /usr/local/sbin)
   fi
 fi

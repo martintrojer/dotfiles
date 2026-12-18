@@ -1,12 +1,12 @@
 # Read by EVERY zsh, including non-interactive ones (e.g. `ssh host murmur export`).
 # Keep this file minimal: it runs on every zsh invocation, including scripts.
 
-# Homebrew on macOS (for casks/CLI tools not in Nix); Nix and ~/.local/bin added
-# below take precedence.
+# Homebrew on macOS (for casks/CLI tools not in Nix); append so Nix and
+# ~/.local/bin always take precedence (even when /etc/zshenv already added Nix).
 if [ -d "/opt/homebrew/bin" ]; then
   case ":$PATH:" in
     *":/opt/homebrew/bin:"*) ;;
-    *) export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH" ;;
+    *) export PATH="$PATH:/opt/homebrew/bin:/opt/homebrew/sbin" ;;
   esac
 fi
 
