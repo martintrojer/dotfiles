@@ -1,9 +1,10 @@
-"""Right-cluster RPROMPT: dirty-git glyph only when the work tree is dirty."""
+"""Right-cluster RPROMPT: dirty-git and direnv/nix glyphs follow live state."""
 
 from __future__ import annotations
 
 import shutil
 import subprocess
+import tomllib
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,16 +12,29 @@ from tempfile import TemporaryDirectory
 REPO = Path(__file__).resolve().parents[2]
 ZSH = shutil.which("zsh")
 GIT = shutil.which("git")
+DIRENV = shutil.which("direnv")
 TOOLS = REPO / "zsh/.zsh/tools.zsh"
+PALETTE = tomllib.loads((REPO / "docs/palette.toml").read_text())
 
 # Must match docs/glyphs.toml [glyph].prompt_git_dirty (nf-fa pencil-square-o).
 DIRTY_GLYPH = "\uf044"
+# Must match docs/glyphs.toml [glyph].prompt_direnv (nf-fa snowflake-o).
+DIRENV_GLYPH = "\uf2dc"
+DIRENV_LOADED = f"%F{{{PALETTE['mocha']['sky']}}}" + DIRENV_GLYPH
+DIRENV_UNLOADED = f"%F{{{PALETTE['mocha']['red']}}}" + DIRENV_GLYPH
 
 
-def _rprompt(cwd: Path) -> str:
+def _rprompt(cwd: Path, extra_env: dict[str, str] | None = None) -> str:
     assert ZSH is not None
     # Hostname is always present, so a clean prompt still exits 0; treat only
     # crashes (non-0/1 or stderr) as failures.
+    env = {
+        "HOME": str(cwd),
+        "PATH": "/run/current-system/sw/bin:/usr/bin:/bin",
+        "TERM": "xterm-256color",
+    }
+    if extra_env:
+        env.update(extra_env)
     result = subprocess.run(
         [
             ZSH,
@@ -30,11 +44,7 @@ def _rprompt(cwd: Path) -> str:
         check=False,
         capture_output=True,
         text=True,
-        env={
-            "HOME": str(cwd),
-            "PATH": "/run/current-system/sw/bin:/usr/bin:/bin",
-            "TERM": "xterm-256color",
-        },
+        env=env,
     )
     if result.returncode not in (0, 1) or result.stderr.strip():
         raise AssertionError(
@@ -128,3 +138,80 @@ class ZshPromptDirtyGitTests(unittest.TestCase):
         out = result.stdout
         error = "\uf057"  # prompt_error / fa-times-circle
         self.assertLess(out.index(error), out.index(DIRTY_GLYPH))
+
+
+@unittest.skipUnless(ZSH, "requires zsh")
+class ZshPromptNixShellTests(unittest.TestCase):
+    def test_unloaded_envrc_shows_red_glyph(self) -> None:
+        """DIRENV_DIR without IN_NIX_SHELL: denied, blocked, or failed load."""
+        with TemporaryDirectory() as tmp:
+            out = _rprompt(
+                Path(tmp),
+                extra_env={"DIRENV_DIR": f"-{tmp}"},
+            )
+        self.assertIn(DIRENV_UNLOADED, out)
+        self.assertNotIn(DIRENV_LOADED, out)
+
+    def test_in_nix_shell_shows_sky_glyph(self) -> None:
+        with TemporaryDirectory() as tmp:
+            out = _rprompt(
+                Path(tmp),
+                extra_env={"IN_NIX_SHELL": "impure"},
+            )
+        self.assertIn(DIRENV_LOADED, out)
+        self.assertNotIn(DIRENV_UNLOADED, out)
+
+    def test_loaded_flake_prefers_sky_over_red(self) -> None:
+        with TemporaryDirectory() as tmp:
+            out = _rprompt(
+                Path(tmp),
+                extra_env={
+                    "DIRENV_DIR": f"-{tmp}",
+                    "IN_NIX_SHELL": "impure",
+                },
+            )
+        self.assertIn(DIRENV_LOADED, out)
+        self.assertNotIn(DIRENV_UNLOADED, out)
+
+    def test_no_envrc_hides_glyph(self) -> None:
+        with TemporaryDirectory() as tmp:
+            out = _rprompt(Path(tmp))
+        self.assertNotIn(DIRENV_GLYPH, out)
+
+    @unittest.skipUnless(DIRENV, "requires direnv")
+    def test_loaded_non_nix_envrc_shows_sky_glyph(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".envrc").write_text("export FOO=loaded\n")
+            env = {
+                "HOME": str(root),
+                "PATH": "/run/current-system/sw/bin:/usr/bin:/bin",
+                "TERM": "xterm-256color",
+            }
+            assert DIRENV is not None
+            subprocess.run(
+                [DIRENV, "allow"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+            assert ZSH is not None
+            result = subprocess.run(
+                [
+                    ZSH,
+                    "-c",
+                    (
+                        f'source "{TOOLS}" && cd -- "{root}" && '
+                        'eval "$(direnv export zsh)" && _prompt_rprompt 0'
+                    ),
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(DIRENV_LOADED, result.stdout)
+        self.assertNotIn(DIRENV_UNLOADED, result.stdout)

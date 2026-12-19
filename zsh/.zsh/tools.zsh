@@ -8,6 +8,7 @@ prompt_error_color="%F{#f38ba8}"
 prompt_git_dirty_color="%F{#eba0ac}"
 prompt_muted_color="%F{#6c7086}"
 prompt_direnv_color="%F{#89dceb}"
+prompt_direnv_unloaded_color="%F{#f38ba8}"
 # THEME END: zsh-prompt-colors
 prompt_reset="%f"
 # THEME BEGIN: zsh-prompt-glyphs
@@ -31,9 +32,21 @@ _prompt_git_dirty() {
   ! GIT_OPTIONAL_LOCKS=0 command git diff --no-ext-diff --quiet --ignore-submodules HEAD 2>/dev/null
 }
 
+# True when a Nix shell is active, or direnv loaded the current .envrc.
+# DIRENV_DIR alone is not enough: direnv sets it for denied and blocked files too.
+_prompt_direnv_enabled() {
+  [[ -n "${IN_NIX_SHELL:-}" ]] && return 0
+  [[ -n "${NIX_DIRENV_DID_FALLBACK:-}" ]] && return 1
+  [[ -n "${DIRENV_DIR:-}" ]] || return 1
+  command -v direnv >/dev/null 2>&1 || return 1
+  local direnv_status
+  direnv_status=$(direnv status --json 2>/dev/null) || return 1
+  [[ "$direnv_status" == *'"allowed": 0'* ]]
+}
+
 # Evaluated at prompt-render time (after direnv's precmd hook) via prompt_subst.
 # Right cluster, left→right (closer to the prompt first): last-command error,
-# dirty git, direnv/nix shell, then host.
+# dirty git, direnv/nix shell (sky loaded, red unloaded), then host.
 _prompt_rprompt() {
   local rc=$1
   local -a parts=()
@@ -41,8 +54,10 @@ _prompt_rprompt() {
   if _prompt_git_dirty; then
     parts+=("${prompt_git_dirty_color}${prompt_git_dirty_glyph}${prompt_reset}")
   fi
-  if [[ -n "${DIRENV_DIR:-}" || -n "${IN_NIX_SHELL:-}" ]]; then
+  if _prompt_direnv_enabled; then
     parts+=("${prompt_direnv_color}${prompt_direnv_glyph}${prompt_reset}")
+  elif [[ -n "${DIRENV_DIR:-}" ]]; then
+    parts+=("${prompt_direnv_unloaded_color}${prompt_direnv_glyph}${prompt_reset}")
   fi
   parts+=("${prompt_context}")
   printf '%s' "${(j: :)parts}"
