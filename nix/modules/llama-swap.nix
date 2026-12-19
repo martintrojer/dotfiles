@@ -53,6 +53,12 @@ let
           description = "Optional multimodal projector GGUF path (relative to hfRepo) passed to llama-server --mmproj.";
         };
 
+        draftFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Optional speculative-decoding drafter GGUF path (relative to hfRepo) passed to llama-server --spec-draft-model; pick the drafter kind with --spec-type in extraArgs.";
+        };
+
         aliases = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
@@ -153,6 +159,10 @@ let
         "--mmproj"
         "${modelDir}/${model.mmprojFile}"
       ];
+      draftArgs = lib.optionals (model.draftFile != null) [
+        "--spec-draft-model"
+        "${modelDir}/${model.draftFile}"
+      ];
       baseArgs = [
         llamaServerBin
         "--host"
@@ -175,6 +185,7 @@ let
         modelPath
       ]
       ++ mmprojArgs
+      ++ draftArgs
       ++ model.extraArgs;
     in
     lib.concatStringsSep " " (map (a: if a == "\${PORT}" then a else lib.escapeShellArg a) baseArgs);
