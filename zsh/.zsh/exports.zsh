@@ -1,8 +1,9 @@
 # PATH configuration
 # Also set in ~/.zshenv, but macOS /etc/zprofile (path_helper) moves that
-# entry to the end, behind /usr/bin. Re-prepend via path array so typeset -U
-# deduplicates cleanly.
-path=("$HOME/.cargo/bin" "$HOME/go/bin" "$HOME/.local/bin" $path)
+# entry to the end, behind /usr/bin. Re-prepend via path array; typeset -U
+# drops the later duplicate.
+typeset -U path PATH
+path=("$HOME/.cargo/bin" "$HOME/.local/bin" $path)
 
 # Terminal and display
 # Let the terminal emulator set TERM so tmux can detect real capabilities.
