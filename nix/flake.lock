@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796565304,
-        "narHash": "sha256-zxI5d14QydysGNuO8ehdcL22U2hzCrjYY12vtvXwbGY=",
+        "lastModified": 1797669103,
+        "narHash": "sha256-m4hrzFxsyXjXepY0DkRwMDqxtn6UE7FOZqrMdJg/9Tg=",
         "owner": "martintrojer",
         "repo": "debrief",
-        "rev": "0941dc87073fae77417ef0b295a7a8cbf26d65c0",
+        "rev": "93bd61b0e02c1e50f083d325497f52ce191a7197",
         "type": "github"
       },
       "original": {
