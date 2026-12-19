@@ -13,4 +13,9 @@
     "t3-code"
     "tailscale-app"
   ];
+
+  # Discover linuxpc's RX 7800 XT models dynamically over LAN/Tailscale.
+  localLlm.extraEndpoints = [
+    (import ../../lib/pi-llama-swap.nix).linuxpcEndpoint
+  ];
 }

@@ -30,11 +30,6 @@ in
       lib.mkDefault
         inputs.nixpkgs-llm.legacyPackages.${pkgs.stdenv.hostPlatform.system}.llama-cpp;
 
-    # Also discover linuxpc's RX 7800 XT models dynamically over LAN/Tailscale.
-    localLlm.extraEndpoints = [
-      (import ../../lib/pi-llama-swap.nix).linuxpcEndpoint
-    ];
-
     # Idle llama-swap proxy uses negligible RAM and spawns llama-server strictly on demand;
     # per-model `ttl` (default 300s) hard-kills llama-server when idle to reclaim unified memory.
     launchd.user.agents.llama-swap = {
