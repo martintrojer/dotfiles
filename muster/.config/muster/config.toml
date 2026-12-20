@@ -28,3 +28,33 @@ name = "notes"
 path = "~/notes"
 startup = "nvim"
 split = "vertical"
+
+[[sessions]]
+name = "crew"
+path = "~/hacking/crew"
+split = "vertical"
+
+[[sessions]]
+name = "vtmux"
+path = "~/hacking/vtmux"
+split = "vertical"
+
+[[sessions]]
+name = "swayward-wm"
+path = "~/hacking/swayward-wm"
+split = "vertical"
+
+[[sessions]]
+name = "mdroots"
+path = "~/hacking/mdroots"
+split = "vertical"
+
+[[sessions]]
+name = "ramble"
+path = "~/hacking/ramble"
+split = "vertical"
+
+[[sessions]]
+name = "debrief"
+path = "~/hacking/debrief"
+split = "vertical"
