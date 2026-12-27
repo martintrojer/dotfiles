@@ -1,11 +1,15 @@
+## Command shells
+
+The login shell on these machines is zsh. A command shell may be zsh or bash. Write commands whose quoting works in both: single-quote literals, and quote any glob that should stay literal.
+
 ## Scoped search
 
-Never walk or grep `/` or `$HOME` (`find`, `fd`, `rg`, `grep`, `ls -R`, `du`). Scope searches to a repo, project dir, or known subdir (e.g. `~/.config/<tool>`); if unsure where something lives, check targeted paths (`ls`, `which`, env vars) or ask.
+Search a repo, project dir, or known subdir (`~/.config/<tool>`). Do not walk or grep `/` or `$HOME` (`find`, `fd`, `rg`, `grep`, `ls -R`, `du`). If the location is unknown, check `ls`/`which`/env or ask.
 
 ## User pings
 
-When the user may be away and you're blocked (decision, hardware tap, credential), a long job finished/failed, or something broke needing a human, run `ntfy-ping "<short status>" "<title>"` (phone push). One short line only — no command output, file contents, or internal data (`ntfy.sh` is public). Only when `~/.config/ntfy-ping/topic` or `$NTFY_TOPIC` is set; never from subagents/delegates, for routine progress, or while the user is active.
+When `~/.config/ntfy-ping/topic` or `$NTFY_TOPIC` is set, `ntfy-ping "<short status>" "<title>"` if the user may be away and you are blocked, a long job finished or failed, or something broke. One public-safe line; no command output, files, or secrets. Skip from subagents, for routine progress, and while the user is active.
 
 ## Inline visuals (T3 Code)
 
-For `html_preview`/`html_render`: inline SVG + vanilla JS (no CDN), responsive `viewBox` (re-render on `resize`), `color-mix()` dividers/shadows. Add cheap interactivity when useful: filter pills, metric toggles, full-column SVG hover hit-targets, sortable headers. Use `tabular-nums` + `white-space: nowrap` on numeric cells; keep `contentHeight < 2000px` at 728px desktop / 360px mobile. Inspect the `html_preview` PNG (data, sort order, wrapping, height) before `html_render`.
+`html_preview`/`html_render`: inline SVG + vanilla JS, no CDN; responsive `viewBox` that re-renders on `resize`; `color-mix()` dividers/shadows. Add cheap interactivity when useful (filter pills, metric toggles, full-column SVG hover targets, sortable headers). Numeric cells: `tabular-nums` and `white-space: nowrap`. Keep `contentHeight` under 2000px at 728px desktop and 360px mobile. Inspect the `html_preview` PNG (data, sort order, wrapping, height) before `html_render`.
