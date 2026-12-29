@@ -9,7 +9,7 @@
 
 let
   system = pkgs.stdenv.hostPlatform.system;
-  localPkgs = import ../../pkgs { inherit inputs pkgs; };
+  localPkgs = import ../../pkgs { inherit pkgs; };
   swaywardPkg = inputs.swayward.packages.${system}.default;
   swaywardlockPkg = inputs.swaywardlock.packages.${system}.default;
   swaywardgreetPkg = inputs.swaywardgreet.packages.${system}.default;

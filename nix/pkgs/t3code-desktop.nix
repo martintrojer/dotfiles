@@ -1,9 +1,9 @@
 # Wraps the upstream T3 Code AppImage because nixpkgs-unstable lags behind
 # upstream's fast release cadence (and builds Electron + Node from source).
-{ inputs, pkgs }:
+{ pkgs }:
 
 let
-  raw = builtins.readFile inputs.t3code-release-linux;
+  raw = builtins.readFile ../manifests/t3code-latest-linux.yml;
   lines = pkgs.lib.splitString "\n" raw;
   versionMatches = builtins.filter (x: x != null) (
     map (

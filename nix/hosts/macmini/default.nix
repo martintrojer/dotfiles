@@ -30,6 +30,7 @@
         description = "9B agentic coder, 7.6 GB Q6_K, 100% Metal, 64K ctx";
         aliases = [ "Ornith-1.5-9B" ];
         hfRepo = "ornith-ai/Ornith-1.5-9B-GGUF";
+        hfRev = "abdd624b12ebf020b767fff532ff44fe552b28c3";
         files = {
           "Ornith-1.5-9B-Q6_K.gguf" = "b6f76e74f86245b3caee014b797c10dca931c4dfdaabfb134eab655f81e4154a";
         };

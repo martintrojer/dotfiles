@@ -1,7 +1,7 @@
-{ inputs, pkgs }:
+{ pkgs }:
 
 let
-  manifest = builtins.fromJSON (builtins.readFile inputs.rex-release);
+  manifest = builtins.fromJSON (builtins.readFile ../manifests/rex-release.json);
 
   archBySystem = {
     x86_64-linux = "amd64";

@@ -1,8 +1,8 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 
@@ -25,10 +25,8 @@ in
   imports = [ ../llama-swap.nix ];
 
   config = lib.mkIf cfg.enable {
-    # Requires llama.cpp >= 1.1.1 (pinned via nixpkgs-llm).
-    localLlm.llamaPackage =
-      lib.mkDefault
-        inputs.nixpkgs-llm.legacyPackages.${pkgs.stdenv.hostPlatform.system}.llama-cpp;
+    # Requires llama.cpp >= 1.1.1 (nixos-26.11 is still on 1.0.0).
+    localLlm.llamaPackage = lib.mkDefault pkgs-unstable.llama-cpp;
 
     # Idle llama-swap proxy uses negligible RAM and spawns llama-server strictly on demand;
     # per-model `ttl` (default 300s) hard-kills llama-server when idle to reclaim unified memory.

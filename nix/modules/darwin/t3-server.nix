@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
@@ -9,7 +8,7 @@
 let
   cfg = config.t3Server;
   homeDir = "/Users/${cfg.user}";
-  localPkgs = import ../../pkgs { inherit inputs pkgs; };
+  localPkgs = import ../../pkgs { inherit pkgs; };
   t3Cli = localPkgs.t3-cli;
 in
 {

@@ -12,6 +12,7 @@ See the [setup guide](../docs/SETUP.md) for dotfile deployment and local checks.
 - `hosts/linuxpc/` — `default.nix` (hostname, user, locale/timezone, role module imports, `stateVersion`), `hardware-configuration.nix`, and `local-llm.nix`
 - `hosts/macmini/`, `hosts/macbookair/` — per-Mac casks, services, and local LLM models
 - `hosts/bubba/default.nix` — standalone Nix profile extras and remote `llama-swap` endpoint
+- `manifests/` — vendored upstream release manifests (`rex-release.json`, `t3code-SHA256SUMS`, `t3code-latest-linux.yml`) so builds don't hash-check moving URLs
 - `pkgs/` — custom derivations (`nix-sync`, `rex-server`, `root-drift`, `t3-cli`, `t3-server-setup`, `t3code-desktop`) and `default.nix` helper
 - `lib/` — shared builders and package sets (`cli-packages.nix`, `crew.nix`, `pi-llama-swap.nix`)
 - `modules/cli.nix`, `modules/fonts.nix`, `modules/llama-swap.nix` — cross-OS CLI baseline, fonts, and shared `localLlm` option schema
@@ -23,8 +24,12 @@ See the [setup guide](../docs/SETUP.md) for dotfile deployment and local checks.
 Run from the dotfiles repo root:
 
 ```bash
-# Update the system lockfile only; review changes before building or switching.
-nix flake update --flake ./nix
+# Refresh vendored release manifests (rex, t3code) + update nix/flake.lock; review before switching.
+make nix-bump-all
+# Or bump individual vendored manifests / the system lockfile on their own:
+make nix-bump-rex
+make nix-bump-t3code
+make nix-bump-flake
 # Or update only the compositor input:
 nix flake update swayward --flake ./nix
 

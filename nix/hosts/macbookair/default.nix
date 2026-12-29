@@ -21,6 +21,7 @@
         description = "4B offline coding fallback, 2.9 GB UD-Q4_K_XL, 100% Metal, 32K ctx";
         aliases = [ "Qwen3.5-4B" ];
         hfRepo = "unsloth/Qwen3.5-4B-GGUF";
+        hfRev = "e87f176479d0855a907a41277aca2f8ee7a09523";
         files = {
           "Qwen3.5-4B-UD-Q4_K_XL.gguf" = "b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7";
         };

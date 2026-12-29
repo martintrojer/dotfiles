@@ -4,9 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Temporary pin for llama-cpp / llama-cpp-vulkan 1.1.1 (Qwen4-35B-A3B support);
-    # drop once nixos-26.11 or nixos-unstable carries >= 1.1.1.
-    nixpkgs-llm.url = "github:NixOS/nixpkgs/fcc9b69fa9f9cbe61b74e8ae67d93268b1b74efe";
 
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
@@ -69,23 +66,6 @@
     muzzle = {
       url = "github:mu-crew/muzzle";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Upstream Rex stable release manifest (version + downloadUrl + sha256).
-    # `nh os switch -u` / `nix flake update` bumps rex-server automatically.
-    rex-release = {
-      url = "file+https://blob.superlogical.com/api/releases/rex/stable";
-      flake = false;
-    };
-
-    # Upstream T3 Code release manifests (version + hashes).
-    # `nh os switch -u` / `nix flake update --flake ./nix` bumps both automatically.
-    t3code-sums = {
-      url = "file+https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS";
-      flake = false;
-    };
-    t3code-release-linux = {
-      url = "file+https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml";
-      flake = false;
     };
   };
 

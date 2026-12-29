@@ -1,11 +1,10 @@
 {
-  inputs,
   pkgs,
   ...
 }:
 
 let
-  localPkgs = import ../../pkgs { inherit inputs pkgs; };
+  localPkgs = import ../../pkgs { inherit pkgs; };
   piLlamaSwapLib = import ../../lib/pi-llama-swap.nix;
   piLlamaSwap = piLlamaSwapLib.mkPiLlamaSwap {
     inherit pkgs;

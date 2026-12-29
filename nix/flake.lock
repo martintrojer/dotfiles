@@ -200,22 +200,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-llm": {
-      "locked": {
-        "lastModified": 1796635538,
-        "narHash": "sha256-pxGy0KvUfRQuiVEDNz7pLcVtGE2sMe+uO/SB8vuzQ1Q=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "fcc9b69fa9f9cbe61b74e8ae67d93268b1b74efe",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "fcc9b69fa9f9cbe61b74e8ae67d93268b1b74efe",
-        "type": "github"
-      }
-    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1798271609,
@@ -252,18 +236,6 @@
         "type": "github"
       }
     },
-    "rex-release": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-ghZJ5SjFNQAQTr/2DW4CYF4ddLdkrYDOnSWxp8bbv3w=",
-        "type": "file",
-        "url": "https://blob.superlogical.com/api/releases/rex/stable"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://blob.superlogical.com/api/releases/rex/stable"
-      }
-    },
     "root": {
       "inputs": {
         "debrief": "debrief",
@@ -276,15 +248,11 @@
         "muzzle": "muzzle",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-llm": "nixpkgs-llm",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "ramble": "ramble",
-        "rex-release": "rex-release",
         "swayward": "swayward",
         "swaywardgreet": "swaywardgreet",
         "swaywardlock": "swaywardlock",
-        "t3code-release-linux": "t3code-release-linux",
-        "t3code-sums": "t3code-sums",
         "vtmux": "vtmux"
       }
     },
@@ -431,30 +399,6 @@
         "owner": "swayward-wm",
         "repo": "swaywardlock",
         "type": "github"
-      }
-    },
-    "t3code-release-linux": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-qe7hNbbawNBzEQEiI97xD16oCt4wrrAJIJmQRTzCUBE=",
-        "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml"
-      }
-    },
-    "t3code-sums": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-ZUjNsbz/Z7LcWNnSA55LlPB1HN1DD0KZViPr6ybnnio=",
-        "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS"
       }
     },
     "vtmux": {

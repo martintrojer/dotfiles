@@ -1,4 +1,4 @@
-{ inputs, pkgs }:
+{ pkgs }:
 
 let
   targetBySystem = {
@@ -10,7 +10,7 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   target = targetBySystem.${system} or (throw "t3-cli: unsupported system ${system}");
 
-  lines = pkgs.lib.splitString "\n" (builtins.readFile inputs.t3code-sums);
+  lines = pkgs.lib.splitString "\n" (builtins.readFile ../manifests/t3code-SHA256SUMS);
   parseLine =
     line:
     let

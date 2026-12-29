@@ -36,6 +36,12 @@ let
           description = "Hugging Face repository containing the GGUF file(s) (e.g. unsloth/Qwen4-35B-A3B-GGUF).";
         };
 
+        hfRev = lib.mkOption {
+          type = lib.types.str;
+          default = "main";
+          description = "Hugging Face commit SHA (or ref) in hfRepo; pin a commit SHA so re-uploads on main cannot break fresh fetches.";
+        };
+
         files = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
           description = "Map of relative file paths within hfRepo to their SHA-256 hashes (all split shards + optional mmproj), fetched into the Nix store.";
@@ -144,7 +150,7 @@ let
       lib.mapAttrsToList (relPath: sha256: {
         name = relPath;
         path = pkgs.fetchurl {
-          url = "https://huggingface.co/${model.hfRepo}/resolve/main/${relPath}";
+          url = "https://huggingface.co/${model.hfRepo}/resolve/${model.hfRev}/${relPath}";
           inherit sha256;
         };
       }) model.files

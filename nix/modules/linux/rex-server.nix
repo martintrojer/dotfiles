@@ -1,12 +1,11 @@
 {
-  inputs,
   lib,
   pkgs,
   ...
 }:
 
 let
-  localPkgs = import ../../pkgs { inherit inputs pkgs; };
+  localPkgs = import ../../pkgs { inherit pkgs; };
 in
 {
   environment.systemPackages = [ localPkgs.rex-server ];

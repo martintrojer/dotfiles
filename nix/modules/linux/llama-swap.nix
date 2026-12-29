@@ -1,8 +1,8 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 
@@ -13,10 +13,8 @@ in
   imports = [ ../llama-swap.nix ];
 
   config = lib.mkIf cfg.enable {
-    # Requires llama.cpp >= 1.1.1 for Qwen4-35B-A3B support (pinned via nixpkgs-llm).
-    localLlm.llamaPackage =
-      lib.mkDefault
-        inputs.nixpkgs-llm.legacyPackages.${pkgs.stdenv.hostPlatform.system}.llama-cpp-vulkan;
+    # Requires llama.cpp >= 1.1.1 for Qwen4-35B-A3B support (nixos-26.11 is still on 1.0.0).
+    localLlm.llamaPackage = lib.mkDefault pkgs-unstable.llama-cpp-vulkan;
 
     services.llama-swap = {
       enable = true;

@@ -14,6 +14,7 @@
         label = "gpt-oss-20b";
         description = "21B MoE (3.6B active), 12.1 GB MXFP4, 100% VRAM, 128K ctx";
         hfRepo = "ggml-org/gpt-oss-20b-GGUF";
+        hfRev = "41e8a94d15d62070b36cf4553a0250717ecf46b8";
         files = {
           "gpt-oss-20b-MXFP4.gguf" = "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901";
         };
@@ -39,6 +40,7 @@
           "Qwen4-35B-A3B"
         ];
         hfRepo = "unsloth/Qwen4-35B-A3B-GGUF";
+        hfRev = "4b81955692d2c1dfbdf5137e137e831f3955a75a";
         files = {
           "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf" =
             "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6";
@@ -96,6 +98,7 @@
         description = "35B MoE agentic coder (3B active, no PLE), 21.7 GB Q4_K_M";
         aliases = [ "Ornith-1.5-35B-A3B" ];
         hfRepo = "ornith-ai/Ornith-1.5-35B-A3B-GGUF";
+        hfRev = "12393612fd4f730ff5aadc23e9b8f9648aa49ceb";
         files = {
           "Ornith-1.5-35B-Q4_K_M.gguf" = "42739874cc2ccfdb8523b23fbe52e29b2a7555c8176737ca9ca0b5d59859d41f";
         };
