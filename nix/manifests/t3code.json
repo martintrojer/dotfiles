@@ -1,0 +1,23 @@
+{
+	"version": "0.1.18",
+	"cli": {
+		"x86_64-linux": {
+			"filename": "t3-0.1.18-linux-x64.tar.gz",
+			"sha256": "f0e117ca1fd9319a6161db432f99db7f51ef26d59e1efdb5dd3001eab97f75b2"
+		},
+		"aarch64-linux": {
+			"filename": "t3-0.1.18-linux-arm64.tar.gz",
+			"sha256": "2ca70437fa3e5ab01db0c9f97a8d4a8e9cd5f774815522816536f1ba6ed09bb5"
+		},
+		"aarch64-darwin": {
+			"filename": "t3-0.1.18-darwin-arm64.tar.gz",
+			"sha256": "87f84d2fcce6ddc3bada3373bb32fac216892310a6b7e8891f6f2cbe4090f26d"
+		}
+	},
+	"desktop": {
+		"x86_64-linux": {
+			"filename": "T3-Code-x86_64.AppImage",
+			"hash": "sha512-OLr02+QfDqJSlPuqfU4MSW9+ORW86q02IsRk0eY0iIYzctLyk2Na5tT+HkB5pg2ZW6hT+WmPsXXdn3UDz0Pwdg=="
+		}
+	}
+}

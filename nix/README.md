@@ -12,7 +12,7 @@ See the [setup guide](../docs/SETUP.md) for dotfile deployment and local checks.
 - `hosts/linuxpc/` — `default.nix` (hostname, user, locale/timezone, role module imports, `stateVersion`), `hardware-configuration.nix`, and `local-llm.nix`
 - `hosts/macmini/`, `hosts/macbookair/` — per-Mac casks, services, and local LLM models
 - `hosts/bubba/default.nix` — standalone Nix profile extras and remote `llama-swap` endpoint
-- `manifests/` — vendored upstream release manifests (`rex-release.json`, `t3code-SHA256SUMS`, `t3code-latest-linux.yml`) so builds don't hash-check moving URLs
+- `manifests/` — normalized JSON release manifests (`rex.json`, `t3code.json`) refreshed by `nix/scripts/bump-manifest.py` so builds don't hash-check moving URLs
 - `pkgs/` — custom derivations (`nix-sync`, `rex-server`, `root-drift`, `t3-cli`, `t3-server-setup`, `t3code-desktop`) and `default.nix` helper
 - `lib/` — shared builders and package sets (`cli-packages.nix`, `crew.nix`, `pi-llama-swap.nix`)
 - `modules/cli.nix`, `modules/fonts.nix`, `modules/llama-swap.nix` — cross-OS CLI baseline, fonts, and shared `localLlm` option schema

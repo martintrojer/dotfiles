@@ -31,8 +31,8 @@ SHELL_SHEBANG_FILES_CMD := $(FD) --hidden --exclude .git --exclude .jj --exclude
 SHELL_FILES_CMD := { $(SHELL_SH_FILES_CMD); $(SHELL_SHEBANG_FILES_CMD); }
 LUA_FILES := $(shell $(RG) -g '*.lua')
 ZSH_FILES := $(shell $(RG) -g '*.zsh' -g '.zshrc')
-# Skills and vendored upstream release manifests are excluded so re-syncs don't create formatting churn.
-PRETTIER_FILES := $(shell $(RG) -g '*.ts' -g '*.json' -g '*.jsonc' -g '*.css' -g '!skills/**' -g '!nix/manifests/**')
+# Skills are excluded: reformatting vendored skills would create spurious diffs against upstream on re-sync.
+PRETTIER_FILES := $(shell $(RG) -g '*.ts' -g '*.json' -g '*.jsonc' -g '*.css' -g '!skills/**')
 TMUX_STATUS_TEST := tmux/.config/tmux/scripts/test-status-tools
 GAMING_TEST_DIRS := gaming/tests
 DESKTOP_TEST_DIRS := fuzzel/.config/fuzzel/scripts/tests local-bin/.local/bin/tests sway/.config/sway/scripts/tests waybar/.config/waybar/scripts/tests
@@ -164,11 +164,10 @@ check-theme:
 # Refresh vendored upstream release manifests (rex, t3code) individually or alongside
 # nix/flake.lock so builds never hash-check against moving "latest"/"stable" URLs.
 nix-bump-rex:
-	curl -fsSL https://blob.superlogical.com/api/releases/rex/stable -o nix/manifests/rex-release.json
+	$(PYTHON) nix/scripts/bump-manifest.py rex
 
 nix-bump-t3code:
-	curl -fsSL https://github.com/pingdotgg/t3code/releases/latest/download/SHA256SUMS -o nix/manifests/t3code-SHA256SUMS
-	curl -fsSL https://github.com/pingdotgg/t3code/releases/latest/download/latest-linux.yml -o nix/manifests/t3code-latest-linux.yml
+	$(PYTHON) nix/scripts/bump-manifest.py t3code
 
 nix-bump-flake:
 	nix flake update --flake ./nix

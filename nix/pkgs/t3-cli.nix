@@ -1,43 +1,16 @@
 { pkgs }:
 
 let
-  targetBySystem = {
-    x86_64-linux = "linux-x64";
-    aarch64-linux = "linux-arm64";
-    aarch64-darwin = "darwin-arm64";
-  };
-
+  manifest = builtins.fromJSON (builtins.readFile ../manifests/t3code.json);
   system = pkgs.stdenv.hostPlatform.system;
-  target = targetBySystem.${system} or (throw "t3-cli: unsupported system ${system}");
-
-  lines = pkgs.lib.splitString "\n" (builtins.readFile ../manifests/t3code-SHA256SUMS);
-  parseLine =
-    line:
-    let
-      m = builtins.match "^([0-9a-f]{64})[[:space:]]+\\*?(t3-([0-9][^[:space:]]*)-${target}\\.tar\\.gz)$" line;
-    in
-    if m == null then
-      null
-    else
-      {
-        sha256 = builtins.elemAt m 0;
-        filename = builtins.elemAt m 1;
-        version = builtins.elemAt m 2;
-      };
-
-  matches = builtins.filter (x: x != null) (map parseLine lines);
-  release =
-    if matches != [ ] then
-      builtins.head matches
-    else
-      throw "t3-cli: no ${target} entry found in t3code-sums";
+  release = manifest.cli.${system} or (throw "t3-cli: unsupported system ${system}");
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "t3-cli";
-  inherit (release) version;
+  inherit (manifest) version;
 
   src = pkgs.fetchurl {
-    url = "https://github.com/pingdotgg/t3code/releases/download/v${release.version}/${release.filename}";
+    url = "https://github.com/pingdotgg/t3code/releases/download/v${manifest.version}/${release.filename}";
     inherit (release) sha256;
   };
 
@@ -70,7 +43,7 @@ pkgs.stdenvNoCC.mkDerivation {
   meta = {
     description = "T3 Code headless server and CLI";
     homepage = "https://t3.codes";
-    platforms = builtins.attrNames targetBySystem;
+    platforms = builtins.attrNames manifest.cli;
     mainProgram = "t3";
   };
 }
