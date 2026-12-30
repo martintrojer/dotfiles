@@ -28,11 +28,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798542209,
-        "narHash": "sha256-UHZMw5msk22hyCQ4ajPaEJGo61nK1L5Qb3pecH3kf8Q=",
+        "lastModified": 1798631847,
+        "narHash": "sha256-TCNowd+duwjD8pfS5lBQpf4Oxgv/jw6DF5SpaCdxX1k=",
         "owner": "martintrojer",
         "repo": "mdroots",
-        "rev": "d5e48306915d61ce01a3483fb63400bedc4ac879",
+        "rev": "9d3a4ce3ff5df0f9e8a71a61cb556e4ba1d0fbed",
         "type": "github"
       },
       "original": {
@@ -49,11 +49,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798538582,
-        "narHash": "sha256-NEkj8M7VS+UlGc+iLOLnGZR7m2dc8+Sfd3VarLQDhdY=",
+        "lastModified": 1798631159,
+        "narHash": "sha256-WTinlRybO+yKj+T1LjJF4hYGuinccqU/eU5K2UsDV7I=",
         "owner": "mu-crew",
         "repo": "mu3",
-        "rev": "fc283647cb60c0f32cb7b8f509068cc3ac54b1f2",
+        "rev": "6f5f00f258e171539752400122641c977b5159fd",
         "type": "github"
       },
       "original": {
@@ -70,11 +70,11 @@
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1798538584,
-        "narHash": "sha256-Fj5gIApK8qa1smoeHR9fBReg+WIshuzL/bsTrMnPOgU=",
+        "lastModified": 1798630432,
+        "narHash": "sha256-fmeqpd4ihRV4+Gpks5eHni/wmDmZBs7Z2yBP+NMyIBw=",
         "owner": "mu-crew",
         "repo": "mule",
-        "rev": "5db8aac7119a19a4f013b0f03e170d73e6b51d20",
+        "rev": "c437381eae0e37c3b7558d12be2761a96b4d8fb2",
         "type": "github"
       },
       "original": {
@@ -150,11 +150,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798538585,
-        "narHash": "sha256-vLRGVKzWk7I7Rg5ev3hR5goqfgggvnaJTkpMqj+fSVY=",
+        "lastModified": 1798631159,
+        "narHash": "sha256-TEw8Xg9vCrJ0WimLADQ3oXEXnM7xc774QNqJV02YfqA=",
         "owner": "mu-crew",
         "repo": "muzzle",
-        "rev": "c671a3f3b15d6557131ff8e9bf2417ecfea6433b",
+        "rev": "f860e5e0c3acd01de25a3b8e46ef761c5e32d91d",
         "type": "github"
       },
       "original": {
@@ -348,11 +348,11 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1798586793,
-        "narHash": "sha256-wN0vzEcmAck5lFS3COPHSi+GiaxT0wKbgZq0ViyZ3y4=",
+        "lastModified": 1798632121,
+        "narHash": "sha256-EYQkf1PFrwo2pAPErK1W6M57GgIrrEgbDwFBN45fb+Q=",
         "owner": "swayward-wm",
         "repo": "swayward",
-        "rev": "60eb2019fe6a2d6379a3f30d1dff36807d466d20",
+        "rev": "d98ee73604d2d62fe05a58459a894c1a0dc5dc42",
         "type": "github"
       },
       "original": {
@@ -408,11 +408,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798538085,
-        "narHash": "sha256-Io0OtA4978GF3foCqEM58n+vRmK6QgLGENMs19wcMko=",
+        "lastModified": 1798630429,
+        "narHash": "sha256-LifKnxr4pBujVVTAwmJ1RFacSbTQ805ZBM4mgjDx+Xw=",
         "owner": "martintrojer",
         "repo": "vtmux",
-        "rev": "f499c64543f851a7d97791e829b133e4b9e1130e",
+        "rev": "8b071a8987040b4eb1cf7a1bcbb0aa01aca942a8",
         "type": "github"
       },
       "original": {
