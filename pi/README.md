@@ -14,6 +14,8 @@ may load every top-level file while other extensions import it.
 
 Skills (the repo-root `skills/` package) are similarly linked into `~/.agents/skills/` and read by pi from there.
 
+Custom prompt templates live at `.pi/agent/prompts/*.md` and link into `~/.pi/agent/prompts/`, exposing each file as `/<name>` (e.g. `/10wh`).
+
 Some extensions originated from [mitsuhiko/agent-stuff](https://github.com/mitsuhiko/agent-stuff); the local command clones are maintained here.
 
 ## Extensions
