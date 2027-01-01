@@ -30,6 +30,10 @@
     (import ../../pkgs/root-drift.nix { inherit pkgs; })
   ];
 
+  # Skip package /share/doc and `doc` outputs (keeps man/info pages; avoids
+  # pulling in separate doc derivations like broken python3.14-doc builds).
+  documentation.doc.enable = false;
+
   # Flakes, store optimisation & GC
   nix.channel.enable = false;
   nix.settings.experimental-features = [
